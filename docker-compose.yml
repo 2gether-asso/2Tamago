@@ -8,7 +8,7 @@ name: 2tamago
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: tamago
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tamago}
