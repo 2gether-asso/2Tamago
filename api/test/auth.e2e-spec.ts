@@ -4,7 +4,11 @@ import type { MeResponse, TokenResponse } from '@2tamago/core/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
-import { DiscordClient, type DiscordIdentity } from '../src/auth/discord.client.js';
+import {
+  DiscordClient,
+  DiscordCodeRejectedError,
+  type DiscordIdentity,
+} from '../src/auth/discord.client.js';
 import { Clock } from '../src/common/clock.js';
 import { AppConfig } from '../src/config/app-config.js';
 import { setupApp } from '../src/setup-app.js';
@@ -208,6 +212,15 @@ describe('sessions (e2e)', () => {
       discord.identities.set('boom', new Error('Discord token exchange failed (500)'));
       const failed = await callback({ code: 'boom', state: (await begin()).state }).expect(302);
       expect(failed.headers.location).toBe(`${WEB}/login?error=discord`);
+    });
+
+    it('asks to retry when Discord rejects a spent code, e.g. replayed by a link preview', async () => {
+      discord.identities.set(
+        'spent',
+        new DiscordCodeRejectedError('Discord rejected the code (400)'),
+      );
+      const done = await callback({ code: 'spent', state: (await begin()).state }).expect(302);
+      expect(done.headers.location).toBe(`${WEB}/login?error=state`);
     });
 
     it('refuses a callback whose state is forged, missing or not ours', async () => {

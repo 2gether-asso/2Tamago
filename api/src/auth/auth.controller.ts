@@ -29,7 +29,7 @@ import { AuthError } from './auth-error.js';
 import { AuthSessionService } from './auth-session.service.js';
 import { describeClient } from './client-info.js';
 import { isPkceChallenge } from './crypto.js';
-import { DiscordClient, type DiscordIdentity } from './discord.client.js';
+import { DiscordClient, DiscordCodeRejectedError, type DiscordIdentity } from './discord.client.js';
 import { verifyDpopProof } from './dpop.js';
 import { Authenticated, CurrentSession, Public, type Session } from './session.js';
 
@@ -90,6 +90,11 @@ export class AuthController {
     try {
       identity = await this.discord.identify(code);
     } catch (error) {
+      // A spent or stale code is the visitor's to retry, not an incident worth reporting.
+      if (error instanceof DiscordCodeRejectedError) {
+        this.logger.warn(error.message);
+        return res.redirect(`${this.config.webOrigin}/login?error=state`);
+      }
       // Discord is down or refused us: say so, instead of showing a JSON error page.
       this.logger.warn(`Discord sign-in failed: ${(error as Error).message}`);
       captureError(error);

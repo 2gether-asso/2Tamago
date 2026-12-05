@@ -1,6 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { AppConfig } from '../config/app-config.js';
-import { DiscordClient } from './discord.client.js';
+import { DiscordClient, DiscordCodeRejectedError } from './discord.client.js';
 
 const config = new AppConfig({
   DISCORD_CLIENT_ID: 'client',
@@ -82,10 +82,17 @@ describe('DiscordClient', () => {
   });
 
   it('fails clearly when the code exchange or the user lookup is refused', async () => {
-    stubDiscord({ status: 400 }, {}, {});
-    await expect(client.identify('bad')).rejects.toThrow('token exchange failed (400)');
+    stubDiscord({ status: 503 }, {}, {});
+    await expect(client.identify('bad')).rejects.toThrow('token exchange failed (503)');
     stubDiscord({ body: { access_token: 't' } }, { status: 401 }, {});
     await expect(client.identify('code')).rejects.toThrow('user lookup failed (401)');
+  });
+
+  it('tells a rejected code (already used, expired) apart from a Discord outage', async () => {
+    stubDiscord({ status: 400, body: { error: 'invalid_grant' } }, {}, {});
+    await expect(client.identify('spent')).rejects.toBeInstanceOf(DiscordCodeRejectedError);
+    stubDiscord({ status: 429 }, {}, {});
+    await expect(client.identify('code')).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 
   it('sends the code, the secret and the redirect URI to Discord', async () => {
