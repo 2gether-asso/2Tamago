@@ -8,6 +8,12 @@ export const social: Record<keyof typeof fr, string> = {
   'village.favorite': 'Favorite',
   'village.empty': 'Nobody in the village yet. Invite other members to adopt a companion!',
 
+  'retired.title': 'Retirement home',
+  'retired.intro': 'The companions who retired in peace, from every member of the village.',
+  'retired.empty': 'Nobody has retired yet.',
+  'retired.owner': 'Retired with {ownerName}',
+  'retired.link': '🌅 Retirement home',
+
   'goal.title': 'This week’s goal',
   'goal.intro':
     'The village walks its companions together: at {target} walks, every member who took part earns a reward.',
