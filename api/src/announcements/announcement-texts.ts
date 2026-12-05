@@ -46,6 +46,12 @@ export const texts = {
       form ? `, ${FORM_NAMES[form]}` : ''
     }.`,
 
+  departed: (pet: string, owner: string) =>
+    `🌙 ${bold(pet)}, le compagnon de ${bold(owner)}, est parti…`,
+
+  retired: (pet: string, owner: string) =>
+    `🏡 ${bold(pet)}, le compagnon de ${bold(owner)}, part à la retraite après une belle vie.`,
+
   firstMeeting: (petA: string, ownerA: string, petB: string, ownerB: string) =>
     `🤝 ${bold(petA)} (${plain(ownerA)}) et ${bold(petB)} (${plain(ownerB)}) se sont croisés en promenade pour la première fois !`,
 
