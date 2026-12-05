@@ -13,7 +13,9 @@
 <h1>{t('village.title')}</h1>
 <p class="muted">{t('village.intro')}</p>
 
-<p><a href="/village/retired">{t('retired.link')}</a></p>
+<p>
+  <a href="/village/retired">{t('retired.link')}</a> · <a href="/airport">{t('airport.link')}</a>
+</p>
 
 <Trades />
 

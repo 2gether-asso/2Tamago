@@ -5,6 +5,8 @@ import { EventsModule } from '../events/events.module.js';
 import { MissionsModule } from '../missions/missions.module.js';
 import { PlayersModule } from '../players/players.module.js';
 import { PushModule } from '../push/push.module.js';
+import { AirportController } from './airport.controller.js';
+import { AirportService } from './airport.service.js';
 import { CommunityController } from './community.controller.js';
 import { CommunityService } from './community.service.js';
 import { DaycareController } from './daycare.controller.js';
@@ -22,6 +24,7 @@ import { WalksService } from './walks.service.js';
   imports: [MissionsModule, PetsModule, PlayersModule, ActivityModule, PushModule, EventsModule],
   controllers: [
     SocialController,
+    AirportController,
     CommunityController,
     DaycareController,
     TradesController,
@@ -29,6 +32,7 @@ import { WalksService } from './walks.service.js';
   ],
   providers: [
     VillageService,
+    AirportService,
     WalksService,
     FavoritesService,
     CommunityService,
