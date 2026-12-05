@@ -14,6 +14,14 @@ export const home = {
   'home.vacation.active':
     '{name} est en vacances depuis le {since}. Il rentre tout seul le {until}.',
   'home.vacation.end': '🏠 Revenir de vacances',
+  'home.vacation.active_stay':
+    '{name} est chez un compagnon retraité depuis le {since}. Il rentre tout seul le {until}.',
+  'home.stay.host': 'Compagnon retraité',
+  'home.stay.intro':
+    'Ou confie {name} à l’un de tes compagnons retraités, façon garderie : même pause, mais elle ne dure que {hours} h au plus.',
+  'home.stay.start': '🧓 Confier à {host}',
+  'home.stay.confirm':
+    'Confier {name} à {host} ? Tu ne pourras rien faire avec lui avant son retour.',
   'home.farewell.album': 'Il restera dans ton album.',
   'home.bedtime': 'Coucher : de {start} h à {end} h',
   'home.bedtime_hint': '🌙 C’est l’heure du coucher : éteins la lumière',

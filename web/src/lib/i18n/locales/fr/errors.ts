@@ -28,6 +28,7 @@ export const errors = {
   'error.not_elder': 'Seul un compagnon âgé peut prendre sa retraite.',
   'error.not_night': 'Ce n’est pas encore l’heure du coucher.',
   'error.on_vacation': 'Il est en vacances : il faut d’abord le faire revenir.',
+  'error.invalid_host': 'Ce compagnon n’est pas l’un de tes retraités.',
   'error.not_on_vacation': 'Il n’est pas en vacances.',
   'error.vacation_cooldown': 'Il est rentré de vacances il y a trop peu de temps.',
   'error.zone_locked': 'Il est encore trop jeune pour aller là-bas.',
