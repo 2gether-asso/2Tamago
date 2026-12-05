@@ -194,6 +194,7 @@ Chaque zone a la météo du jour, la même pour tous les joueurs (`weatherAt()`,
 - **Probabilités** (`ZONE_WEATHER`) : la forêt est la plus pluvieuse (40 % de pluie), la plage la plus ensoleillée (45 %) et la plus venteuse (30 %), la prairie entre les deux.
 - **La météo qui compte est celle du jour du départ** : elle sert à l'énergie demandée au départ (`walkEnergyCost()`), à l'énergie prélevée au retour et aux trouvailles (`rollFinds(zone, random, weather)`), même si la promenade finit le lendemain. `WalkResponse.weather` la rappelle au retour.
 - Les pièces de la météo s'ajoutent avant le bonus d'un événement programmé (`walk_coins`), qui les multiplie ensuite.
+- **Retour automatique** : quand la page d'accueil est ouverte et que la promenade se termine, l'appli appelle d'elle-même `POST /pet/walk/return` (une seule tentative par promenade) et affiche le récit. Le bouton « Rentrer » reste le recours si la page était fermée ou si l'appel échoue.
 
 ## Fiche de personnage et événements de promenade
 
