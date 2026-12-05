@@ -7,6 +7,12 @@ export const social = {
   'village.empty':
     'Personne au village pour l’instant. Invite d’autres membres à adopter un compagnon !',
 
+  'retired.title': 'La maison de retraite',
+  'retired.intro': 'Les compagnons partis à la retraite, de tous les membres du village.',
+  'retired.empty': 'Personne n’est encore parti à la retraite.',
+  'retired.owner': 'Retraité chez {ownerName}',
+  'retired.link': '🌅 Maison de retraite',
+
   'goal.title': 'Objectif de la semaine',
   'goal.intro':
     'Le village promène ses compagnons ensemble : à {target} promenades, chaque membre qui y a pris part gagne une récompense.',
