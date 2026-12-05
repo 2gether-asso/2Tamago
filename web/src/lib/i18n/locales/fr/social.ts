@@ -125,6 +125,15 @@ export const social = {
   'album.flower_done': '🌸 Fleur déposée aujourd’hui',
   'album.flowers_one': '{count} 🌸',
   'album.flowers_other': '{count} 🌸',
+  'album.open': 'Voir sa fiche',
+  'album.cuddle': '🤗 Faire un câlin',
+  'album.cuddle_done': '🤗 Câlin fait aujourd’hui',
+  'album.cuddles_one': '{count} 🤗',
+  'album.cuddles_other': '{count} 🤗',
+  'album.back': '← Retour à l’album',
+  'album.not_retired': 'Ce compagnon n’est pas à la retraite.',
+  'album.retired_intro':
+    'Il profite d’une retraite bien méritée. Un câlin par jour lui fait plaisir.',
   'album.left': '🍃 Parti',
 
   'journal.title': 'Journal',
