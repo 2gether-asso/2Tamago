@@ -26,6 +26,12 @@
     else if (!open && dialog.open) dialog.close();
   });
 
+  function submitOnShortcut(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLTextAreaElement).form?.requestSubmit();
+  }
+
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!valid || sending) return;
@@ -64,6 +70,7 @@
       <span class="sr-only">{t('feedback.message_label')}</span>
       <textarea
         bind:value={message}
+        onkeydown={submitOnShortcut}
         maxlength={MAX}
         rows="6"
         required
@@ -79,6 +86,7 @@
       <button type="button" class="link" onclick={() => (open = false)}>
         {t('feedback.cancel')}
       </button>
+      <span class="muted shortcut">{t('feedback.shortcut')}</span>
       <button class="primary" disabled={!valid || sending}>
         {sending ? t('feedback.sending') : t('feedback.send')}
       </button>
@@ -155,6 +163,10 @@
     background: var(--surface);
     color: var(--text);
     resize: vertical;
+  }
+  .shortcut {
+    font-size: 0.85rem;
+    margin-left: auto;
   }
   .actions {
     display: flex;

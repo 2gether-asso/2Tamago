@@ -16,6 +16,7 @@ export const feedback: Record<keyof typeof fr, string> = {
   'feedback.min_remaining_one': '{count} more character needed',
   'feedback.min_remaining_other': '{count} more characters needed',
   'feedback.cancel': 'Cancel',
+  'feedback.shortcut': 'Cmd/Ctrl + Enter to send',
   'feedback.send': 'Send',
   'feedback.sending': 'Sending…',
   'feedback.thanks': 'Thanks for your feedback! 💜',

@@ -14,6 +14,7 @@ export const feedback = {
   'feedback.min_remaining_one': 'Encore {count} caractère minimum',
   'feedback.min_remaining_other': 'Encore {count} caractères minimum',
   'feedback.cancel': 'Annuler',
+  'feedback.shortcut': 'Cmd/Ctrl + Entrée pour envoyer',
   'feedback.send': 'Envoyer',
   'feedback.sending': 'Envoi…',
   'feedback.thanks': 'Merci pour ton retour ! 💜',
