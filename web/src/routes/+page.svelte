@@ -36,6 +36,7 @@
   import PetSprite from '#lib/components/PetSprite.svelte';
   import RoomScene from '#lib/components/RoomScene.svelte';
   import TrickPad from '#lib/components/TrickPad.svelte';
+  import RetiredStay from '#lib/components/RetiredStay.svelte';
   import PlayGame from '#lib/components/PlayGame.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
   import { game } from '#lib/game.svelte.ts';
@@ -121,7 +122,11 @@
   });
   let vacationEnds = $derived(
     game.rules && pet?.vacationSince != null
-      ? pet.vacationSince + gameHours(game.rules, game.rules.vacationMaxHours)
+      ? pet.vacationSince +
+          gameHours(
+            game.rules,
+            pet.vacationHost ? game.rules.stayMaxHours : game.rules.vacationMaxHours,
+          )
       : null,
   );
   let walkLeft = $derived(pet?.outing ? Math.max(0, pet.outing.endsAt - now) : 0);
@@ -459,7 +464,7 @@
       <h3>{t('home.vacation.title')}</h3>
       {#if vacation && pet.vacationSince != null && vacationEnds !== null}
         <p>
-          {t('home.vacation.active', {
+          {t(pet.vacationHost ? 'home.vacation.active_stay' : 'home.vacation.active', {
             name: pet.name,
             since: dateFormat.format(pet.vacationSince),
             until: dateFormat.format(vacationEnds),
@@ -492,6 +497,11 @@
         >
           {t('home.vacation.start')}
         </button>
+        <RetiredStay
+          petName={pet.name}
+          hours={game.rules?.stayMaxHours ?? 24}
+          available={free && vacationAvailableOn === null}
+        />
       {/if}
     </section>
 

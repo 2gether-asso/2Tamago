@@ -283,6 +283,20 @@ describe('vacation', () => {
     expect(simulate(back.state, back.state.simulatedAt, rules).events).toEqual([]);
   });
 
+  it('a stay with a retired companion freezes the pet too, but ends sooner', () => {
+    const pet = child();
+    const host = '0b0a5b9c-6f0e-4b87-9f55-7a3c0c0d6a11';
+    const away = applyAction(pet, { type: 'startStay', host }, pet.simulatedAt, rules).state;
+    expect(away.vacationHost).toBe(host);
+    expect(simulate(away, away.simulatedAt + h(rules.stayMaxHours - 1), rules).state).toEqual(away);
+    const limit = away.vacationSince! + h(rules.stayMaxHours);
+    const { state, events } = simulate(away, limit + h(2), rules);
+    expect(state.vacationSince).toBeNull();
+    expect(state.vacationHost).toBeNull();
+    expect(events).toContainEqual({ type: 'vacation_ended', at: limit, data: { automatic: true } });
+    expect(rules.stayMaxHours).toBeLessThan(rules.vacationMaxHours);
+  });
+
   it('ends by itself at the limit, and life goes on from there', () => {
     const pet = child();
     const away = start(pet).state;

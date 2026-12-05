@@ -118,6 +118,16 @@ export class PetsService {
   async act(playerId: string, action: OwnerActionBody): Promise<ActionResponse> {
     const notices: Notice[] = [];
     const result = await this.mutate(eq(pets.ownerId, playerId), async (state, now, tx) => {
+      // A stay is hosted by one of the owner's own retired companions.
+      if (action.type === 'startStay') {
+        const [host] = await tx
+          .select({ id: pets.id })
+          .from(pets)
+          .where(
+            and(eq(pets.id, action.host), eq(pets.ownerId, playerId), eq(pets.status, 'retired')),
+          );
+        if (!host) throw new ConflictException({ statusCode: 409, code: 'invalid_host' });
+      }
       const change = applyAction(state, action, now, this.rules);
       // A retirement leaves an egg for the next companion.
       if (action.type === 'retire') {

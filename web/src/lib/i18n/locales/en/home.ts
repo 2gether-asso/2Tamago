@@ -16,6 +16,14 @@ export const home: Record<keyof typeof fr, string> = {
   'home.vacation.active':
     '{name} has been on vacation since {since}. It comes back by itself on {until}.',
   'home.vacation.end': '🏠 Bring back from vacation',
+  'home.vacation.active_stay':
+    '{name} has been staying with a retired companion since {since}. It comes back by itself on {until}.',
+  'home.stay.host': 'Retired companion',
+  'home.stay.intro':
+    'Or leave {name} with one of your retired companions, daycare style: the same pause, but it lasts {hours} h at most.',
+  'home.stay.start': '🧓 Leave with {host}',
+  'home.stay.confirm':
+    'Leave {name} with {host}? You will not be able to do anything with it until it is back.',
   'home.farewell.album': 'It will stay in your album.',
   'home.bedtime': 'Bedtime: {start}:00 to {end}:00',
   'home.bedtime_hint': '🌙 Bedtime: turn off the light',

@@ -34,7 +34,8 @@ export function simulate(input: PetState, now: number, rules: GameRules): Simula
 
   if (state.vacationSince != null) {
     // Paused: nothing happens, until the vacation reaches its limit and ends by itself.
-    const limit = state.vacationSince + gameHours(rules, rules.vacationMaxHours);
+    const maxHours = state.vacationHost ? rules.stayMaxHours : rules.vacationMaxHours;
+    const limit = state.vacationSince + gameHours(rules, maxHours);
     if (now < limit) return { state, events };
     endVacation(state, limit, rules, events, true);
   }
@@ -69,6 +70,7 @@ export function endVacation(
   shiftClocks(state, Math.max(0, at - (state.vacationSince ?? at)));
   state.simulatedAt = Math.max(state.simulatedAt, alignToGrid(rules, at));
   state.vacationSince = null;
+  state.vacationHost = null;
   state.vacationEndedAt = at;
   events.push({ type: 'vacation_ended', at, data: { automatic } });
 }

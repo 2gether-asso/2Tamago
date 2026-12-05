@@ -98,6 +98,8 @@ export type OwnerAction =
   | { type: 'equip'; item: ItemId | null }
   | { type: 'retire' }
   | { type: 'startVacation' }
+  /** A vacation with a retired companion of the owner (the server checks `host`). */
+  | { type: 'startStay'; host: string }
   | { type: 'endVacation' }
   /** Throws its birthday party (the server adds the cake). */
   | { type: 'celebrate' }
@@ -384,13 +386,15 @@ export function applyAction(
       events.push({ type: 'retired', at });
       break;
     }
-    case 'startVacation': {
+    case 'startVacation':
+    case 'startStay': {
       requireHome();
       const coolingDown =
         state.vacationEndedAt != null &&
         at - state.vacationEndedAt < gameHours(rules, rules.vacationCooldownHours);
       if (coolingDown) throw new GameError('vacation_cooldown');
       state.vacationSince = at;
+      state.vacationHost = action.type === 'startStay' ? action.host : null;
       events.push({ type: 'vacation_started', at });
       break;
     }

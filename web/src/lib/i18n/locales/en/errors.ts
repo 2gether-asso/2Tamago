@@ -28,6 +28,7 @@ export const errors: Record<keyof typeof fr, string> = {
   'error.not_elder': 'Only an elder companion can retire.',
   'error.not_night': 'It is not bedtime yet.',
   'error.on_vacation': 'It is on vacation: bring it back first.',
+  'error.invalid_host': 'That companion is not one of your retired ones.',
   'error.not_on_vacation': 'It is not on vacation.',
   'error.vacation_cooldown': 'It came back from vacation too recently.',
   'error.zone_locked': 'It is too young to go there yet.',

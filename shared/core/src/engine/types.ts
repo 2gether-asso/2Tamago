@@ -156,6 +156,11 @@ export interface PetState {
   vacationSince?: number | null;
   /** When the last vacation ended, for the cooldown before the next one. */
   vacationEndedAt?: number | null;
+  /**
+   * A vacation spent with one of the owner's retired companions (its pet id): shorter than a plain
+   * vacation (`stayMaxHours`). The API checks the host; the engine only keeps it. Absent = none.
+   */
+  vacationHost?: string | null;
 
   /** What the pet wishes for right now (see `wishes.ts`). Absent (or null) = nothing. */
   wish?: Wish | null;
