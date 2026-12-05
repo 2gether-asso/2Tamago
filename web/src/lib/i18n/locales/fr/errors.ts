@@ -58,6 +58,7 @@ export const errors = {
   'error.no_entry': 'Ce compagnon n’est pas inscrit au concours de cette semaine.',
   'error.no_prize': 'Pas de récompense pour toi dans ce concours.',
   'error.already_flowered': 'Tu as déjà déposé une fleur pour ce compagnon aujourd’hui.',
+  'error.already_cuddled': 'Tu as déjà fait un câlin à ce compagnon aujourd’hui.',
   'error.already_caressed': 'Tu as déjà caressé ce compagnon aujourd’hui.',
   'error.already_opened': 'Tu as déjà ouvert le cadeau du jour.',
   'error.missions_not_done': 'Termine d’abord les trois missions du jour.',

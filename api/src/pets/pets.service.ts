@@ -29,7 +29,7 @@ import { ActivityService } from '../activity/activity.service.js';
 import { Clock } from '../common/clock.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import type { Database, Transaction } from '../database/database.js';
-import { petFlowers, pets, players, type PetRow } from '../database/schema.js';
+import { petCuddles, petFlowers, pets, players, type PetRow } from '../database/schema.js';
 import { MissionsService } from '../missions/missions.service.js';
 import { NameFilterService } from '../moderation/name-filter.service.js';
 import { PlayersService } from '../players/players.service.js';
@@ -199,6 +199,18 @@ export class PetsService {
       entry.today ||= day === today;
       flowers.set(petId, entry);
     }
+    const cuddleRows = await this.db
+      .select({ petId: petCuddles.petId, day: petCuddles.day })
+      .from(petCuddles)
+      .innerJoin(pets, eq(pets.id, petCuddles.petId))
+      .where(eq(pets.ownerId, playerId));
+    const cuddles = new Map<string, { count: number; today: boolean }>();
+    for (const { petId, day } of cuddleRows) {
+      const entry = cuddles.get(petId) ?? { count: 0, today: false };
+      entry.count += 1;
+      entry.today ||= day === today;
+      cuddles.set(petId, entry);
+    }
     return rows.map(({ id, state }) => ({
       petId: id,
       name: state.name,
@@ -212,6 +224,8 @@ export class PetsService {
       endedAt: state.endedAt,
       flowers: flowers.get(id)?.count ?? 0,
       flowerToday: flowers.get(id)?.today ?? false,
+      cuddles: cuddles.get(id)?.count ?? 0,
+      cuddleToday: cuddles.get(id)?.today ?? false,
     }));
   }
 
@@ -235,6 +249,25 @@ export class PetsService {
         message: 'Tu as déjà déposé une fleur aujourd’hui.',
         code: 'already_flowered',
       });
+    }
+  }
+
+  /** Cuddles one of the player's retired companions, once a day. */
+  async cuddle(playerId: string, petId: string): Promise<void> {
+    const [row] = await this.db
+      .select({ status: pets.status })
+      .from(pets)
+      .where(and(eq(pets.id, petId), eq(pets.ownerId, playerId)));
+    if (!row || row.status !== 'retired') {
+      throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
+    }
+    const inserted = await this.db
+      .insert(petCuddles)
+      .values({ petId, day: this.players.today() })
+      .onConflictDoNothing()
+      .returning();
+    if (inserted.length === 0) {
+      throw new ConflictException({ statusCode: 409, code: 'already_cuddled' });
     }
   }
 

@@ -58,6 +58,7 @@ export const errors: Record<keyof typeof fr, string> = {
   'error.no_entry': 'This companion is not entered in this week’s contest.',
   'error.no_prize': 'No prize for you in this contest.',
   'error.already_flowered': 'You already laid a flower for this companion today.',
+  'error.already_cuddled': 'You already cuddled this companion today.',
   'error.already_caressed': 'You already petted this companion today.',
   'error.already_opened': 'You already opened today’s present.',
   'error.missions_not_done': 'Finish the three missions of the day first.',

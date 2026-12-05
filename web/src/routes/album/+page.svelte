@@ -49,6 +49,9 @@
                 : '?'}
           </small>
           <small>{t(`album.${pet.status === 'gone' ? 'left' : pet.status}`)}</small>
+          {#if pet.status === 'retired'}
+            <a class="link-button" href="/album/{pet.petId}">{t('album.open')}</a>
+          {/if}
           {#if pet.status === 'gone'}
             {#if pet.flowers > 0}<small>{t('album.flowers', { count: pet.flowers })}</small>{/if}
             <button disabled={pet.flowerToday} onclick={() => layFlower(pet.petId)}>

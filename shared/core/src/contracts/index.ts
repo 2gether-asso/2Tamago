@@ -1085,6 +1085,9 @@ export interface AlbumEntry {
   /** Flowers laid for this companion so far (only companions who are gone receive them). */
   flowers: number;
   flowerToday: boolean;
+  /** Cuddles given to this companion so far (only companions who retired receive them). */
+  cuddles: number;
+  cuddleToday: boolean;
 }
 
 /**
@@ -1093,6 +1096,7 @@ export interface AlbumEntry {
  */
 export const API_ERROR_CODES = [
   'already_caressed',
+  'already_cuddled',
   'already_claimed',
   'already_opened',
   'already_flowered',
