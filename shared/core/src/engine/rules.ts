@@ -166,7 +166,7 @@ export const DEFAULT_RULES: GameRules = {
   poopIntervalHours: 4,
   maxPoops: 4,
 
-  sicknessThresholdHours: 2,
+  sicknessThresholdHours: 4,
   medicineDoses: 2,
   freeMedicineDose: 0.5,
   wrongMedicineDose: 0.5,

@@ -37,7 +37,7 @@ Un compagnon bien soigné vit donc environ 16 jours avant de devenir ancien.
 
 ## Santé, maladie, départ
 
-- **Pression de maladie** : chaque facteur (3 cacas ou plus, propreté < 20, satiété < 10, surpoids > 40, alimentation déséquilibrée) ajoute 1 par heure (0,5 pour le surpoids et pour l'alimentation déséquilibrée). À 2, il tombe malade. Sans facteur, la pression redescend.
+- **Pression de maladie** : chaque facteur (3 cacas ou plus, propreté < 20, satiété < 10, surpoids > 40, alimentation déséquilibrée) ajoute 1 par heure (0,5 pour le surpoids et pour l'alimentation déséquilibrée). À 4, il tombe malade. Sans facteur, la pression redescend.
 - **Malade** : −1 santé/h, guéri par des médicaments (voir « Maladies et soins »).
 - **Affamé** (satiété à 0) : −1,5 santé/h.
 - **Bien portant** (pas malade, satiété > 40, bonheur > 30) : +2 santé/h (×1,5 avec une alimentation équilibrée).
