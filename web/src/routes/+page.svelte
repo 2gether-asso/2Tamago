@@ -140,8 +140,15 @@
     else if (type === 'medicine') await game.act({ type, item });
   }
 
+  // The pet may doze off (drowsy, exhausted, bedtime) while the game is open: the game
+  // stops, since the server would refuse the play of a sleeping pet.
+  $effect(() => {
+    if (playing && pet?.asleep) playing = false;
+  });
+
   async function finishGame(score: number) {
     playing = false;
+    if (pet?.asleep) return;
     await game.act({ type: 'play', score });
   }
 
