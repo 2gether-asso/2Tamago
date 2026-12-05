@@ -1,0 +1,77 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { gameHours, withRules } from '@2tamago/core';
+import type { RetiredPet } from '@2tamago/core/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { Clock } from '../src/common/clock.js';
+import { AppConfig } from '../src/config/app-config.js';
+import { setupApp } from '../src/setup-app.js';
+
+class FakeClock extends Clock {
+  time = Date.UTC(2026, 10, 9, 9);
+  override now() {
+    return this.time;
+  }
+  advance(ms: number) {
+    this.time += ms;
+  }
+}
+
+const rules = withRules();
+type Agent = ReturnType<typeof request.agent>;
+
+describe('Retirement home (e2e)', () => {
+  let app: INestApplication<App>;
+  let clock: FakeClock;
+
+  beforeEach(async () => {
+    clock = new FakeClock();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(AppConfig)
+      .useValue(
+        new AppConfig({
+          DATABASE_URL: 'memory://',
+          AUTH_DEV_LOGIN: 'true',
+          GAME_DEPARTURE: 'false',
+        }),
+      )
+      .overrideProvider(Clock)
+      .useValue(clock)
+      .compile();
+    app = setupApp(moduleRef.createNestApplication());
+    await app.init();
+  });
+  afterEach(async () => {
+    await app.close();
+  });
+
+  async function signIn(name: string): Promise<Agent> {
+    const agent = request.agent(app.getHttpServer());
+    const { body } = await agent.post('/api/auth/dev-login').send({ name }).expect(200);
+    agent.set('Authorization', `Bearer ${body.access_token}`);
+    return agent;
+  }
+
+  it('lists the retired companions of every member, and only them', async () => {
+    const alice = await signIn('Alice');
+    const bob = await signIn('Bob');
+    await alice.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 42 }).expect(201);
+    await bob.post('/api/pet').send({ name: 'Bobo', species: 'mochi', color: 7 }).expect(201);
+    expect((await bob.get('/api/village/retired').expect(200)).body).toEqual([]);
+
+    clock.advance(gameHours(rules, 400));
+    await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+
+    for (const viewer of [alice, bob]) {
+      const retired: RetiredPet[] = (await viewer.get('/api/village/retired').expect(200)).body;
+      expect(retired).toHaveLength(1);
+      expect(retired[0]).toMatchObject({ name: 'Pompon', ownerName: 'Alice', species: 'mochi' });
+      expect(retired[0]!.endedAt).toBe(clock.time);
+    }
+    // Retired companions are not in the lively part of the village.
+    const village: { name: string }[] = (await alice.get('/api/village').expect(200)).body;
+    expect(village.map((p) => p.name)).toEqual(['Bobo']);
+  });
+});
