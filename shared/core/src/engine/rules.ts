@@ -156,7 +156,7 @@ export const DEFAULT_RULES: GameRules = {
   stageHours: { egg: 0.1, baby: 12, child: 48, teen: 72, adult: 240, elder: null },
   stageNeediness: { egg: 0, baby: 1.5, child: 1.2, teen: 1, adult: 0.9, elder: 1.1 },
 
-  awakeDecayPerHour: { satiety: 6, happiness: 4, energy: 6, hygiene: 3 },
+  awakeDecayPerHour: { satiety: 5.5, happiness: 3.5, energy: 6, hygiene: 3 },
   asleepDecayPerHour: { satiety: 2, happiness: 1, hygiene: 1 },
   energyRecoveryPerHour: 12,
   drowsyEnergy: 15,
