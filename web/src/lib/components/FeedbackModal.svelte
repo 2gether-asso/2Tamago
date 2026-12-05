@@ -86,6 +86,7 @@
       <button type="button" class="link" onclick={() => (open = false)}>
         {t('feedback.cancel')}
       </button>
+      <span class="muted shortcut">{t('feedback.shortcut')}</span>
       <button class="primary" disabled={!valid || sending}>
         {sending ? t('feedback.sending') : t('feedback.send')}
       </button>
@@ -162,6 +163,10 @@
     background: var(--surface);
     color: var(--text);
     resize: vertical;
+  }
+  .shortcut {
+    font-size: 0.85rem;
+    margin-left: auto;
   }
   .actions {
     display: flex;
