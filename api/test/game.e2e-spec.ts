@@ -554,6 +554,16 @@ describe('2Tamago API (e2e)', () => {
     );
   });
 
+  it('refuses a stay with a companion that is not one of my retired ones', async () => {
+    const alice = await signIn('Alice');
+    await adopt(alice, 'Pompon');
+    clock.advance(hours(0.5)); // hatched
+    const own = (await alice.get('/api/album').expect(200)).body[0].petId;
+    const stay = (host: string) => alice.post('/api/pet/actions').send({ type: 'startStay', host });
+    expect((await stay(own).expect(409)).body.code).toBe('invalid_host'); // still alive
+    await stay('0b0a5b9c-6f0e-4b87-9f55-7a3c0c0d6a11').expect(409);
+  });
+
   it('brings a companion back from vacation by itself, and says so in the journal', async () => {
     const alice = await signIn('Alice');
     await adopt(alice, 'Pompon');
