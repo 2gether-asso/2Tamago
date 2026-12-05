@@ -149,6 +149,15 @@
     walkResult = await game.returnFromWalk();
   }
 
+  /** The walk whose automatic return was tried, so a refusal does not loop (the button stays). */
+  let autoReturned: number | null = null;
+  $effect(() => {
+    const outing = pet?.outing;
+    if (!outing || now < outing.endsAt || game.busy || autoReturned === outing.startedAt) return;
+    autoReturned = outing.startedAt;
+    void returnFromWalk();
+  });
+
   function formatDuration(ms: number): string {
     const s = Math.ceil(ms / 1000);
     return t('duration.min_sec', {
