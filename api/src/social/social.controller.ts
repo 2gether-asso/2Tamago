@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import {
   giftBody,
   uuidParam,
@@ -38,8 +38,8 @@ export class SocialController {
   }
 
   @Get('village/retired')
-  retired() {
-    return this.village.retired();
+  retired(@CurrentSession() session: Session, @Query('q') query?: string) {
+    return this.village.retired(session.playerId, typeof query === 'string' ? query : '');
   }
 
   @Get('village/:petId')

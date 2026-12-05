@@ -67,11 +67,35 @@ describe('Retirement home (e2e)', () => {
     for (const viewer of [alice, bob]) {
       const retired: RetiredPet[] = (await viewer.get('/api/village/retired').expect(200)).body;
       expect(retired).toHaveLength(1);
-      expect(retired[0]).toMatchObject({ name: 'Pompon', ownerName: 'Alice', species: 'mochi' });
+      expect(retired[0]).toMatchObject({
+        name: 'Pompon',
+        ownerName: 'Alice',
+        species: 'mochi',
+        mine: viewer === alice,
+      });
       expect(retired[0]!.endedAt).toBe(clock.time);
     }
     // Retired companions are not in the lively part of the village.
     const village: { name: string }[] = (await alice.get('/api/village').expect(200)).body;
     expect(village.map((p) => p.name)).toEqual(['Bobo']);
+  });
+
+  it('searches by companion or owner name, accents ignored, and flags the viewer’s own', async () => {
+    const alice = await signIn('Éléonore');
+    const bob = await signIn('Bob');
+    await alice.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 42 }).expect(201);
+    await bob.post('/api/pet').send({ name: 'Bobo', species: 'mochi', color: 7 }).expect(201);
+    clock.advance(gameHours(rules, 400));
+    await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+    await bob.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+
+    const search = async (viewer: Agent, q: string): Promise<RetiredPet[]> =>
+      (await viewer.get('/api/village/retired').query({ q }).expect(200)).body;
+    expect((await search(bob, 'eleonore')).map((p) => [p.name, p.mine])).toEqual([
+      ['Pompon', false],
+    ]);
+    expect((await search(bob, 'BOB')).map((p) => [p.name, p.mine])).toEqual([['Bobo', true]]);
+    expect(await search(bob, 'nobody')).toEqual([]);
+    expect(await search(bob, '')).toHaveLength(2);
   });
 });

@@ -20,6 +20,7 @@
 
 <h1>{t('album.title')}</h1>
 <p class="muted">{t('album.intro')}</p>
+<p><a href="/village/retired">{t('album.residence')}</a></p>
 
 {#await album then pets}
   {#if pets.length === 0}
