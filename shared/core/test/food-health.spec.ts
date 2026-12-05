@@ -139,6 +139,13 @@ describe('balanced diet', () => {
     const sweet = simulate({ ...pet, diet: ['sweet', 'sweet', 'sweet', 'sweet'] }, end, rules);
     expect(sweet.state.sicknessPressure).toBeGreaterThan(0);
   });
+
+  it('gives a pet a few hours of grace with a single factor before it falls ill', () => {
+    const base = hatched();
+    const pet = { ...base, stats: { ...base.stats, satiety: 100 }, poops: 3 };
+    const early = simulate(pet, pet.simulatedAt + h(3), rules).state;
+    expect(early.sickSince).toBeNull();
+  });
 });
 
 describe('illnesses', () => {
