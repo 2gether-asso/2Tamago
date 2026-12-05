@@ -1098,6 +1098,7 @@ export const API_ERROR_CODES = [
   'already_claimed',
   'already_opened',
   'already_flowered',
+  'invalid_host',
   'already_has_pet',
   'already_owned',
   'code_already_redeemed',
