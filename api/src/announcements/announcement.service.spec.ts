@@ -49,13 +49,21 @@ describe('AnnouncementService', () => {
     ]);
   });
 
+  it('announces a companion that leaves, whether it ran away or retired', () => {
+    const { sender, service } = setup();
+    service.petEvents(pet, [event('departed')]);
+    service.petEvents(pet, [event('retired')]);
+    expect(sender.messages).toEqual([
+      '🌙 **Pompon**, le compagnon de **Ada**, est parti…',
+      '🏡 **Pompon**, le compagnon de **Ada**, part à la retraite après une belle vie.',
+    ]);
+  });
+
   it('keeps everything else out of the channel', () => {
     const { sender, service } = setup();
     service.petEvents(pet, [
       event('pooped'),
       event('fell_ill'),
-      event('departed'),
-      event('retired'),
       event('care_mistake'),
       event('trick_level_up', { trick: 'sit', level: 1 }),
     ]);
