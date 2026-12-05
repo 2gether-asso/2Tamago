@@ -951,6 +951,23 @@ export interface RetiredPet {
   endedAt: number | null;
 }
 
+/**
+ * The receipt of a companion who left their owner, kept at the airport for the history.
+ * Deliberately has no look (species, color, traits): nobody sees or interacts with them anymore.
+ */
+export interface DepartureTicket {
+  petId: string;
+  name: string;
+  stage: Stage;
+  ownerId: string;
+  ownerName: string;
+  /** Left someone the viewer owns. */
+  mine: boolean;
+  bornAt: number;
+  endedAt: number;
+  careMistakes: number;
+}
+
 export interface FavoriteResponse {
   favorite: boolean;
 }

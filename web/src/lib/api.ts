@@ -17,6 +17,7 @@ import type {
   PetDto,
   PlayerProfile,
   RoomBody,
+  DepartureTicket,
   RetiredPet,
   VillagePet,
   VisitResponse,
@@ -146,6 +147,8 @@ export const api = {
   act: (body: OwnerActionBody) => call<ActionResponse>('POST', '/pet/actions', body),
   startWalk: (zone: WalkZoneId) => call<ActionResponse>('POST', '/pet/walk', { zone }),
   returnFromWalk: () => call<WalkResponse>('POST', '/pet/walk/return'),
+  departures: (query = '') =>
+    call<DepartureTicket[]>('GET', `/airport${query ? `?q=${encodeURIComponent(query)}` : ''}`),
   album: () => call<AlbumEntry[]>('GET', '/album'),
   cuddle: (petId: string) => call<void>('POST', `/album/${petId}/cuddle`),
   layFlower: (petId: string) => call<void>('POST', `/album/${petId}/flower`),

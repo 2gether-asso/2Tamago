@@ -40,6 +40,7 @@ const NAMESPACES: Record<string, string[]> = {
   social: [
     'village',
     'retired',
+    'airport',
     'goal',
     'daycare',
     'trade',
