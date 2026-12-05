@@ -38,7 +38,7 @@ import { FavoritesService } from './favorites.service.js';
 
 export const CARESS_REWARD = 3;
 const VILLAGE_SIZE = 60;
-/** Retired companions shown in the retirement home. */
+/** Other members' retired companions shown in the Résidence Senior (the viewer's own are never cut). */
 const RETIRED_LIMIT = 200;
 /** Pets considered before ranking, so that favorites and close players are never cut off. */
 const VILLAGE_CANDIDATES = 500;
@@ -106,14 +106,18 @@ export class VillageService {
     });
   }
 
-  /** The retirement home: every retired companion of the village, the latest to retire first. */
-  async retired(): Promise<RetiredPet[]> {
+  /**
+   * The Résidence Senior: every retired companion of the village, the latest to retire first.
+   * `query` keeps the companions whose name or owner matches (accents and case ignored).
+   */
+  async retired(viewerId: string, query = ''): Promise<RetiredPet[]> {
     const rows = await this.db
       .select({ pet: pets, ownerName: players.displayName })
       .from(pets)
       .innerJoin(players, eq(players.id, pets.ownerId))
       .where(eq(pets.status, 'retired'));
-    return rows
+    const needle = normalizeSearch(query);
+    const matching = rows
       .map(({ pet, ownerName }) => ({
         petId: pet.id,
         name: pet.state.name,
@@ -125,11 +129,20 @@ export class VillageService {
         equipped: pet.state.equipped,
         ownerId: pet.ownerId,
         ownerName,
+        mine: pet.ownerId === viewerId,
         bornAt: pet.state.bornAt,
         endedAt: pet.state.endedAt,
       }))
-      .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
-      .slice(0, RETIRED_LIMIT);
+      .filter(
+        (pet) =>
+          needle === '' ||
+          normalizeSearch(pet.name).includes(needle) ||
+          normalizeSearch(pet.ownerName).includes(needle),
+      )
+      .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
+    const others = matching.filter((pet) => !pet.mine).slice(0, RETIRED_LIMIT);
+    const mine = matching.filter((pet) => pet.mine);
+    return [...mine, ...others].sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
   }
 
   async visit(viewerId: string, petId: string): Promise<VisitResponse> {
@@ -275,6 +288,15 @@ export class VillageService {
       );
     return new Set(rows.map((row) => row.petId));
   }
+}
+
+/** Lower case without accents, to search "eleonore" for "Éléonore". */
+function normalizeSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
 }
 
 function notFound() {

@@ -7,11 +7,18 @@ export const social = {
   'village.empty':
     'Personne au village pour l’instant. Invite d’autres membres à adopter un compagnon !',
 
-  'retired.title': 'La maison de retraite',
-  'retired.intro': 'Les compagnons partis à la retraite, de tous les membres du village.',
+  'retired.title': 'Résidence Senior',
+  'retired.intro':
+    'Là où les anciens et les compagnons partis à la retraite coulent des jours paisibles, chez tous les membres du village. Les vivants se retrouvent au village.',
   'retired.empty': 'Personne n’est encore parti à la retraite.',
   'retired.owner': 'Retraité chez {ownerName}',
-  'retired.link': '🌅 Maison de retraite',
+  'retired.mine': 'Mes retraités',
+  'retired.others': 'Les autres résidents',
+  'retired.mine_empty': 'Aucun de tes compagnons n’est à la Résidence Senior.',
+  'retired.search': 'Chercher par nom de compagnon ou de membre',
+  'retired.no_match': 'Aucun résident ne correspond à cette recherche.',
+  'retired.owner_link': 'Voir le profil de {ownerName}',
+  'retired.link': '🌅 Résidence Senior',
 
   'goal.title': 'Objectif de la semaine',
   'goal.intro':
@@ -123,6 +130,7 @@ export const social = {
   'contest.claimed_toast_other': 'Récompense du concours : +{count} pièces !',
 
   'album.title': 'Album',
+  'album.residence': '🌅 Résidence Senior : retrouve les retraités de tout le village',
   'album.intro': 'Tous les compagnons qui ont partagé ta vie, y compris l’actuel.',
   'album.empty': 'Ton album est vide pour l’instant.',
   'album.alive': '🌱 Avec toi',

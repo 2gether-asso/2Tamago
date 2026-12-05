@@ -8,11 +8,18 @@ export const social: Record<keyof typeof fr, string> = {
   'village.favorite': 'Favorite',
   'village.empty': 'Nobody in the village yet. Invite other members to adopt a companion!',
 
-  'retired.title': 'Retirement home',
-  'retired.intro': 'The companions who retired in peace, from every member of the village.',
+  'retired.title': 'Résidence Senior',
+  'retired.intro':
+    'Where the old-timers and retired companions of every member of the village enjoy a quiet life. The lively ones are in the village.',
   'retired.empty': 'Nobody has retired yet.',
   'retired.owner': 'Retired with {ownerName}',
-  'retired.link': '🌅 Retirement home',
+  'retired.mine': 'My retirees',
+  'retired.others': 'Other residents',
+  'retired.mine_empty': 'None of your companions lives at the Résidence Senior.',
+  'retired.search': 'Search by companion or member name',
+  'retired.no_match': 'No resident matches this search.',
+  'retired.owner_link': 'View {ownerName}’s profile',
+  'retired.link': '🌅 Résidence Senior',
 
   'goal.title': 'This week’s goal',
   'goal.intro':
@@ -124,6 +131,7 @@ export const social: Record<keyof typeof fr, string> = {
   'contest.claimed_toast_other': 'Contest prize: +{count} coins!',
 
   'album.title': 'Album',
+  'album.residence': '🌅 Résidence Senior: find the retirees of the whole village',
   'album.intro': 'Every companion who shared your life, including the current one.',
   'album.empty': 'Your album is empty for now.',
   'album.alive': '🌱 With you',

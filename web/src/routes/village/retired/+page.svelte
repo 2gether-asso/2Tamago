@@ -1,51 +1,112 @@
 <script lang="ts">
+  import type { RetiredPet } from '@2tamago/core/contracts';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import { api } from '#lib/api.ts';
   import { formLabel, stageLabel } from '#lib/texts.ts';
   import { intlTag, t } from '#lib/i18n/index.svelte.ts';
 
-  const retired = api.retiredPets();
+  let query = $state('');
+  let pets = $state.raw<RetiredPet[] | null>(null);
+  let error = $state<string | null>(null);
   let format = $derived(new Intl.DateTimeFormat(intlTag(), { dateStyle: 'medium' }));
+  let mine = $derived((pets ?? []).filter((pet) => pet.mine));
+  let others = $derived((pets ?? []).filter((pet) => !pet.mine));
+  let searching = $derived(query.trim() !== '');
+
+  // Searching is done by the API: the list is capped, a search must reach every resident.
+  $effect(() => {
+    const q = query.trim();
+    let stale = false;
+    const timer = setTimeout(
+      () => {
+        api
+          .retiredPets(q)
+          .then((list) => {
+            if (stale) return;
+            pets = list;
+            error = null;
+          })
+          .catch((e: Error) => {
+            if (!stale) error = e.message;
+          });
+      },
+      q ? 250 : 0,
+    );
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  });
 </script>
+
+{#snippet resident(pet: RetiredPet)}
+  <div class="card entry" class:mine={pet.mine}>
+    <PetSprite
+      species={pet.species}
+      stage={pet.stage}
+      form={pet.form}
+      color={pet.color}
+      traits={pet.traits}
+      mood="happy"
+      equipped={pet.equipped}
+      size={100}
+    />
+    <strong>{pet.name}</strong>
+    <small class="muted">
+      {stageLabel(pet.stage)}{pet.form ? ` · ${formLabel(pet.form)}` : ''}
+    </small>
+    <small class="muted">
+      {format.format(pet.bornAt)}{pet.endedAt ? ` → ${format.format(pet.endedAt)}` : ''}
+    </small>
+    {#if pet.mine}
+      <a class="link-button" href="/album/{pet.petId}">{t('album.open')}</a>
+    {:else}
+      <small>
+        <a
+          href="/players/{pet.ownerId}"
+          title={t('retired.owner_link', { ownerName: pet.ownerName })}
+        >
+          {t('retired.owner', { ownerName: pet.ownerName })}
+        </a>
+      </small>
+    {/if}
+  </div>
+{/snippet}
 
 <h1>{t('retired.title')}</h1>
 <p class="muted">{t('retired.intro')}</p>
-<p><a href="/village">{t('visit.back')}</a></p>
+<p><a href="/village">{t('visit.back')}</a> · <a href="/album">{t('nav.album')}</a></p>
 
-{#await retired}
+<input
+  type="search"
+  bind:value={query}
+  placeholder={t('retired.search')}
+  aria-label={t('retired.search')}
+/>
+
+{#if error}
+  <p class="card">{error}</p>
+{:else if pets === null}
   <p class="muted">{t('common.loading')}</p>
-{:then pets}
-  {#if pets.length === 0}
-    <p class="card">{t('retired.empty')}</p>
+{:else if pets.length === 0}
+  <p class="card">{searching ? t('retired.no_match') : t('retired.empty')}</p>
+{:else}
+  <h2>{t('retired.mine')}</h2>
+  {#if mine.length === 0}
+    {#if !searching}<p class="muted">{t('retired.mine_empty')}</p>{/if}
   {:else}
     <div class="grid">
-      {#each pets as pet (pet.petId)}
-        <div class="card entry">
-          <PetSprite
-            species={pet.species}
-            stage={pet.stage}
-            form={pet.form}
-            color={pet.color}
-            traits={pet.traits}
-            mood="happy"
-            equipped={pet.equipped}
-            size={100}
-          />
-          <strong>{pet.name}</strong>
-          <small class="muted">
-            {stageLabel(pet.stage)}{pet.form ? ` · ${formLabel(pet.form)}` : ''}
-          </small>
-          <small class="muted">
-            {format.format(pet.bornAt)}{pet.endedAt ? ` → ${format.format(pet.endedAt)}` : ''}
-          </small>
-          <small>{t('retired.owner', { ownerName: pet.ownerName })}</small>
-        </div>
-      {/each}
+      {#each mine as pet (pet.petId)}{@render resident(pet)}{/each}
     </div>
   {/if}
-{:catch error}
-  <p class="card">{error.message}</p>
-{/await}
+
+  {#if others.length > 0}
+    <h2>{t('retired.others')}</h2>
+    <div class="grid">
+      {#each others as pet (pet.petId)}{@render resident(pet)}{/each}
+    </div>
+  {/if}
+{/if}
 
 <style>
   .entry {
@@ -53,5 +114,13 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+  .mine {
+    border-color: var(--accent, currentColor);
+  }
+  input[type='search'] {
+    width: 100%;
+    max-width: 24rem;
+    margin-block: 0.5rem;
   }
 </style>

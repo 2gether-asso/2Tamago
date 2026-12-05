@@ -933,7 +933,7 @@ export interface VillagePet {
   favorite: boolean;
 }
 
-/** A companion who retired: listed in the village's retirement home, for everyone to see. */
+/** A companion who retired: listed in the Résidence Senior, for everyone to see. */
 export interface RetiredPet {
   petId: string;
   name: string;
@@ -945,6 +945,8 @@ export interface RetiredPet {
   equipped: string | null;
   ownerId: string;
   ownerName: string;
+  /** Retired with the viewer. */
+  mine: boolean;
   bornAt: number;
   endedAt: number | null;
 }
