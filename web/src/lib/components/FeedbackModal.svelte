@@ -26,6 +26,12 @@
     else if (!open && dialog.open) dialog.close();
   });
 
+  function submitOnShortcut(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLTextAreaElement).form?.requestSubmit();
+  }
+
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!valid || sending) return;
@@ -64,6 +70,7 @@
       <span class="sr-only">{t('feedback.message_label')}</span>
       <textarea
         bind:value={message}
+        onkeydown={submitOnShortcut}
         maxlength={MAX}
         rows="6"
         required
