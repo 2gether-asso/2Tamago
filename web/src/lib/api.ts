@@ -17,6 +17,7 @@ import type {
   PetDto,
   PlayerProfile,
   RoomBody,
+  RetiredPet,
   VillagePet,
   VisitResponse,
   ContestBoard,
@@ -155,6 +156,7 @@ export const api = {
   setFavorite: (playerId: string, favorite: boolean) =>
     call<FavoriteResponse>(favorite ? 'PUT' : 'DELETE', `/players/${playerId}/favorite`),
   village: () => call<VillagePet[]>('GET', '/village'),
+  retiredPets: () => call<RetiredPet[]>('GET', '/village/retired'),
   visit: (petId: string) => call<VisitResponse>('GET', `/village/${petId}`),
   caress: (petId: string) => call<ActionResponse>('POST', `/village/${petId}/caress`),
   rescue: (petId: string, item: string) =>
