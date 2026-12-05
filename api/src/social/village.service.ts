@@ -14,7 +14,13 @@ import {
   type GameRules,
   type ItemId,
 } from '@2tamago/core';
-import type { ActionResponse, Notice, VillagePet, VisitResponse } from '@2tamago/core/contracts';
+import type {
+  ActionResponse,
+  Notice,
+  RetiredPet,
+  VillagePet,
+  VisitResponse,
+} from '@2tamago/core/contracts';
 import { and, desc, eq, ne } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { Clock } from '../common/clock.js';
@@ -32,6 +38,8 @@ import { FavoritesService } from './favorites.service.js';
 
 export const CARESS_REWARD = 3;
 const VILLAGE_SIZE = 60;
+/** Retired companions shown in the retirement home. */
+const RETIRED_LIMIT = 200;
 /** Pets considered before ranking, so that favorites and close players are never cut off. */
 const VILLAGE_CANDIDATES = 500;
 
@@ -96,6 +104,32 @@ export class VillageService {
         favorite,
       };
     });
+  }
+
+  /** The retirement home: every retired companion of the village, the latest to retire first. */
+  async retired(): Promise<RetiredPet[]> {
+    const rows = await this.db
+      .select({ pet: pets, ownerName: players.displayName })
+      .from(pets)
+      .innerJoin(players, eq(players.id, pets.ownerId))
+      .where(eq(pets.status, 'retired'));
+    return rows
+      .map(({ pet, ownerName }) => ({
+        petId: pet.id,
+        name: pet.state.name,
+        species: pet.state.species,
+        stage: pet.state.stage,
+        form: pet.state.form,
+        color: pet.state.color,
+        traits: traitsOf(pet.state),
+        equipped: pet.state.equipped,
+        ownerId: pet.ownerId,
+        ownerName,
+        bornAt: pet.state.bornAt,
+        endedAt: pet.state.endedAt,
+      }))
+      .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
+      .slice(0, RETIRED_LIMIT);
   }
 
   async visit(viewerId: string, petId: string): Promise<VisitResponse> {

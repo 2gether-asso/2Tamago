@@ -37,6 +37,11 @@ export class SocialController {
     return this.village.list(session.playerId);
   }
 
+  @Get('village/retired')
+  retired() {
+    return this.village.retired();
+  }
+
   @Get('village/:petId')
   visit(@CurrentSession() session: Session, @Param('petId', { schema: uuidParam }) petId: string) {
     return this.village.visit(session.playerId, petId);
