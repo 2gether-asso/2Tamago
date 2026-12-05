@@ -123,7 +123,10 @@
   let vacationEnds = $derived(
     game.rules && pet?.vacationSince != null
       ? pet.vacationSince +
-        gameHours(game.rules, pet.vacationHost ? game.rules.stayMaxHours : game.rules.vacationMaxHours)
+          gameHours(
+            game.rules,
+            pet.vacationHost ? game.rules.stayMaxHours : game.rules.vacationMaxHours,
+          )
       : null,
   );
   let walkLeft = $derived(pet?.outing ? Math.max(0, pet.outing.endsAt - now) : 0);

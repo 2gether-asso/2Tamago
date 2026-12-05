@@ -123,7 +123,9 @@ export class PetsService {
         const [host] = await tx
           .select({ id: pets.id })
           .from(pets)
-          .where(and(eq(pets.id, action.host), eq(pets.ownerId, playerId), eq(pets.status, 'retired')));
+          .where(
+            and(eq(pets.id, action.host), eq(pets.ownerId, playerId), eq(pets.status, 'retired')),
+          );
         if (!host) throw new ConflictException({ statusCode: 409, code: 'invalid_host' });
       }
       const change = applyAction(state, action, now, this.rules);
