@@ -124,6 +124,19 @@ export const petFlowers = pgTable(
   (t) => [primaryKey({ columns: [t.petId, t.day] })],
 );
 
+/** A cuddle given by the owner to a companion who retired: one per pet, per day. */
+export const petCuddles = pgTable(
+  'pet_cuddles',
+  {
+    petId: uuid('pet_id')
+      .notNull()
+      .references(() => pets.id, { onDelete: 'cascade' }),
+    day: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.petId, t.day] })],
+);
+
 export const walks = pgTable(
   'walks',
   {

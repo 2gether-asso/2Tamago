@@ -44,4 +44,13 @@ export class PetsController {
   ): Promise<void> {
     await this.pets.layFlower(session.playerId, petId);
   }
+
+  @Post('album/:petId/cuddle')
+  @HttpCode(204)
+  async cuddle(
+    @CurrentSession() session: Session,
+    @Param('petId', ParseUUIDPipe) petId: string,
+  ): Promise<void> {
+    await this.pets.cuddle(session.playerId, petId);
+  }
 }
