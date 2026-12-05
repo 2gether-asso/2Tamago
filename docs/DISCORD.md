@@ -52,9 +52,11 @@ Avec `DISCORD_WEBHOOK_URL`, l'API publie dans un salon, sans bot :
 | Premier passage d'un joueur                            | 👋 **Ada** vient de rejoindre 2Tamago ! Bienvenue !                                           |
 | Éclosion                                               | 🥚 **Pompon**, le compagnon de **Ada**, vient d'éclore ! (Mochi)                              |
 | Changement de stade                                    | ✨ **Pompon**, le compagnon de **Ada**, a grandi : adulte, rayonnant.                         |
+| Départ d'un compagnon                                  | 🌙 **Pompon**, le compagnon de **Ada**, est parti…                                            |
+| Retraite d'un compagnon                                | 🏡 **Pompon**, le compagnon de **Ada**, part à la retraite après une belle vie.               |
 | **Première** rencontre en promenade entre deux joueurs | 🤝 **Pompon** (Ada) et **Caillou** (Bob) se sont croisés en promenade pour la première fois ! |
 
-Ce qui n'est **pas** annoncé, pour que le salon reste lisible : les départs et retraites, les rencontres suivantes entre les mêmes joueurs, et tout le reste de la vie des compagnons.
+Ce qui n'est **pas** annoncé, pour que le salon reste lisible : les rencontres suivantes entre les mêmes joueurs, et tout le reste de la vie des compagnons.
 
 - **Créer le webhook** : paramètres du salon, Intégrations, Webhooks, Nouveau webhook, copier l'adresse dans `DISCORD_WEBHOOK_URL`. Sans la variable, rien n'est envoyé.
 - **Aucune notification parasite** : les messages interdisent toute mention, et les pseudos sont échappés (pas de mise en forme, pas de `@everyone`).
