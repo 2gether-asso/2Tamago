@@ -11,6 +11,9 @@ export interface DiscordIdentity {
   isMember: boolean;
 }
 
+/** Discord refused the authorization code itself (already used, expired): not an outage. */
+export class DiscordCodeRejectedError extends Error {}
+
 /** Minimal Discord OAuth2 client (authorization code flow). */
 @Injectable()
 export class DiscordClient {
@@ -46,6 +49,11 @@ export class DiscordClient {
         redirect_uri: discord.redirectUri,
       }),
     });
+    // 4xx (`invalid_grant`): the code was already spent or is stale, e.g. a link-preview bot or a
+    // reload replayed the callback URL. Only 5xx and 429 mean Discord itself is struggling.
+    if (tokenResponse.status >= 400 && tokenResponse.status < 500 && tokenResponse.status !== 429) {
+      throw new DiscordCodeRejectedError(`Discord rejected the code (${tokenResponse.status})`);
+    }
     if (!tokenResponse.ok) {
       throw new ServiceUnavailableException(
         `Discord token exchange failed (${tokenResponse.status})`,
