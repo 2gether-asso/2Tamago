@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Read @2tamago/core from its sources, like the tests and the web app: no stale `dist`.
+    "customConditions": ["@2tamago/source"],
+    "rootDir": ".."
+  }
+}
