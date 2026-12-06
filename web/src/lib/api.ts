@@ -18,6 +18,7 @@ import type {
   PlayerProfile,
   RoomBody,
   DepartureTicket,
+  RetiredChatResponse,
   RetiredPet,
   SearchResults,
   VillagePet,
@@ -165,6 +166,7 @@ export const api = {
   search: (query: string) => call<SearchResults>('GET', `/search?q=${encodeURIComponent(query)}`),
   visit: (petId: string) => call<VisitResponse>('GET', `/village/${petId}`),
   caress: (petId: string) => call<ActionResponse>('POST', `/village/${petId}/caress`),
+  chat: (petId: string) => call<RetiredChatResponse>('POST', `/village/${petId}/chat`),
   rescue: (petId: string, item: string) =>
     call<ActionResponse>('POST', `/village/${petId}/rescue`, { item }),
   gift: (petId: string, item: string) =>

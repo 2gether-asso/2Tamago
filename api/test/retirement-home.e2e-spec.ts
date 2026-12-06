@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { gameHours, withRules } from '@2tamago/core';
-import type { RetiredPet } from '@2tamago/core/contracts';
+import { gameHours, RETIRED_TALE_IDS, withRules } from '@2tamago/core';
+import type { RetiredChatResponse, RetiredPet } from '@2tamago/core/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
@@ -20,6 +20,7 @@ class FakeClock extends Clock {
 }
 
 const rules = withRules();
+const hours = (n: number) => n * 3_600_000;
 type Agent = ReturnType<typeof request.agent>;
 
 describe('Retirement home (e2e)', () => {
@@ -97,5 +98,37 @@ describe('Retirement home (e2e)', () => {
     expect((await search(bob, 'BOB')).map((p) => [p.name, p.mine])).toEqual([['Bobo', true]]);
     expect(await search(bob, 'nobody')).toEqual([]);
     expect(await search(bob, '')).toHaveLength(2);
+  });
+
+  it('lets a visitor talk to someone else’s retired companion once a day, for a few coins', async () => {
+    const alice = await signIn('Alice');
+    const bob = await signIn('Bob');
+    await alice.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 42 }).expect(201);
+    clock.advance(gameHours(rules, 800));
+    await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+    const [pompon] = (await bob.get('/api/village/retired').expect(200)).body as RetiredPet[];
+    expect(pompon!.chattedToday).toBe(false);
+    const coinsBefore = (await bob.get('/api/me').expect(200)).body.player.coins;
+
+    // Its own owner does not need to ask: the chat is for the others.
+    expect((await alice.post(`/api/village/${pompon!.petId}/chat`).expect(403)).body.code).toBe(
+      'own_pet',
+    );
+
+    const chat: RetiredChatResponse = (
+      await bob.post(`/api/village/${pompon!.petId}/chat`).expect(200)
+    ).body;
+    expect(RETIRED_TALE_IDS).toContain(chat.tale.id);
+    expect(chat.coins).toBe(coinsBefore + rules.retiredChatCoins);
+    expect((await bob.get('/api/village/retired').expect(200)).body[0].chattedToday).toBe(true);
+    expect((await bob.post(`/api/village/${pompon!.petId}/chat`).expect(409)).body.code).toBe(
+      'already_chatted',
+    );
+
+    // The owner is told in the feed, and the next day it can be talked to again.
+    const feed: { kind: string }[] = (await alice.get('/api/activity').expect(200)).body;
+    expect(feed.map((entry) => entry.kind)).toContain('retired_chat');
+    clock.advance(hours(24));
+    await bob.post(`/api/village/${pompon!.petId}/chat`).expect(200);
   });
 });

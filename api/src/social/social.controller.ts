@@ -61,6 +61,12 @@ export class SocialController {
     return this.village.caress(session.playerId, petId);
   }
 
+  @Post('village/:petId/chat')
+  @HttpCode(200)
+  chat(@CurrentSession() session: Session, @Param('petId', { schema: uuidParam }) petId: string) {
+    return this.village.chat(session.playerId, petId);
+  }
+
   @Post('village/:petId/gift')
   @HttpCode(200)
   gift(

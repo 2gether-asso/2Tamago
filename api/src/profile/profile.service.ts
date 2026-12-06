@@ -104,7 +104,7 @@ export class ProfileService {
       .where(where)
       .groupBy(interactions.kind);
     const totals = { caress: 0, gift: 0 };
-    for (const row of rows) totals[row.kind] = row.n;
+    for (const row of rows) if (row.kind !== 'chat') totals[row.kind] = row.n;
     return totals;
   }
 }
