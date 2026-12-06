@@ -281,6 +281,11 @@ export const adoptBody = z.object({
   name: petName,
   species: z.enum(SPECIES),
   color: z.number().int().min(0).max(359),
+  /**
+   * The retired companion the egg descends from, among `MeResponse.heirlooms`: `null` for none.
+   * Left out, the latest retirement's heirloom is used.
+   */
+  heirloomFrom: z.uuid().nullable().optional(),
 });
 export type AdoptBody = z.infer<typeof adoptBody>;
 
@@ -852,6 +857,8 @@ export interface MeResponse {
   room: Room;
   /** What the last retired companion hands down to the next egg, until it is adopted. */
   heirloom: Heirloom | null;
+  /** The retired companions of the player the next egg can descend from, latest first. */
+  heirlooms: (Heirloom & { petId: string })[];
   /** Server clock, so the client can correct its own when predicting. */
   serverTime: number;
 }
@@ -1214,6 +1221,7 @@ export interface AlbumEntry {
 export const API_ERROR_CODES = [
   'already_caressed',
   'already_chatted',
+  'invalid_heirloom',
   'already_cuddled',
   'already_claimed',
   'already_opened',

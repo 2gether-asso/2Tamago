@@ -12,6 +12,7 @@ import {
   BIRTHDAY,
   rollPresent,
   type GameRules,
+  type Heirloom,
   type MissionSignal,
   type PetEvent,
   type PetState,
@@ -30,7 +31,14 @@ import { ActivityService } from '../activity/activity.service.js';
 import { Clock } from '../common/clock.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import type { Database, Transaction } from '../database/database.js';
-import { petCuddles, petFlowers, pets, players, type PetRow } from '../database/schema.js';
+import {
+  interactions,
+  petCuddles,
+  petFlowers,
+  pets,
+  players,
+  type PetRow,
+} from '../database/schema.js';
 import { MissionsService } from '../missions/missions.service.js';
 import { NameFilterService } from '../moderation/name-filter.service.js';
 import { PlayersService } from '../players/players.service.js';
@@ -86,6 +94,7 @@ export class PetsService {
       inventory: await this.players.inventory(this.db, playerId),
       room: await this.players.room(this.db, playerId),
       heirloom: player.heirloom,
+      heirlooms: await this.heirlooms(this.db, playerId),
       serverTime: this.now(),
     };
   }
@@ -95,11 +104,11 @@ export class PetsService {
     const now = this.now();
     return this.db.transaction(async (tx) => {
       const player = await this.players.get(tx, playerId);
-      // What the last retired companion handed down goes to this egg, once.
-      const state = createPet(
-        { ...body, seed: randomInt(2 ** 32), heirloom: player.heirloom, now },
-        this.rules,
-      );
+      // What a retired companion handed down goes to this egg: the one the player chose, or the
+      // latest retirement's, once each.
+      const options = await this.heirlooms(tx, playerId);
+      const heirloom = this.chooseHeirloom(options, body.heirloomFrom, player.heirloom);
+      const state = createPet({ ...body, seed: randomInt(2 ** 32), heirloom, now }, this.rules);
       const inserted = await tx
         .insert(pets)
         .values({ ownerId: playerId, status: state.status, state })
@@ -112,13 +121,63 @@ export class PetsService {
         });
       }
       if (player.heirloom) await this.players.setHeirloom(tx, playerId, null);
+      if (heirloom?.petId) {
+        await tx.insert(interactions).values({
+          actorId: playerId,
+          petId: heirloom.petId,
+          kind: 'heirloom',
+          day: this.players.today(),
+        });
+      }
       return toPetDto(inserted[0]!, player.displayName);
     });
   }
 
+  /** The retired companions the player's next egg can descend from, latest retirement first. */
+  private async heirlooms(
+    executor: Database | Transaction,
+    playerId: string,
+  ): Promise<(Heirloom & { petId: string })[]> {
+    const rows = await executor
+      .select({ id: pets.id, state: pets.state })
+      .from(pets)
+      .where(and(eq(pets.ownerId, playerId), eq(pets.status, 'retired')));
+    const used = new Set(
+      (
+        await executor
+          .select({ petId: interactions.petId })
+          .from(interactions)
+          .where(and(eq(interactions.actorId, playerId), eq(interactions.kind, 'heirloom')))
+      ).map((row) => row.petId),
+    );
+    return rows
+      .filter((row) => !used.has(row.id))
+      .sort((a, b) => (b.state.endedAt ?? 0) - (a.state.endedAt ?? 0))
+      .flatMap((row) => {
+        const heirloom = heirloomOf(row.state);
+        return heirloom ? [{ ...heirloom, petId: row.id }] : [];
+      });
+  }
+
+  /** `choice`: a retired companion's id, `null` for none, `undefined` for the saved one. */
+  private chooseHeirloom(
+    options: (Heirloom & { petId: string })[],
+    choice: string | null | undefined,
+    saved: Heirloom | null,
+  ): Heirloom | null {
+    if (choice === null) return null;
+    if (choice === undefined) {
+      // An heirloom whose companion was already used for an egg is not given twice.
+      return saved && (!saved.petId || options.some((o) => o.petId === saved.petId)) ? saved : null;
+    }
+    const chosen = options.find((option) => option.petId === choice);
+    if (!chosen) throw new ConflictException({ statusCode: 409, code: 'invalid_heirloom' });
+    return chosen;
+  }
+
   async act(playerId: string, action: OwnerActionBody): Promise<ActionResponse> {
     const notices: Notice[] = [];
-    const result = await this.mutate(eq(pets.ownerId, playerId), async (state, now, tx) => {
+    const result = await this.mutate(eq(pets.ownerId, playerId), async (state, now, tx, row) => {
       // A stay is hosted by one of the owner's own retired companions.
       if (action.type === 'startStay') {
         const [host] = await tx
@@ -137,7 +196,7 @@ export class PetsService {
       // A retirement leaves an egg for the next companion.
       if (action.type === 'retire') {
         const heirloom = heirloomOf(change.state);
-        if (heirloom) await this.players.setHeirloom(tx, playerId, heirloom);
+        if (heirloom) await this.players.setHeirloom(tx, playerId, { ...heirloom, petId: row.id });
       }
       // Treats, meals and medicines come out of the bag; the free care (no item) costs nothing.
       const spent =

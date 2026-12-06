@@ -83,9 +83,11 @@ export class AdminStatsService {
         state.status === 'alive' ? simulate(state, now, rules).state : state,
       ),
       inventory: inventoryRows,
-      // Chats with retired companions are neither caresses nor gifts.
+      // Chats and heirlooms are neither caresses nor gifts.
       interactions: interactionRows.flatMap((row) =>
-        row.kind === 'chat' ? [] : [{ createdAt: row.createdAt.getTime(), kind: row.kind }],
+        row.kind === 'caress' || row.kind === 'gift'
+          ? [{ createdAt: row.createdAt.getTime(), kind: row.kind }]
+          : [],
       ),
       walks: walkRows.map((row) => ({ startedAt: row.startedAt.getTime() })),
       encounters: encounterRows[0]?.n ?? 0,

@@ -106,6 +106,7 @@ Quand un ancien prend sa retraite (volontairement : un compagnon qui part, lui, 
 - L'héritage est gardé sur le joueur (`players.heirloom`) jusqu'à la prochaine adoption, qui l'applique à l'œuf (`createPet({ heirloom })`) et l'efface dans la même transaction. Une adoption refusée le garde.
 - Le formulaire d'adoption l'annonce (`GET /me` renvoie `heirloom`). L'espèce et la couleur restent au choix du joueur : seul le bonus est transmis.
 - Un seul compagnon vivant à la fois : l'héritage en attente est donc toujours celui du dernier retraité.
+- **Choisir l'héritage** (ticket #198) : le formulaire d'adoption liste tous les retraités du joueur dont l'héritage n'a pas encore servi (`GET /me` renvoie `heirlooms`, le plus récent d'abord), plus « Aucun héritage ». Le plus récent est choisi par défaut. `POST /pet` accepte `heirloomFrom` (l'id d'un retraité du joueur, ou `null` pour aucun ; absent = l'héritage en attente) ; un autre retraité est refusé (`invalid_heirloom`). Un héritage ne sert qu'une fois : son utilisation est notée dans `interactions` (type `heirloom`), et refuser un héritage le garde pour une adoption suivante.
 
 ## Discuter avec les retraités des autres
 
