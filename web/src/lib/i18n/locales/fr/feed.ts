@@ -42,6 +42,8 @@ export const feed = {
   'event.stat_up': '{name} progresse : {stat} {value} !',
   'event.retired': '{name} part couler des jours paisibles.',
 
+  'activity.wealth_tax_one': 'Taxe sur la fortune : −{count} pièce (au-delà de {threshold}).',
+  'activity.wealth_tax_other': 'Taxe sur la fortune : −{count} pièces (au-delà de {threshold}).',
   'activity.daily_bonus_one': 'Bonus du jour : +{count} pièce.',
   'activity.daily_bonus_other': 'Bonus du jour : +{count} pièces.',
   'activity.community_reward_one':

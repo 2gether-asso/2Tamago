@@ -131,6 +131,14 @@ export function actionCoinCost(
   return 0;
 }
 
+/** The daily wealth tax on a purse of `coins` (whole coins, 0 under the threshold). */
+export function wealthTax(
+  coins: number,
+  rules: Pick<GameRules, 'wealthTaxThreshold' | 'wealthTaxRate'>,
+): number {
+  return Math.floor(Math.max(0, coins - rules.wealthTaxThreshold) * rules.wealthTaxRate);
+}
+
 export const CARETAKER_ACTION_TYPES = [
   'feed',
   'fillBowl',

@@ -77,7 +77,7 @@ export class PetsService {
   }
 
   async me(playerId: string, isAdmin: boolean): Promise<MeResponse> {
-    await this.players.claimDailyBonus(playerId);
+    await this.players.claimDailyBonus(playerId, this.rules);
     const pet = await this.sync(eq(pets.ownerId, playerId));
     const player = await this.players.get(this.db, playerId);
     return {
