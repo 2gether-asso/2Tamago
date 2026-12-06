@@ -43,11 +43,34 @@ describe('visitor medicine', () => {
     expect(state.sickSince).toBeNull();
   });
 
-  it('refuses a pet that is not in danger', () => {
+  it('helps any sick pet by default, not only the ones in danger', () => {
+    const pet = sickPet(80);
+    const { state } = applyAction(
+      pet,
+      { type: 'visitorMedicine', item: 'antibiotic' },
+      pet.simulatedAt,
+      rules,
+    );
+    expect(state.sickSince).toBeNull();
+  });
+
+  it('can be restricted to the pets in danger', () => {
+    const strict = withRules({ visitorMedicineHealthMax: CRITICAL_HEALTH });
     const pet = sickPet(80);
     expect(() =>
-      applyAction(pet, { type: 'visitorMedicine', item: 'syrup' }, pet.simulatedAt, rules),
+      applyAction(pet, { type: 'visitorMedicine', item: 'syrup' }, pet.simulatedAt, strict),
     ).toThrow(new GameError('not_critical'));
+    const danger = sickPet(10);
+    expect(() =>
+      applyAction(danger, { type: 'visitorMedicine', item: 'syrup' }, danger.simulatedAt, strict),
+    ).not.toThrow();
+  });
+
+  it('refuses a pet that is not sick', () => {
+    const pet = { ...sickPet(80), sickSince: null };
+    expect(() =>
+      applyAction(pet, { type: 'visitorMedicine', item: 'syrup' }, pet.simulatedAt, rules),
+    ).toThrow(new GameError('not_sick'));
   });
 
   it('refuses anything but a medicine', () => {
