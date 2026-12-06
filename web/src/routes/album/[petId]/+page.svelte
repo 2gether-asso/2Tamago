@@ -36,8 +36,6 @@
   let format = $derived(new Intl.DateTimeFormat(intlTag(), { dateStyle: 'medium' }));
 </script>
 
-<p><a href="/album">{t('album.back')}</a></p>
-
 {#if error}
   <p class="card">{error}</p>
 {:else if pet}

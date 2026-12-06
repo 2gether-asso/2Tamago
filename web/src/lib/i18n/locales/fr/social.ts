@@ -156,7 +156,6 @@ export const social = {
   'album.cuddle_done': '🤗 Câlin fait aujourd’hui',
   'album.cuddles_one': '{count} 🤗',
   'album.cuddles_other': '{count} 🤗',
-  'album.back': '← Retour à l’album',
   'album.not_retired': 'Ce compagnon n’est pas à la retraite.',
   'album.retired_intro':
     'Il profite d’une retraite bien méritée. Un câlin par jour lui fait plaisir.',
@@ -165,7 +164,6 @@ export const social = {
   'journal.title': 'Journal',
   'journal.empty': 'Rien pour l’instant.',
 
-  'visit.back': '← Retour au village',
   'visit.owner': 'Compagnon de {owner} · {stage}',
   'visit.caressed': 'Déjà caressé aujourd’hui 💞',
   'visit.caress': 'Caresser 🤚',

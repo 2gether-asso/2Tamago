@@ -56,9 +56,15 @@
     return pathname === '/' ? '/' : (SECTION_OF[first] ?? `/${first}`);
   }
   let section = $derived(sectionOf(page.url.pathname));
+  /** Sections with their own navigation: the menu entry is one tap away, no extra link back. */
+  const OWN_NAV = new Set(['/admin']);
   /** Sub-pages get a way back to the page of their menu entry. */
   let back = $derived(
-    page.url.pathname !== section && nav.find((item) => item.href === section) ? section : null,
+    page.url.pathname !== section &&
+      !OWN_NAV.has(section) &&
+      nav.find((item) => item.href === section)
+      ? section
+      : null,
   );
   let backItem = $derived(nav.find((item) => item.href === back));
 
@@ -330,6 +336,13 @@
     background: color-mix(in srgb, var(--surface) 82%, transparent);
     backdrop-filter: blur(16px) saturate(140%);
     border-top: 1px solid var(--border);
+  }
+  /* Centred while it fits, still scrollable from its start when it does not. */
+  nav a:first-child {
+    margin-left: auto;
+  }
+  nav a:last-child {
+    margin-right: auto;
   }
   nav a {
     display: flex;

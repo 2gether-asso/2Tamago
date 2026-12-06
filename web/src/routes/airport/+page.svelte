@@ -70,7 +70,6 @@
 
 <h1>{t('airport.title')}</h1>
 <p class="muted">{t('airport.intro')}</p>
-<p><a href="/village">{t('visit.back')}</a></p>
 
 <input
   type="search"
