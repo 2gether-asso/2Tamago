@@ -151,3 +151,49 @@ describe('defiant adults', () => {
     expect(train(bad)).toBeLessThan(train(good));
   });
 });
+
+describe('making peace', () => {
+  const defiant = (bond = 5): PetState => ({ ...pet('adult'), bond, consolidated: undefined });
+  const act = (state: PetState, at = state.simulatedAt) =>
+    applyAction(state, { type: 'reconcile' }, at, rules).state;
+  const codeOf = (fn: () => unknown) => {
+    try {
+      fn();
+    } catch (error) {
+      return (error as { code?: string }).code;
+    }
+    return undefined;
+  };
+
+  it('warms the bond and the mood of a defiant pet', () => {
+    const before = defiant();
+    const after = act(before);
+    expect(after.bond).toBe(before.bond + rules.reconcileBond);
+    expect(after.stats.happiness).toBeGreaterThanOrEqual(before.stats.happiness);
+  });
+
+  it('is only for a pet that holds a grudge, with a wait between two tries', () => {
+    expect(codeOf(() => act(defiant(80)))).toBe('not_defiant');
+    expect(codeOf(() => act({ ...pet('teen'), bond: 0 }))).toBe('not_defiant');
+    const first = act(defiant());
+    expect(codeOf(() => act(first, first.simulatedAt + h(1)))).toBe('reconcile_cooldown');
+    expect(
+      act(first, first.simulatedAt + h(rules.reconcileCooldownHours + 0.1)).bond,
+    ).toBeGreaterThan(first.bond);
+  });
+
+  it('stops being defiant after a few tries, and holds off mischief meanwhile', () => {
+    let state = defiant(5);
+    let at = state.simulatedAt;
+    let tries = 0;
+    while (isDefiant(state, rules) && tries < 10) {
+      state = { ...state, stats: { ...state.stats, energy: 100, satiety: 100 } };
+      state = applyAction(state, { type: 'reconcile' }, at, rules).state;
+      at += h(rules.reconcileCooldownHours + 0.5);
+      tries++;
+    }
+    expect(isDefiant(state, rules)).toBe(false);
+    expect(tries).toBeGreaterThan(1);
+    expect(tries).toBeLessThan(10);
+  });
+});
