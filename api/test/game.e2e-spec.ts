@@ -615,7 +615,8 @@ describe('2Tamago API (e2e)', () => {
 
       // Without a body: the meadow, as before.
       await walk().expect(200);
-      const meadow = await finish(rules.outingHours);
+      // No item from the dice: the meadow can drop the same accessory as the forest later on.
+      const meadow = await finish(rules.outingHours, [0.5, 0.99]);
       expect(meadow.zone).toBe('meadow');
       expect(meadow.found.coins).toBeGreaterThanOrEqual(WALK_ZONES.meadow.coins.min);
       expect(meadow.found.coins).toBeLessThanOrEqual(WALK_ZONES.meadow.coins.max);
