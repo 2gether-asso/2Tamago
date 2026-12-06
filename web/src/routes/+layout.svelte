@@ -38,6 +38,28 @@
   );
   let isLogin = $derived(page.url.pathname.startsWith('/login'));
 
+  /** The menu entry a page belongs to: `/village/abc` is in the village, `/players/…` too. */
+  const SECTION_OF: Record<string, string> = { players: '/village', airport: '/village' };
+  function sectionOf(pathname: string): string {
+    const first = pathname.split('/')[1] ?? '';
+    return pathname === '/' ? '/' : (SECTION_OF[first] ?? `/${first}`);
+  }
+  let section = $derived(sectionOf(page.url.pathname));
+  /** Sub-pages get a way back to the page of their menu entry. */
+  let back = $derived(
+    page.url.pathname !== section && nav.find((item) => item.href === section) ? section : null,
+  );
+  let backItem = $derived(nav.find((item) => item.href === back));
+
+  // On a narrow screen the menu scrolls: keep the current entry in view.
+  $effect(() => {
+    void section;
+    document.querySelector('nav a[aria-current="page"]')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'center',
+    });
+  });
+
   const THEME_UI: Record<typeof theme.choice, { icon: string; label: MessageKey }> = {
     system: { icon: '🌗', label: 'theme.system' },
     light: { icon: '☀️', label: 'theme.light' },
@@ -152,6 +174,9 @@
       </div>
     {:else if game.loaded}
       <EventsBanner />
+      {#if back && backItem}
+        <a class="back" href={back}>← {t(backItem.label)}</a>
+      {/if}
       {#if page.url.pathname === '/'}<InstallPrompt />{/if}
       {@render children()}
     {:else}
@@ -161,7 +186,11 @@
 
   <nav>
     {#each nav as item (item.href)}
-      <a href={item.href} class:active={page.url.pathname === item.href}>
+      <a
+        href={item.href}
+        class:active={section === item.href}
+        aria-current={section === item.href ? 'page' : undefined}
+      >
         <span aria-hidden="true">{item.icon}</span>
         {t(item.label)}
       </a>
@@ -235,6 +264,16 @@
     right: 1rem;
     z-index: 1;
   }
+  .back {
+    display: inline-block;
+    margin: 0.2rem 0 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
   main {
     max-width: 56rem;
     margin: 0 auto;
@@ -246,9 +285,10 @@
     left: 0;
     right: 0;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
     gap: 0.1rem;
+    /* One row, scrolling sideways when the entries do not fit (no tall wrapped bar). */
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: 0.4rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
     background: color-mix(in srgb, var(--surface) 82%, transparent);
     backdrop-filter: blur(16px) saturate(140%);
@@ -259,7 +299,7 @@
     flex-direction: column;
     align-items: center;
     flex: 1 1 0;
-    min-width: 3.4rem;
+    min-width: 4rem;
     max-width: 5.5rem;
     padding: 0.3rem 0.2rem;
     border-radius: var(--radius-md);
