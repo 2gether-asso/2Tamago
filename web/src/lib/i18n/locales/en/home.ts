@@ -58,6 +58,8 @@ export const home: Record<keyof typeof fr, string> = {
   'action.lights_on': '💡 Turn the light on',
   'action.lights_off': '🕯️ Turn the light off',
   'action.reconcile': '🤝 Make peace',
+  'home.view3d': '3D view (trial, no accessories)',
+  'pet3d.label': 'Your companion in 3D',
   'action.praise': '👏 Praise',
   'home.play_tired':
     '{name} is tired of playing: one game comes back every 30 min (next around {time}).',

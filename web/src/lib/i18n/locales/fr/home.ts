@@ -56,6 +56,8 @@ export const home = {
   'action.lights_on': '💡 Rallumer la lumière',
   'action.lights_off': '🕯️ Éteindre la lumière',
   'action.reconcile': '🤝 Faire la paix',
+  'home.view3d': 'Vue 3D (essai, sans accessoires)',
+  'pet3d.label': 'Ton compagnon en 3D',
   'action.praise': '👏 Féliciter',
   'home.play_tired':
     '{name} en a assez de jouer : un jeu revient toutes les 30 min (prochain vers {time}).',

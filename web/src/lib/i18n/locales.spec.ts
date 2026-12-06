@@ -31,7 +31,7 @@ const NAMESPACES: Record<string, string[]> = {
     'weather',
   ],
   feed: ['event', 'activity', 'notice'],
-  home: ['home', 'action', 'walk', 'care', 'wish', 'mission', 'theme', 'skill'],
+  home: ['home', 'action', 'walk', 'care', 'wish', 'mission', 'theme', 'skill', 'pet3d'],
   minigame: ['minigame'],
   adopt: ['adopt'],
   profile: ['profile'],
