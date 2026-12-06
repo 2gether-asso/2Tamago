@@ -194,3 +194,12 @@ describe('drowsiness', () => {
     expect(rested.asleep).toBe(false);
   });
 });
+
+describe('tucking in', () => {
+  it('sends a pet that was just cared for to bed when the lights go off', () => {
+    const pet = hatchedAt(22);
+    const fed = applyAction(pet, { type: 'caress' }, at(22), rules).state;
+    const dark = applyAction(fed, { type: 'lights', on: false }, at(22), rules).state;
+    expect(simulate(dark, at(22.2), rules).state.asleep).toBe(true);
+  });
+});

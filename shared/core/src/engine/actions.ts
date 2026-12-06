@@ -302,6 +302,8 @@ export function applyAction(
       } else {
         if (!isBedtime(rules, at, state.stage)) throw new GameError('not_night');
         state.lightsOff = true;
+        // Tucking it in is asking it to sleep: nothing keeps it up.
+        delete state.lastInteractionAt;
       }
       break;
     }
@@ -475,7 +477,9 @@ export function applyAction(
     }
   }
 
-  if (!idle && !SYSTEM_TYPES.has(action.type)) state.lastInteractionAt = at;
+  if (!idle && !SYSTEM_TYPES.has(action.type) && action.type !== 'lights') {
+    state.lastInteractionAt = at;
+  }
 
   // The owner's own actions may make a wish come true (not a visitor's: it is the owner's bond).
   if (!idle && !action.type.startsWith('visitor')) {
