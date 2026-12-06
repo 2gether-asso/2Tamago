@@ -732,6 +732,7 @@
       {:else}
         <p class="muted">{t('walk.nobody')}</p>
       {/if}
+      <p><a href="/walks" onclick={() => (walkResult = null)}>{t('rpg.walks.open')}</a></p>
       <button class="primary" onclick={() => (walkResult = null)}>{t('walk.ok')}</button>
     </div>
   </div>
