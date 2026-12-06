@@ -2,7 +2,7 @@ import { alignToGrid, gameHours, stepMs, type GameRules } from './rules.js';
 import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
-import { modOf, traitsOf } from './traits.js';
+import { lifespanFactor, modOf, traitsOf } from './traits.js';
 import { WISH, wishTick } from './wishes.js';
 import {
   STAGES,
@@ -341,8 +341,10 @@ function tantrum(state: PetState, t: number, rules: GameRules, events: PetEvent[
 }
 
 function aging(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
-  const hours = rules.stageHours[state.stage];
-  if (hours === null || t - state.stageStartedAt < gameHours(rules, hours)) return;
+  const base = rules.stageHours[state.stage];
+  if (base === null) return;
+  const hours = state.stage === 'baby' ? base : base * lifespanFactor(state, rules);
+  if (t - state.stageStartedAt < gameHours(rules, hours)) return;
   const next = STAGES[STAGES.indexOf(state.stage) + 1] as Stage | undefined;
   if (!next) return;
   const from = state.stage;

@@ -27,7 +27,10 @@ export function hashSeed(text: string): number {
 export function rollTraits(seed: number): PetTraits {
   const next = prng(seed);
   const pick = <T>(list: readonly T[]): T => list[Math.floor(next() * list.length)]!;
-  return { temperament: pick(TEMPERAMENTS), pattern: pick(PATTERNS), eyes: pick(EYES) };
+  const temperament = pick(TEMPERAMENTS);
+  const pattern = pick(PATTERNS);
+  const eyes = pick(EYES);
+  return { temperament, pattern, eyes, longevity: next() };
 }
 
 /** Traits to give a pet that has none (created before traits existed). */
@@ -64,4 +67,16 @@ export function modOf(
   key: ModKey,
 ): number {
   return rules.temperaments[traitsOf(state).temperament]?.[key] ?? 1;
+}
+
+/**
+ * Multiplier on the length of the stages after babyhood: each pet ages a little faster or slower
+ * than the average one, by up to `lifespanSpread` either way.
+ */
+export function lifespanFactor(
+  state: Pick<PetState, 'name' | 'bornAt' | 'traits'>,
+  rules: Pick<GameRules, 'lifespanSpread'>,
+): number {
+  const longevity = traitsOf(state).longevity ?? 0.5;
+  return 1 + (longevity * 2 - 1) * rules.lifespanSpread;
 }
