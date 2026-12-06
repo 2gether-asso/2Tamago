@@ -286,7 +286,11 @@ export const ownerActionBody = z.discriminatedUnion('type', [
   z.object({ type: z.literal('scold') }),
   z.object({ type: z.literal('caress') }),
   z.object({ type: z.literal('engage') }),
-  z.object({ type: z.literal('train'), trick: z.enum(TRICKS) }),
+  z.object({
+    type: z.literal('train'),
+    trick: z.enum(TRICKS),
+    check: z.number().min(0).max(3).optional(),
+  }),
   z.object({ type: z.literal('equip'), item: itemId.nullable() }),
   z.object({ type: z.literal('retire') }),
   z.object({ type: z.literal('startVacation') }),
