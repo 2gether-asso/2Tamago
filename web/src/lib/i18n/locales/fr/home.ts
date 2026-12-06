@@ -38,6 +38,12 @@ export const home = {
   'home.egg_hint': 'L’œuf bouge… il va bientôt éclore !',
   'home.caress_tip': 'Astuce : caresse {name} en passant la souris (ou le doigt) dessus.',
   'home.status': 'État',
+  'home.tabs': 'Menus',
+  'home.tab.care': 'Soins',
+  'home.tab.missions': 'Missions',
+  'home.tab.walk': 'Promenade',
+  'home.tab.training': 'Dressage',
+  'home.tab.away': 'Absence',
   'home.care': 'Soins',
 
   'action.feed': '🍙 Nourrir',
