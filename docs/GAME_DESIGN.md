@@ -118,6 +118,16 @@ Nourrir ouvre un choix (tickets #50 et #55) :
 - **Équilibre** : le moteur garde les 6 derniers repas et friandises (`diet`, `dietWindow`). _Équilibrée_ : au moins 3 groupes sains différents et au plus un tiers de sucreries, la régénération de santé est ×1,5. _Déséquilibrée_ : plus de la moitié de sucreries (à partir de 4 repas), ce qui ajoute un facteur de pression de maladie. Sinon _moyenne_.
 - Un gardien nourrit toujours avec la ration simple (il n'a pas accès au sac du propriétaire).
 
+## Effets (caféine et fatigue)
+
+Premier **effet à durée** du jeu (`shared/core/src/engine/effects.ts`, `PetState.effects`) : les actions ne changent pas seulement les jauges, elles peuvent poser un effet avec une **intensité** et une **durée**, affiché en pastille sur l'accueil (« Caféine II »).
+
+- **Café** (10 pièces, énergie +10) : donne Caféine I. **Boisson énergisante** (20 pièces, énergie +25, une friandise sans groupe : elle compte comme sucrerie) : donne directement Caféine II.
+- **Cumul** : si le compagnon a déjà de la caféine, une boisson ajoute **un niveau** (plafond `caffeineMaxLevel` = 5) et **remet la durée à zéro** (`caffeineHours` = 4 h).
+- **Pendant la caféine** : l'énergie éveillée baisse de 15 % de moins par niveau (`caffeineSavings`).
+- **Le contrecoup** : à la fin, un effet **Fatigue** prend le relais. Son niveau est la dette accumulée par les boissons (café 1, boisson énergisante 3 : `caffeine.crash` du catalogue) et dure 2 h par niveau (`fatigueHoursPerLevel`) ; l'énergie baisse alors 25 % plus vite par niveau (`fatigueWaste`). Le café est donc un petit coup de pouce peu pénalisant, la boisson un gros coup de fouet qui se paie. L'événement `crashed` est écrit dans le fil.
+- Les vacances mettent les effets en pause comme le reste. Le cadre est volontairement générique : d'autres effets (« joie » après un souhait, « déprime » après un abandon) pourront s'y ajouter.
+
 ## Maladies et soins
 
 Chaque maladie a une cause (celle qui pèse le plus au moment de tomber malade, ticket #54) et un remède :
