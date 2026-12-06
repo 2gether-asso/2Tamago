@@ -6,12 +6,16 @@ import {
   gameHours,
   HISTORY_SIZE,
   pickWalkEvent,
+  QUEST_IDS,
+  QUEST_STEPS,
+  QUESTS,
   RPG_STATS,
   simulate,
   statOf,
   traitsOf,
   walkEventPossible,
   WALK_EVENT_IDS,
+  WALK_EVENTS,
   withRules,
   XP_PER_POINT,
   type PetEvent,
@@ -175,7 +179,10 @@ describe('walk events', () => {
         zones.some((zone) =>
           [0, 50].some((wit) =>
             walkEventPossible(
-              { ...state, rpg: { xp: { wit }, quests: { hermit: step }, history: [] } },
+              {
+                ...state,
+                rpg: { xp: { wit }, quests: { hermit: step, bottle: step }, history: [] },
+              },
               zone,
               id,
             ),
@@ -239,5 +246,35 @@ describe('quest chain', () => {
     ] as const) {
       expect(walkEventPossible(done.state, 'meadow', id)).toBe(false);
     }
+  });
+});
+
+describe('quest stories', () => {
+  it('has one event per quest step, which moves exactly that quest from that step', () => {
+    for (const id of QUEST_IDS) {
+      const stories = QUEST_STEPS[id];
+      expect(stories).toHaveLength(QUESTS[id].steps);
+      stories.forEach((event, step) => {
+        expect(WALK_EVENTS[event]).toMatchObject({ kind: 'quest', quest: { id, step } });
+      });
+    }
+  });
+
+  it('plays the bottle quest from the beach to the treasure', () => {
+    const rested = (state: PetState): PetState => ({
+      ...state,
+      stats: { ...state.stats, energy: 100, satiety: 100 },
+    });
+    let state = plain('adult');
+    state = walk(state, 'beach', seedFor(state, 'beach', 'bottle_found')).state;
+    expect(state.rpg!.quests.bottle).toBe(1);
+    // The map leads to the forest, not back to the beach.
+    expect(walkEventPossible(state, 'beach', 'bottle_map')).toBe(false);
+    state = rested(state);
+    state = walk(state, 'forest', seedFor(state, 'forest', 'bottle_map')).state;
+    expect(state.rpg!.quests.bottle).toBe(2);
+    state = rested(state);
+    const done = walk(state, 'beach', seedFor(state, 'beach', 'bottle_treasure'));
+    expect(eventOf(done.events)).toMatchObject({ walk: 'bottle_treasure', questDone: true });
   });
 });

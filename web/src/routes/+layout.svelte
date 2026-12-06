@@ -35,6 +35,7 @@
   const NAV: { href: string; label: MessageKey; icon: string }[] = [
     { href: '/', label: 'nav.home', icon: '🏠' },
     { href: '/village', label: 'nav.village', icon: '🌳' },
+    { href: '/walks', label: 'nav.walks', icon: '🥾' },
     { href: '/sheet', label: 'nav.sheet', icon: '📋' },
     { href: '/contests', label: 'nav.contests', icon: '🏆' },
     { href: '/work', label: 'nav.work', icon: '💼' },
