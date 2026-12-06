@@ -45,6 +45,11 @@ export interface GameRules {
   energyRecoveryPerHour: number;
   /** Below this energy, an awake pet at home puts itself to bed (without being unhappy about it). */
   drowsyEnergy: number;
+  /**
+   * Real seconds after an owner's action (or the start of a mini game) during which the pet does
+   * not go to bed by itself, unless it is exhausted.
+   */
+  interactionGraceSeconds: number;
   disciplineDecayPerHour: number;
   hygieneLossPerPoopPerHour: number;
 
@@ -162,6 +167,7 @@ export const DEFAULT_RULES: GameRules = {
   asleepDecayPerHour: { satiety: 2, happiness: 1, hygiene: 1 },
   energyRecoveryPerHour: 12,
   drowsyEnergy: 15,
+  interactionGraceSeconds: 120,
   disciplineDecayPerHour: 0.3,
   hygieneLossPerPoopPerHour: 4,
 

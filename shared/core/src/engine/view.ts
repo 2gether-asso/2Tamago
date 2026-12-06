@@ -1,4 +1,5 @@
 import { gameHours, type GameRules } from './rules.js';
+import { isAway } from './outing.js';
 import type { PetState } from './types.js';
 
 export type Mood =
@@ -22,7 +23,7 @@ export function moodOf(state: PetState): Mood {
   if (state.status === 'retired') return 'retired';
   if (state.stage === 'egg') return 'egg';
   if (state.vacationSince != null) return 'vacation';
-  if (state.outing) return 'away';
+  if (isAway(state, state.simulatedAt)) return 'away';
   if (state.asleep) return 'sleeping';
   if (state.sickSince !== null) return 'sick';
   if (state.tantrumSince !== null) return 'calling';
@@ -35,7 +36,9 @@ export function moodOf(state: PetState): Mood {
 
 /** What the owner should take care of now. */
 export function alertsOf(state: PetState): Alert[] {
-  if (state.status !== 'alive' || state.stage === 'egg' || state.outing) return [];
+  if (state.status !== 'alive' || state.stage === 'egg' || isAway(state, state.simulatedAt)) {
+    return [];
+  }
   if (state.vacationSince != null) return [];
   const s = state.stats;
   const alerts: Alert[] = [];

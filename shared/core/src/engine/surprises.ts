@@ -1,4 +1,5 @@
 import type { ItemId } from './catalog.js';
+import { isAway } from './outing.js';
 import { gameHours, type GameRules } from './rules.js';
 import { hashSeed } from './traits.js';
 import type { PetState } from './types.js';
@@ -82,7 +83,7 @@ export const PRESENT = {
 /** The pet has a present waiting for its owner (once per game day, with a strong bond). */
 export function presentReady(state: PetState, t: number, rules: GameRules): boolean {
   if (state.status !== 'alive' || state.stage === 'egg' || state.stage === 'baby') return false;
-  if (state.bond < PRESENT.minBond || state.outing || state.vacationSince != null) return false;
+  if (state.bond < PRESENT.minBond || isAway(state, t) || state.vacationSince != null) return false;
   if (t - state.bornAt < gameHours(rules, PRESENT.minAgeHours)) return false;
   return state.presentDay !== gameDay(rules, t);
 }

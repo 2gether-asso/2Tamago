@@ -58,7 +58,7 @@ export const home: Record<keyof typeof fr, string> = {
     '{name} is throwing a tantrum: now is the time to scold (discipline up). Praising it, or scolding for nothing, costs discipline or bond.',
   'action.scold': '☝️ Scold',
   'action.train': '🎓 Train',
-  'action.return': '🏠 Bring home',
+  'action.collect_walk': '🎁 Collect the walk’s rewards',
   'action.retire': '🌅 Retire',
 
   'home.treats': 'Treats',

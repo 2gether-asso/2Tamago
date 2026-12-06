@@ -3,6 +3,7 @@ import { recordMeal } from './diet.js';
 import { GameError } from './errors.js';
 import { alignToGrid, gameHours, type GameRules } from './rules.js';
 import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
+import { isAway } from './outing.js';
 import { isBedtime } from './night.js';
 import { applyHeirloom, type Heirloom } from './heirloom.js';
 import { gainXp, resolveWalkEvent, walkSeed } from './rpg.js';
@@ -92,6 +93,8 @@ export type OwnerAction =
   | { type: 'praise' }
   | { type: 'scold' }
   | { type: 'caress' }
+  /** The owner is busy with the pet (a mini game opens): it will not doze off for a while. */
+  | { type: 'engage' }
   | { type: 'train'; trick: TrickId }
   /** A job: the server pays it (see `petWage`) and keeps the cooldown; not sent by clients. */
   | { type: 'work' }
@@ -134,6 +137,14 @@ export type SystemAction =
   /** A visitor's medicine, only for a sick pet in danger (see `isCritical`). */
   | { type: 'visitorMedicine'; item: ItemId };
 
+const SYSTEM_TYPES: ReadonlySet<string> = new Set([
+  'startOuting',
+  'endOuting',
+  'visitorCaress',
+  'visitorTreat',
+  'visitorMedicine',
+]);
+
 export type PetAction = OwnerAction | SystemAction;
 
 export interface ActionResult {
@@ -165,7 +176,7 @@ export function applyAction(
   }
 
   const requireHome = () => {
-    if (state.outing) throw new GameError('away');
+    if (isAway(state, at)) throw new GameError('away');
   };
   const requireAwake = () => {
     requireHome();
@@ -291,6 +302,8 @@ export function applyAction(
       } else {
         if (!isBedtime(rules, at, state.stage)) throw new GameError('not_night');
         state.lightsOff = true;
+        // Tucking it in is asking it to sleep: nothing keeps it up.
+        delete state.lastInteractionAt;
       }
       break;
     }
@@ -420,7 +433,13 @@ export function applyAction(
       events.push({ type: 'present', at });
       break;
     }
+    case 'engage': {
+      requireHome();
+      break;
+    }
     case 'startOuting': {
+      // A walk waiting to be collected counts too: collect it first.
+      if (state.outing) throw new GameError('away');
       requireAwake();
       if (state.stage === 'baby') throw new GameError('too_young');
       const zone = WALK_ZONES[action.zone ?? DEFAULT_ZONE];
@@ -456,6 +475,10 @@ export function applyAction(
       const exhaustive: never = action;
       throw new Error(`Unknown action ${JSON.stringify(exhaustive)}`);
     }
+  }
+
+  if (!idle && !SYSTEM_TYPES.has(action.type) && action.type !== 'lights') {
+    state.lastInteractionAt = at;
   }
 
   // The owner's own actions may make a wish come true (not a visitor's: it is the owner's bond).

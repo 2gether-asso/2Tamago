@@ -186,20 +186,43 @@ describe('applyAction', () => {
     expect(back.bond).toBeGreaterThan(pet.bond);
   });
 
-  it('does not make a pet pay for a finished walk nobody collected', () => {
+  it('brings the pet home by itself when the walk is over, its finds waiting to be collected', () => {
     const pet = { ...hatched(), stage: 'child' as const };
-    const start = pet.simulatedAt;
-    const out = applyAction(pet, { type: 'startOuting' }, start, rules).state;
+    const out = applyAction(pet, { type: 'startOuting' }, pet.simulatedAt, rules).state;
     const end = out.outing!.endsAt;
-    const forgotten = simulate(out, end + h(24), rules).state;
-    const onTime = simulate(out, end, rules).state;
-    expect(forgotten.stats).toEqual(onTime.stats);
-    expect(forgotten.outing).not.toBeNull();
-    expect(forgotten.nextPoopAt - onTime.nextPoopAt).toBeGreaterThan(h(23));
-    const back = applyAction(out, { type: 'endOuting' }, end + h(24), rules).state;
-    expect(back.stats.energy).toBeGreaterThan(0);
-    expect(back.sickSince).toBeNull();
-    expect(back.poops).toBe(0);
+    expect(moodOf(simulate(out, end - 1000, rules).state)).toBe('away');
+    const home = simulate(out, end + h(1), rules).state;
+    expect(moodOf(home)).not.toBe('away');
+    expect(home.outing).not.toBeNull(); // still to be collected
+    expect(() => applyAction(out, { type: 'startOuting' }, end + h(1), rules)).toThrow(GameError);
+    // Back home it is cared for again: a free ration works.
+    const hungry = { ...home, stats: { ...home.stats, satiety: 20 } };
+    expect(() => applyAction(hungry, { type: 'feed' }, end + h(1), rules)).not.toThrow();
+    const back = applyAction(out, { type: 'endOuting' }, end + h(1), rules).state;
+    expect(back.outing).toBeNull();
+  });
+
+  it('puts a tired pet to bed once its walk is over', () => {
+    const pet = { ...hatched(), stage: 'child' as const };
+    const out = applyAction(pet, { type: 'startOuting' }, pet.simulatedAt, rules).state;
+    const tired = { ...out, stats: { ...out.stats, energy: rules.drowsyEnergy - 1 } };
+    expect(simulate(tired, tired.outing!.endsAt - 1000, rules).state.asleep).toBe(false);
+    expect(simulate(tired, tired.outing!.endsAt + h(1), rules).state.asleep).toBe(true);
+  });
+
+  it('does not put the pet to bed while its owner is busy with it', () => {
+    const pet = { ...hatched(), stage: 'child' as const };
+    const now = pet.simulatedAt;
+    const tired = { ...pet, stats: { ...pet.stats, energy: rules.drowsyEnergy - 1 } };
+    const engaged = applyAction(tired, { type: 'engage' }, now, rules).state;
+    const soon = simulate(engaged, now + (rules.interactionGraceSeconds - 30) * 1000, rules).state;
+    expect(soon.asleep).toBe(false);
+    const later = simulate(
+      engaged,
+      now + (rules.interactionGraceSeconds + 60) * 1000 + h(rules.stepMinutes / 60),
+      rules,
+    ).state;
+    expect(later.asleep).toBe(true);
   });
 
   it('levels up tricks with training', () => {

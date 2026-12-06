@@ -1,6 +1,7 @@
 import { alignToGrid, gameHours, stepMs, type GameRules } from './rules.js';
 import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
+import { isAway } from './outing.js';
 import { modOf, traitsOf } from './traits.js';
 import { WISH, wishTick } from './wishes.js';
 import {
@@ -76,8 +77,7 @@ export function endVacation(
 }
 
 /**
- * Pushes every date of the pet `away` ms later: the time spent paused (vacation, a finished walk
- * nobody collected) did not count.
+ * Pushes every date of the pet `away` ms later: the time spent paused (vacation) did not count.
  */
 function shiftClocks(state: PetState, away: number): void {
   // `MAX_SAFE_INTEGER` stands for "never" (an egg has no poop to wait for).
@@ -107,14 +107,8 @@ function tick(state: PetState, t: number, rules: GameRules, events: PetEvent[]):
     return;
   }
 
-  // The walk is over and nobody came to get the pet: it waits, and the wait costs it nothing.
-  if (state.outing && t > state.outing.endsAt) {
-    shiftClocks(state, stepMs(rules));
-    return;
-  }
-
   const night = isNight(rules, t, state.stage);
-  decay(state, dtH, rules, night);
+  decay(state, t, dtH, rules, night);
   eatFromBowl(state, t, rules, events);
   sleepCycle(state, t, isBedtime(rules, t, state.stage), rules, events);
   poop(state, t, rules, events);
@@ -144,13 +138,13 @@ function hatch(state: PetState, t: number, rules: GameRules): void {
   state.nextWishAt = t + gameHours(rules, WISH.firstAfterHatchHours);
 }
 
-function decay(state: PetState, dtH: number, rules: GameRules, night: boolean): void {
+function decay(state: PetState, t: number, dtH: number, rules: GameRules, night: boolean): void {
   const s = state.stats;
   const k = rules.stageNeediness[state.stage] * dtH;
   const messLoss = state.poops * rules.hygieneLossPerPoopPerHour * dtH;
   const satietyK = k * modOf(state, rules, 'satietyDecay');
   // Awake at night with the lights on (and not out for a walk): restless.
-  const restless = night && !state.lightsOff && !state.asleep && !state.outing;
+  const restless = night && !state.lightsOff && !state.asleep && !isAway(state, t);
   const happinessK =
     k * modOf(state, rules, 'happinessDecay') * (restless ? rules.night.awakeHappinessFactor : 1);
   const hygieneK = k * modOf(state, rules, 'hygieneDecay');
@@ -175,7 +169,7 @@ function decay(state: PetState, dtH: number, rules: GameRules, night: boolean): 
 
 /** Hungry and alone: it helps itself to a ration from its bowl, if there is one left. */
 function eatFromBowl(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
-  if (!state.bowl || state.asleep || state.outing) return;
+  if (!state.bowl || state.asleep || isAway(state, t)) return;
   if (state.stats.satiety >= rules.bowlHungerSatiety) return;
   state.bowl -= 1;
   state.stats.satiety = clamp(state.stats.satiety + rules.freeMealSatiety);
@@ -200,12 +194,14 @@ function sleepCycle(
       state.asleep = false;
       events.push({ type: 'woke_up', at: t });
     }
-  } else if (!state.outing) {
+  } else if (!isAway(state, t)) {
     if (state.stats.energy <= 0) {
       // Exhausted: falls asleep on its own, and is not happy about it.
       state.asleep = true;
       state.stats.happiness = clamp(state.stats.happiness - 10);
       events.push({ type: 'fell_asleep', at: t, data: { exhausted: true } });
+    } else if (busyWithOwner(state, t, rules)) {
+      // Someone is taking care of it right now: it does not doze off in the middle of it.
     } else if (state.stats.energy <= rules.drowsyEnergy) {
       // Drowsy: goes to bed on its own before collapsing, like a Sim would.
       state.asleep = true;
@@ -217,10 +213,18 @@ function sleepCycle(
   }
 }
 
+/** The owner did something with the pet a moment ago (see `rules.interactionGraceSeconds`). */
+function busyWithOwner(state: PetState, t: number, rules: GameRules): boolean {
+  return (
+    state.lastInteractionAt != null &&
+    t - state.lastInteractionAt < rules.interactionGraceSeconds * 1000
+  );
+}
+
 function poop(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
   if (t < state.nextPoopAt) return;
   // Pets only poop when awake and at home; the timer waits otherwise.
-  if (state.asleep || state.outing) return;
+  if (state.asleep || isAway(state, t)) return;
   state.nextPoopAt = t + gameHours(rules, rules.poopIntervalHours);
   if (state.poops < rules.maxPoops) {
     state.poops++;
@@ -330,7 +334,7 @@ function tantrum(state: PetState, t: number, rules: GameRules, events: PetEvent[
     }
     return;
   }
-  if (t >= state.nextTantrumAt && !state.asleep && !state.outing) {
+  if (t >= state.nextTantrumAt && !state.asleep && !isAway(state, t)) {
     state.tantrumSince = t;
     events.push({ type: 'attention_call', at: t });
   }
