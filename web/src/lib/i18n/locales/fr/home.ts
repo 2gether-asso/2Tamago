@@ -89,7 +89,7 @@ export const home = {
 
   'home.bowl': 'Gamelle : {count}/{max}',
   'home.bowl_hint':
-    'Une gamelle remplie nourrit {name} tout seul quand il a faim pendant ton absence.',
+    'Une gamelle remplie nourrit {name} tout seul quand il a faim pendant ton absence. Chaque ration coûte {price} 🪙.',
   'home.tuck_in_hint':
     '🌙 Tu peux déjà coucher {name} : éteins la lumière, il dormira jusqu’au matin.',
   'home.weight': 'Poids : {weight}',
@@ -155,7 +155,7 @@ export const home = {
   'care.in_bag': '×{count}',
   'care.feed.title': 'Que lui donner à manger ?',
   'care.feed.free': 'Ration simple',
-  'care.feed.free_hint': 'Gratuite : satiété +{satiety}, sans effet sur l’équilibre alimentaire.',
+  'care.feed.free_hint': '{price} 🪙 : satiété +{satiety}, sans effet sur l’équilibre alimentaire.',
   'care.feed.empty': 'Ton sac ne contient aucun repas : la boutique en vend.',
   'care.medicine.title': 'Comment le soigner ?',
   'care.medicine.free': 'Soins de base',

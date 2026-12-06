@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
+  actionCoinCost,
   applyAction,
   createPet,
   heirloomOf,
@@ -129,6 +130,10 @@ export class PetsService {
         if (!host) throw new ConflictException({ statusCode: 409, code: 'invalid_host' });
       }
       const change = applyAction(state, action, now, this.rules);
+      // Simple rations are not free: the owner pays (and the engine refused first if the pet
+      // was not hungry, so a refused action costs nothing).
+      const price = actionCoinCost(state, action, this.rules);
+      if (price > 0) await this.players.spendCoins(tx, playerId, price);
       // A retirement leaves an egg for the next companion.
       if (action.type === 'retire') {
         const heirloom = heirloomOf(change.state);
