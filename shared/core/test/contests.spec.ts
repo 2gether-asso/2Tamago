@@ -5,6 +5,7 @@ import {
   createPet,
   gameHours,
   prizeFor,
+  manners,
   rankEntries,
   simulate,
   trickScore,
@@ -65,6 +66,16 @@ describe('rankEntries', () => {
     ]);
   });
 
+  it('breaks a tie of scores with the tiebreak, then with who entered first', () => {
+    const ranked = rankEntries([
+      { id: 'early', score: 400, tiebreak: 100, enteredAt: 1 },
+      { id: 'polite', score: 400, tiebreak: 190, enteredAt: 9 },
+      { id: 'tied', score: 400, tiebreak: 100, enteredAt: 5 },
+      { id: 'top', score: 401, enteredAt: 20 },
+    ]);
+    expect(ranked.map((e) => e.id)).toEqual(['top', 'polite', 'early', 'tied']);
+  });
+
   it('does not touch what it is given, and copes with nothing', () => {
     const input = [
       { score: 1, enteredAt: 1 },
@@ -83,5 +94,14 @@ describe('prizeFor', () => {
     expect(prizeFor(0)).toBe(0);
     expect(CONTEST_PRIZES[0]).toBeGreaterThan(CONTEST_PRIZES[1]);
     expect(CONTEST_PRIZES[1]).toBeGreaterThan(CONTEST_PRIZES[2]);
+  });
+});
+
+describe('manners', () => {
+  it('adds discipline and bond', () => {
+    const state = pet('adult');
+    state.stats.discipline = 80;
+    state.bond = 55;
+    expect(manners(state)).toBe(135);
   });
 });
