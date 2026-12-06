@@ -135,6 +135,23 @@ describe('Weekly contests (e2e)', () => {
     expect(board.entries).toHaveLength(3);
   });
 
+  it('breaks a tie of tricks with the pet’s behaviour, before who entered first', async () => {
+    const [alice, bob] = await grownUp('Alice', 'Bob');
+    // Same score (nothing learned), but Alice is closer to her companion.
+    for (let i = 0; i < 3; i++) {
+      await alice.post('/api/pet/actions').send({ type: 'caress' }).expect(201);
+      clock.advance(20_000);
+    }
+    await enter(bob, 'tricks').expect(200);
+    await enter(alice, 'tricks').expect(200);
+    const board = (await overview(bob)).tricks;
+    expect(board.entries.map((e) => [e.playerName, e.score])).toEqual([
+      ['Alice', 0],
+      ['Bob', 0],
+    ]);
+    expect(board.entries[0]!.tiebreak).toBeGreaterThan(board.entries[1]!.tiebreak);
+  });
+
   it('keeps out those who cannot take part', async () => {
     const [alice] = await grownUp('Alice');
     const eve = await signIn('Eve'); // no companion

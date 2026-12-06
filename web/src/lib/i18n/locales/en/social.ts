@@ -124,6 +124,7 @@ export const social: Record<keyof typeof fr, string> = {
   'contest.empty': 'Nobody has entered yet.',
   'contest.points_one': '{count} point',
   'contest.points_other': '{count} points',
+  'contest.manners': 'Behaviour: {count}',
   'contest.votes_one': '{count} vote',
   'contest.votes_other': '{count} votes',
   'contest.vote': '🤍 Vote',

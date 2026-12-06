@@ -407,6 +407,8 @@ export const contestEntries = pgTable(
       .references(() => pets.id, { onDelete: 'cascade' }),
     /** The trick score when entering (`tricks`); beauty is scored by votes instead. */
     score: integer().notNull().default(0),
+    /** How well behaved the pet was when entering (`tricks`), to break ties (see `manners`). */
+    tiebreak: integer().notNull().default(0),
     createdAt: createdAt(),
     claimedAt: timestamp('claimed_at', { withTimezone: true }),
   },

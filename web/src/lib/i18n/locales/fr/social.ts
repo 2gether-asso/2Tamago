@@ -125,6 +125,7 @@ export const social = {
   'contest.empty': 'Personne n’est encore inscrit.',
   'contest.points_one': '{count} point',
   'contest.points_other': '{count} points',
+  'contest.manners': 'Comportement : {count}',
   'contest.votes_one': '{count} vote',
   'contest.votes_other': '{count} votes',
   'contest.vote': '🤍 Voter',

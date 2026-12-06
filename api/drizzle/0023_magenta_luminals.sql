@@ -1,0 +1,1 @@
+ALTER TABLE "contest_entries" ADD COLUMN "tiebreak" integer DEFAULT 0 NOT NULL;

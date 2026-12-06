@@ -18,6 +18,14 @@ export function trickScore(state: PetState): number {
   return Math.round(TRICKS.reduce((total, trick) => total + (state.tricks[trick] ?? 0), 0));
 }
 
+/**
+ * How well behaved the pet is (discipline and bond, 0 to 200): it breaks the ties of the tricks
+ * contest, where adults who learned everything all have the same trick score.
+ */
+export function manners(state: PetState): number {
+  return Math.round(state.stats.discipline + state.bond);
+}
+
 export type ContestProblem = 'pet_gone' | 'still_an_egg' | 'too_young' | 'on_vacation';
 
 /** Why this pet cannot enter a contest right now (null: it can). */
@@ -33,14 +41,22 @@ export function contestProblem(kind: ContestKind, state: PetState): ContestProbl
 
 export interface Ranked {
   score: number;
+  /** Breaks a tie of scores, the higher the better (see `manners`); missing counts as 0. */
+  tiebreak?: number;
   /** When it entered (epoch ms): of equal scores, the first to enter ranks first. */
   enteredAt: number;
 }
 
-/** Entries from first to last, with their rank (1 for the best): no two share a rank. */
+/**
+ * Entries from first to last, with their rank (1 for the best): no two share a rank. Of equal
+ * scores the best `tiebreak` ranks first, then the first to enter.
+ */
 export function rankEntries<T extends Ranked>(entries: readonly T[]): (T & { rank: number })[] {
   return [...entries]
-    .sort((a, b) => b.score - a.score || a.enteredAt - b.enteredAt)
+    .sort(
+      (a, b) =>
+        b.score - a.score || (b.tiebreak ?? 0) - (a.tiebreak ?? 0) || a.enteredAt - b.enteredAt,
+    )
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
 

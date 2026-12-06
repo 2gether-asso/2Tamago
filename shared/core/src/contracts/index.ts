@@ -507,6 +507,8 @@ export interface ContestEntryDto {
   mood: Mood;
   /** What the pet had learned when it entered (`tricks`), or the votes it got (`beauty`). */
   score: number;
+  /** Tricks: how well behaved the pet was when it entered, which breaks ties (`manners`). */
+  tiebreak: number;
   isMine: boolean;
   /** Beauty: the viewer's vote this week is for this entry. */
   votedByMe: boolean;
