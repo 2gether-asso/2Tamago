@@ -1,6 +1,12 @@
 import { gameHours, FORMS, SPECIES, STAGES, TEMPERAMENTS, traitsOf } from '@2tamago/core';
 import type { Form, GameRules, PetState, Stage } from '@2tamago/core';
-import type { AdminStats, DailyActivity, GroupStats } from '@2tamago/core/contracts';
+import {
+  WEALTH_BRACKETS,
+  type AdminStats,
+  type DailyActivity,
+  type GroupStats,
+  type WealthStats,
+} from '@2tamago/core/contracts';
 import { dayOf } from '../common/clock.js';
 
 /** Raw data of the game, as read from the database. */
@@ -121,6 +127,10 @@ export function buildAdminStats(input: StatsInput): AdminStats {
     economy: {
       coinsInCirculation: coins,
       averageCoins: input.players.length === 0 ? 0 : round(coins / input.players.length),
+      wealth: wealthStats(
+        input.players.map((player) => player.coins),
+        rules.rationPrice,
+      ),
       items: [...items.entries()]
         .map(([itemId, quantity]) => ({ itemId, quantity }))
         .sort((a, b) => b.quantity - a.quantity),
@@ -140,6 +150,35 @@ export function buildAdminStats(input: StatsInput): AdminStats {
         ),
       ),
     },
+  };
+}
+
+/** How the coins are spread among the players. Pure. */
+export function wealthStats(coins: number[], rationPrice: number): WealthStats {
+  const sorted = [...coins].sort((a, b) => a - b);
+  const n = sorted.length;
+  const total = sorted.reduce((a, b) => a + b, 0);
+  const brackets = Array.from({ length: WEALTH_BRACKETS.length + 1 }, () => 0);
+  for (const value of sorted) {
+    const index = WEALTH_BRACKETS.findIndex((limit) => value < limit);
+    brackets[index === -1 ? WEALTH_BRACKETS.length : index]!++;
+  }
+  const mid = Math.floor(n / 2);
+  const median = n === 0 ? 0 : n % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+  const topCount = Math.max(1, Math.ceil(n * 0.1));
+  const top = sorted.slice(n - topCount).reduce((a, b) => a + b, 0);
+  // Gini from the sorted values: sum((2i - n - 1) * x_i) / (n * total).
+  const gini =
+    n === 0 || total === 0
+      ? null
+      : sorted.reduce((sum, value, i) => sum + (2 * (i + 1) - n - 1) * value, 0) / (n * total);
+  return {
+    median: round(median),
+    richest: n === 0 ? 0 : sorted[n - 1]!,
+    top10Share: total === 0 ? null : round(top / total, 3),
+    gini: gini === null ? null : round(gini, 3),
+    broke: sorted.filter((value) => value < rationPrice).length,
+    brackets,
   };
 }
 
