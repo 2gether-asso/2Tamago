@@ -2,11 +2,13 @@
   /**
    * Mini-games, in the spirit of the classic virtual pets. One is drawn at random each time:
    * guess where it looks, guess if the next number is higher or lower, beat it at
-   * rock-paper-scissors (three rounds each), or catch the treats it drops in a basket. The score
+   * rock-paper-scissors (three rounds each), catch the treats it drops in a basket, repeat the colours it lights up (echo) or tickle it as fast as possible. The score
    * (0-3) goes to the API.
    */
   import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
   import CatchGame from './CatchGame.svelte';
+  import EchoGame from './EchoGame.svelte';
+  import TickleGame from './TickleGame.svelte';
 
   interface Props {
     name: string;
@@ -15,14 +17,16 @@
   }
   let { name, onfinish, oncancel }: Props = $props();
 
-  type Kind = 'look' | 'number' | 'hand' | 'catch';
+  type Kind = 'look' | 'number' | 'hand' | 'catch' | 'echo' | 'tickle';
   const TITLES: Record<Kind, MessageKey> = {
     look: 'minigame.title_look',
     number: 'minigame.title_number',
     hand: 'minigame.title_hand',
     catch: 'minigame.title_catch',
+    echo: 'minigame.title_echo',
+    tickle: 'minigame.title_tickle',
   };
-  const KINDS: Kind[] = ['look', 'number', 'hand', 'catch'];
+  const KINDS: Kind[] = ['look', 'number', 'hand', 'catch', 'echo', 'tickle'];
   const CHOICES: Record<Kind, { id: string; label: MessageKey }[]> = {
     look: [
       { id: 'left', label: 'minigame.left' },
@@ -39,6 +43,8 @@
     ],
     // Played in `CatchGame`: no round-by-round choices.
     catch: [],
+    echo: [],
+    tickle: [],
   };
   const BEATS: Record<string, string> = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
   const SHOWN: Record<string, string> = {
@@ -89,6 +95,10 @@
     <h2>{t(TITLES[kind], { name })}</h2>
     {#if kind === 'catch'}
       <CatchGame {onfinish} {oncancel} />
+    {:else if kind === 'echo'}
+      <EchoGame {onfinish} {oncancel} />
+    {:else if kind === 'tickle'}
+      <TickleGame {onfinish} {oncancel} />
     {:else if round < ROUNDS}
       <p>{t('minigame.round', { round: round + 1, total: ROUNDS, score })}</p>
       {#if kind === 'number'}
