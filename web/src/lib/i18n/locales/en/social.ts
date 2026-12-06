@@ -20,6 +20,15 @@ export const social: Record<keyof typeof fr, string> = {
   'retired.no_match': 'No resident matches this search.',
   'retired.owner_link': 'View {ownerName}’s profile',
   'retired.link': '🌅 Senior Residence',
+  'retired.chat': '💬 Chat',
+  'retired.chatted': 'Already chatted today',
+  'retired.tale_title': '{name} tells…',
+  'retired.tale_trick':
+    '"My favourite trick? "{trick}". I practised it so much I can still do it with my eyes closed."',
+  'retired.tale_zone': '"I spent so many walks at {zone}… every pebble knows me."',
+  'retired.tale_quest': '"I saw a quest through to the end: {quest}. That was an adventure!"',
+  'retired.tale_form': '"Growing up, I became {form}. Everyone always recognised me by it."',
+  'retired.tale_youth': '"When I was tiny, I thought the whole world fitted inside my egg."',
 
   'goal.title': 'This week’s goal',
   'goal.intro':

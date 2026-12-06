@@ -20,6 +20,7 @@ import {
   type Wish,
   type WishId,
   type Mischief,
+  type RetiredTale,
 } from '@2tamago/core';
 import type { ActivityDto, Notice } from '@2tamago/core/contracts';
 import { intlTag, t, type MessageKey } from './i18n/index.svelte.ts';
@@ -175,6 +176,11 @@ export function activityText(entry: ActivityDto): string {
         item: String(d.item) in ITEMS ? itemLabel(d.item as ItemId) : t('item.unknown'),
         petName: String(d.petName),
       });
+    case 'retired_chat':
+      return t('activity.retired_chat', {
+        visitorName: String(d.visitorName),
+        petName: String(d.petName),
+      });
     case 'visit_rescue':
       return t('activity.visit_rescue', {
         visitorName: String(d.visitorName),
@@ -271,3 +277,19 @@ const MISCHIEF_TEXT: Record<Mischief, MessageKey> = {
   spill: 'event.mischief_spill',
   sulk: 'event.mischief_sulk',
 };
+
+/** What a retired companion says, from the story the engine picked. */
+export function taleText(tale: RetiredTale): string {
+  switch (tale.id) {
+    case 'trick':
+      return t('retired.tale_trick', { trick: trickLabel(tale.trick) });
+    case 'zone':
+      return t('retired.tale_zone', { zone: zoneLabel(tale.zone) });
+    case 'quest':
+      return t('retired.tale_quest', { quest: t(`rpg.quest.${tale.quest}`) });
+    case 'form':
+      return t('retired.tale_form', { form: formLabel(tale.form) });
+    case 'youth':
+      return t('retired.tale_youth');
+  }
+}

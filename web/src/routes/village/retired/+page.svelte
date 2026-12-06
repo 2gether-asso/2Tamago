@@ -1,8 +1,11 @@
 <script lang="ts">
+  import type { RetiredTale } from '@2tamago/core';
   import type { RetiredPet } from '@2tamago/core/contracts';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import { api } from '#lib/api.ts';
-  import { formLabel, stageLabel } from '#lib/texts.ts';
+  import { game } from '#lib/game.svelte.ts';
+  import { formLabel, stageLabel, taleText } from '#lib/texts.ts';
+  import { toasts } from '#lib/toasts.svelte.ts';
   import { intlTag, t } from '#lib/i18n/index.svelte.ts';
 
   let query = $state('');
@@ -12,6 +15,24 @@
   let mine = $derived((pets ?? []).filter((pet) => pet.mine));
   let others = $derived((pets ?? []).filter((pet) => !pet.mine));
   let searching = $derived(query.trim() !== '');
+  /** The story each resident just told, by pet id. */
+  let tales = $state.raw<Record<string, RetiredTale>>({});
+  let chatting = $state<string | null>(null);
+
+  async function chat(pet: RetiredPet) {
+    if (chatting) return;
+    chatting = pet.petId;
+    try {
+      const result = await api.chat(pet.petId);
+      tales = { ...tales, [pet.petId]: result.tale };
+      pets = (pets ?? []).map((p) => (p.petId === pet.petId ? { ...p, chattedToday: true } : p));
+      if (game.player) game.player.coins = result.coins;
+    } catch (e) {
+      toasts.push((e as Error).message, 'error');
+    } finally {
+      chatting = null;
+    }
+  }
 
   // Searching is done by the API: the list is capped, a search must reach every resident.
   $effect(() => {
@@ -69,6 +90,15 @@
           {t('retired.owner', { ownerName: pet.ownerName })}
         </a>
       </small>
+      <button disabled={pet.chattedToday || chatting !== null} onclick={() => chat(pet)}>
+        {pet.chattedToday ? t('retired.chatted') : t('retired.chat')}
+      </button>
+    {/if}
+    {#if tales[pet.petId]}
+      <blockquote class="tale">
+        <strong>{t('retired.tale_title', { name: pet.name })}</strong>
+        <p>{taleText(tales[pet.petId]!)}</p>
+      </blockquote>
     {/if}
   </div>
 {/snippet}
@@ -114,6 +144,14 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+  .tale {
+    margin: 0.6rem 0 0;
+    font-size: 0.9rem;
+  }
+  .tale p {
+    margin: 0.2rem 0 0;
+    font-style: italic;
   }
   .mine {
     border-color: var(--accent, currentColor);

@@ -53,6 +53,7 @@ export const feed = {
     'Objectif du village atteint : +{count} pièce pour ta participation.',
   'activity.community_reward_other':
     'Objectif du village atteint : +{count} pièces pour ta participation.',
+  'activity.retired_chat': '{visitorName} a discuté avec {petName} à la Résidence Senior.',
   'activity.visit_caress': '{visitorName} est passé caresser {petName}.',
   'activity.visit_gift': '{visitorName} a offert {item} à {petName}.',
   'activity.visit_rescue':

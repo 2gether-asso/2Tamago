@@ -19,6 +19,17 @@ export const social = {
   'retired.no_match': 'Aucun résident ne correspond à cette recherche.',
   'retired.owner_link': 'Voir le profil de {ownerName}',
   'retired.link': '🌅 Résidence Senior',
+  'retired.chat': '💬 Discuter',
+  'retired.chatted': 'Déjà discuté aujourd’hui',
+  'retired.tale_title': '{name} raconte…',
+  'retired.tale_trick':
+    '« Mon tour préféré ? « {trick} ». Je l’ai tellement répété que je le fais encore les yeux fermés. »',
+  'retired.tale_zone': '« J’ai passé tant de promenades à {zone}… Chaque caillou me connaît. »',
+  'retired.tale_quest':
+    '« J’ai mené une quête jusqu’au bout : {quest}. Ça, c’était une aventure ! »',
+  'retired.tale_form': '« En grandissant, je suis devenu {form}. On m’a toujours reconnu à ça. »',
+  'retired.tale_youth':
+    '« Quand j’étais tout petit, j’ai cru que le monde entier tenait dans mon œuf. »',
 
   'goal.title': 'Objectif de la semaine',
   'goal.intro':
