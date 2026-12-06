@@ -7,10 +7,12 @@
   interface Props {
     petName: string;
     hours: number;
+    /** Shortest stay that does the pet good. */
+    minHours: number;
     /** The pet can leave (hatched, at home, not on cooldown). */
     available: boolean;
   }
-  let { petName, hours, available }: Props = $props();
+  let { petName, hours, minHours, available }: Props = $props();
 
   let retired = $state.raw<AlbumEntry[]>([]);
   let host = $state('');
@@ -27,7 +29,7 @@
 </script>
 
 {#if retired.length > 0}
-  <p class="muted">{t('home.stay.intro', { name: petName, hours })}</p>
+  <p class="muted">{t('home.stay.intro', { name: petName, hours, minHours })}</p>
   <select bind:value={host} aria-label={t('home.stay.host')}>
     {#each retired as entry (entry.petId)}
       <option value={entry.petId} selected={entry.petId === chosen}>{entry.name}</option>

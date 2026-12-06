@@ -506,6 +506,7 @@
         <RetiredStay
           petName={pet.name}
           hours={game.rules?.stayMaxHours ?? 24}
+          minHours={game.rules?.stayBonusMinHours ?? 6}
           available={free && vacationAvailableOn === null}
         />
       {/if}

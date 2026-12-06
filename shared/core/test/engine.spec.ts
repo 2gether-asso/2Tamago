@@ -295,6 +295,28 @@ describe('vacation', () => {
     expect(withVacation.bornAt - lived.bornAt).toBe(awayFor);
   });
 
+  it('cheers the pet up after a long stay with a retired companion, not after a plain vacation', () => {
+    const pet = { ...child(), bond: 10 };
+    const stay = (hours: number, host: string | null) => {
+      const away =
+        host === null
+          ? start(pet).state
+          : applyAction(pet, { type: 'startStay', host }, pet.simulatedAt, rules).state;
+      return applyAction(away, { type: 'endVacation' }, away.vacationSince! + h(hours), rules);
+    };
+    const long = stay(rules.stayBonusMinHours, 'old-one');
+    expect(long.state.stats.happiness).toBe(
+      Math.min(100, pet.stats.happiness + rules.stayBonusHappiness),
+    );
+    expect(long.state.stats.discipline).toBe(pet.stats.discipline + rules.stayBonusDiscipline);
+    expect(long.state.bond).toBe(pet.bond + rules.stayBonusBond);
+    expect(long.events[0]?.data?.stay).toBe(true);
+
+    expect(stay(rules.stayBonusMinHours - 1, 'old-one').state.stats).toEqual(pet.stats);
+    expect(stay(24, null).state.stats).toEqual(pet.stats);
+    expect(stay(24, null).state.bond).toBe(pet.bond);
+  });
+
   it('keeps the dates it was waiting for in the future', () => {
     const pet = simulate(child(), T0 + h(5), rules).state;
     const away = start({ ...pet, tantrumSince: pet.simulatedAt - 60_000 }).state;
@@ -316,7 +338,11 @@ describe('vacation', () => {
     const { state, events } = simulate(away, limit + h(2), rules);
     expect(state.vacationSince).toBeNull();
     expect(state.vacationHost).toBeNull();
-    expect(events).toContainEqual({ type: 'vacation_ended', at: limit, data: { automatic: true } });
+    expect(events).toContainEqual({
+      type: 'vacation_ended',
+      at: limit,
+      data: { automatic: true, stay: true },
+    });
     expect(rules.stayMaxHours).toBeLessThan(rules.vacationMaxHours);
   });
 

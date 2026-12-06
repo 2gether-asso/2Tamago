@@ -68,12 +68,24 @@ export function endVacation(
   events: PetEvent[],
   automatic: boolean,
 ): void {
-  shiftClocks(state, Math.max(0, at - (state.vacationSince ?? at)));
+  const away = Math.max(0, at - (state.vacationSince ?? at));
+  shiftClocks(state, away);
+  // A long enough stay with a retired companion does the pet good (a plain vacation does not).
+  const stayBonus = !!state.vacationHost && away >= gameHours(rules, rules.stayBonusMinHours);
+  if (stayBonus) {
+    state.stats.happiness = clamp(state.stats.happiness + rules.stayBonusHappiness);
+    state.stats.discipline = clamp(state.stats.discipline + rules.stayBonusDiscipline);
+    state.bond = clamp(state.bond + rules.stayBonusBond);
+  }
   state.simulatedAt = Math.max(state.simulatedAt, alignToGrid(rules, at));
   state.vacationSince = null;
   state.vacationHost = null;
   state.vacationEndedAt = at;
-  events.push({ type: 'vacation_ended', at, data: { automatic } });
+  events.push({
+    type: 'vacation_ended',
+    at,
+    data: stayBonus ? { automatic, stay: true } : { automatic },
+  });
 }
 
 /**

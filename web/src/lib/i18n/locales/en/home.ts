@@ -20,7 +20,7 @@ export const home: Record<keyof typeof fr, string> = {
     '{name} has been staying with a retired companion since {since}. It comes back by itself on {until}.',
   'home.stay.host': 'Retired companion',
   'home.stay.intro':
-    'Or leave {name} with one of your retired companions, daycare style: the same pause, but it lasts {hours} h at most.',
+    'Or leave {name} with one of your retired companions, it spends time with the old one (time is paused, {hours} h at most). After at least {minHours} h there, it comes back calmer: happiness, discipline and bond are up.',
   'home.stay.start': '🧓 Leave with {host}',
   'home.stay.confirm':
     'Leave {name} with {host}? You will not be able to do anything with it until it is back.',
