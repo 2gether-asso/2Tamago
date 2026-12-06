@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { DepartureTicket } from '@2tamago/core/contracts';
 import { eq } from 'drizzle-orm';
+import { normalizeSearch } from '../common/search.js';
 import type { Database } from '../database/database.js';
 import { pets, players } from '../database/schema.js';
 
@@ -48,13 +49,4 @@ export class AirportService {
       (a, b) => b.endedAt - a.endedAt,
     );
   }
-}
-
-/** Lower case without accents, to search "eleonore" for "Éléonore". */
-function normalizeSearch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
 }
