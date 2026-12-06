@@ -61,7 +61,7 @@ describe('Heirloom egg (e2e)', () => {
     agent.post('/api/pet').send({ name, species: 'mochi', color: 42 });
   /** Grows the companion old (the clock jumps over its whole life). */
   async function grow(agent: Agent) {
-    clock.advance(gameHours(rules, 400));
+    clock.advance(gameHours(rules, 800));
     const pet = (await me(agent)).pet!.state;
     expect(pet.stage).toBe('elder');
     return pet;
@@ -125,7 +125,7 @@ describe('Heirloom egg (e2e)', () => {
     await start({ GAME_DEPARTURE: 'true' });
     const alice = await signIn('Alice');
     await adopt(alice, 'Pompon').expect(201);
-    clock.advance(gameHours(rules, 400));
+    clock.advance(gameHours(rules, 800));
     expect((await me(alice)).pet!.state.status).toBe('gone');
     expect((await me(alice)).heirloom).toBeNull();
     const next = (await adopt(alice, 'Bis').expect(201)).body.state;

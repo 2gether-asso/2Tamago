@@ -61,7 +61,7 @@ describe('Retirement home (e2e)', () => {
     await bob.post('/api/pet').send({ name: 'Bobo', species: 'mochi', color: 7 }).expect(201);
     expect((await bob.get('/api/village/retired').expect(200)).body).toEqual([]);
 
-    clock.advance(gameHours(rules, 400));
+    clock.advance(gameHours(rules, 800));
     await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
 
     for (const viewer of [alice, bob]) {
@@ -85,7 +85,7 @@ describe('Retirement home (e2e)', () => {
     const bob = await signIn('Bob');
     await alice.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 42 }).expect(201);
     await bob.post('/api/pet').send({ name: 'Bobo', species: 'mochi', color: 7 }).expect(201);
-    clock.advance(gameHours(rules, 400));
+    clock.advance(gameHours(rules, 800));
     await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
     await bob.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
 

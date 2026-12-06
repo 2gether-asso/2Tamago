@@ -65,7 +65,7 @@ describe('Album: cuddling retired companions (e2e)', () => {
     agent.post('/api/pet').send({ name, species: 'mochi', color: 42 });
   /** Grows the companion old (the clock jumps over its whole life). */
   async function grow(agent: Agent) {
-    clock.advance(gameHours(rules, 400));
+    clock.advance(gameHours(rules, 800));
     const pet = (await me(agent)).pet!.state;
     expect(pet.stage).toBe('elder');
     return pet;
