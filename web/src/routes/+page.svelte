@@ -70,6 +70,41 @@
   let playing = $state(false);
   /** The picker of what to feed or heal with, while open. */
   let picking = $state<'feed' | 'medicine' | null>(null);
+
+  /** The panels under the pet: one at a time, so the home screen needs little scrolling. */
+  const TABS = ['care', 'missions', 'walk', 'training', 'away'] as const;
+  type Tab = (typeof TABS)[number];
+  let tab = $state<Tab>('care');
+  let tabs = $derived(
+    TABS.filter((id) => (id === 'walk' || id === 'training' ? pet?.stage !== 'baby' : true)),
+  );
+  let activeTab = $derived(tabs.includes(tab) ? tab : 'care');
+
+  /** Swipe left or right on the panels to move to the next or the previous one. */
+  function swipe(node: HTMLElement) {
+    let x = 0;
+    let y = 0;
+    const start = (event: TouchEvent) => {
+      x = event.touches[0]!.clientX;
+      y = event.touches[0]!.clientY;
+    };
+    const end = (event: TouchEvent) => {
+      const dx = event.changedTouches[0]!.clientX - x;
+      const dy = event.changedTouches[0]!.clientY - y;
+      // A scroll is mostly vertical: only a clear sideways move changes the panel.
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const next = tabs.indexOf(activeTab) + (dx < 0 ? 1 : -1);
+      if (next >= 0 && next < tabs.length) tab = tabs[next]!;
+    };
+    node.addEventListener('touchstart', start, { passive: true });
+    node.addEventListener('touchend', end, { passive: true });
+    return {
+      destroy() {
+        node.removeEventListener('touchstart', start);
+        node.removeEventListener('touchend', end);
+      },
+    };
+  }
   let walkResult = $state<WalkResponse | null>(null);
   let trick = $state<TrickId>('sit');
   let lastCaress = 0;
@@ -372,262 +407,283 @@
   </div>
 
   {#if hatched}
-    <section class="card">
-      <h3>{t('home.care')}</h3>
-      <div class="actions">
-        <button disabled={!awake || game.busy} onclick={() => (picking = 'feed')}>
-          {t('action.feed')}
-        </button>
+    <nav class="tabs" aria-label={t('home.tabs')}>
+      {#each tabs as id (id)}
         <button
-          disabled={!free || game.busy || bowl >= bowlMax}
-          title={t('home.bowl_hint', { name: pet.name })}
-          onclick={() => game.act({ type: 'fillBowl' })}
+          class:primary={activeTab === id}
+          aria-current={activeTab === id ? 'page' : undefined}
+          onclick={() => (tab = id)}
         >
-          {t('action.fill_bowl', { count: bowl, max: bowlMax })}
+          {t(`home.tab.${id}`)}
         </button>
-        <button
-          disabled={!awake || game.busy || playsLeft < 1 || pet.stats.energy < PLAY_MIN_ENERGY}
-          onclick={startPlay}
-        >
-          {t('action.play')} ({playsLeft})
-        </button>
-        <button disabled={!free || game.busy} onclick={() => game.act({ type: 'clean' })}>
-          {t('action.clean')}
-        </button>
-        {#if pet.sickSince !== null}
-          <button disabled={!free || game.busy} onclick={() => (picking = 'medicine')}>
-            {t('action.medicine')}
-          </button>
-        {/if}
-        {#if pet.asleep}
-          <button disabled={!free || game.busy} onclick={() => game.act({ type: 'wake' })}>
-            {t('action.wake')}
-          </button>
-        {:else}
-          <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'sleep' })}>
-            {t('action.sleep')}
-          </button>
-        {/if}
-        {#if pet.lightsOff}
-          <button
-            disabled={!free || game.busy}
-            onclick={() => game.act({ type: 'lights', on: true })}
-          >
-            {t('action.lights_on')}
-          </button>
-        {:else if tuckIn}
-          <button
-            disabled={!free || game.busy}
-            onclick={() => game.act({ type: 'lights', on: false })}
-          >
-            {t('action.lights_off')}
-          </button>
-        {/if}
-        <button
-          disabled={!awake || game.busy || !canPraise}
-          onclick={() => game.act({ type: 'praise' })}
-        >
-          {t('action.praise')}
-        </button>
-        <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'scold' })}>
-          {t('action.scold')}
-        </button>
-      </div>
-      {#if awake && playsLeft < 1 && nextPlayAt}
-        <p class="muted">
-          {t('home.play_tired', { name: pet.name, time: timeFormat.format(nextPlayAt) })}
-        </p>
-      {/if}
-      {#if awake && playsLeft >= 1 && pet.stats.energy < PLAY_MIN_ENERGY}
-        <p class="muted">{t('home.play_no_energy', { name: pet.name })}</p>
-      {/if}
-      {#if awake && !canPraise && praiseAt}
-        <p class="muted">{t('home.praise_wait', { time: timeFormat.format(praiseAt) })}</p>
-      {/if}
-      {#if awake && pet.tantrumSince !== null}
-        <p class="muted">{t('home.scold_tip', { name: pet.name })}</p>
-      {/if}
-      {#if wish && !pet.asleep}
-        <p class="wish">
-          💭 {wishText(wish, pet.name)}
-          <span class="muted">· {t('wish.until', { time: timeFormat.format(wish.until) })}</span>
-        </p>
-      {/if}
-      {#if awake && tuckIn && !night && !pet.lightsOff}
-        <p class="muted">{t('home.tuck_in_hint', { name: pet.name })}</p>
-      {/if}
-      {#if bowl === 0 && free}
-        <p class="muted">{t('home.bowl_hint', { name: pet.name })}</p>
-      {/if}
-
-      {#if snacks.length > 0}
-        <h4>{t('home.treats')}</h4>
-        <div class="actions">
-          {#each snacks as [id, count] (id)}
-            <button
-              disabled={!awake || game.busy}
-              onclick={() => game.act({ type: 'treat', item: id })}
-            >
-              {itemLabel(id)} ×{count}
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </section>
-
-    <MissionsCard />
-
-    <section class="card">
-      <h3>{t('home.vacation.title')}</h3>
-      {#if vacation && pet.vacationSince != null && vacationEnds !== null}
-        <p>
-          {t(pet.vacationHost ? 'home.vacation.active_stay' : 'home.vacation.active', {
-            name: pet.name,
-            since: dateFormat.format(pet.vacationSince),
-            until: dateFormat.format(vacationEnds),
-          })}
-        </p>
-        <button
-          class="primary"
-          disabled={game.busy}
-          onclick={() => game.act({ type: 'endVacation' })}
-        >
-          {t('home.vacation.end')}
-        </button>
-      {:else}
-        <p class="muted">
-          {t('home.vacation.intro', {
-            name: pet.name,
-            days: game.rules ? Math.round(game.rules.vacationMaxHours / 24) : 14,
-          })}
-        </p>
-        {#if vacationAvailableOn !== null}
-          <p class="muted">
-            {t('home.vacation.cooldown', { date: dateFormat.format(vacationAvailableOn) })}
-          </p>
-        {/if}
-        <button
-          disabled={!free || game.busy || vacationAvailableOn !== null}
-          onclick={() =>
-            confirm(t('home.vacation.start_confirm', { name: pet.name })) &&
-            game.act({ type: 'startVacation' })}
-        >
-          {t('home.vacation.start')}
-        </button>
-        <RetiredStay
-          petName={pet.name}
-          hours={game.rules?.stayMaxHours ?? 24}
-          minHours={game.rules?.stayBonusMinHours ?? 6}
-          available={free && vacationAvailableOn === null}
-        />
-      {/if}
-    </section>
-
-    <DaycareOwner petName={pet.name} />
-
-    {#if pet.stage !== 'baby' && !pet.outing && game.rules}
-      {@const rules = game.rules}
-      <section class="card">
-        <h3>{t('home.zones')}</h3>
-        <div class="zones">
-          {#each WALK_ZONE_IDS as id (id)}
-            {@const zone = WALK_ZONES[id]}
-            {@const open = zoneOpenTo(zone, pet.stage)}
-            {@const weather = weatherAt(rules, now, id)}
-            {@const effect = WEATHER_EFFECTS[weather]}
-            {@const cost = walkEnergyCost(zone, weather)}
-            {@const tired = pet.stats.energy < cost + 5}
-            <div class="zone" class:locked={!open}>
-              <span class="zone-icon" aria-hidden="true">{ZONE_ICONS[id]}</span>
-              <div class="zone-text">
-                <strong>{zoneLabel(id)}</strong>
-                <small class="muted">{zoneHint(id)}</small>
-                <small class="weather" title={weatherHint(weather)}>
-                  {WEATHER_ICON[weather]}
-                  {weatherLabel(weather)} · {weatherHint(weather)}
-                </small>
-                <small class="muted">
-                  {#if open}
-                    {t('home.zone_duration', {
-                      minutes: Math.round(rules.outingHours * zone.durationFactor * 60),
-                    })}
-                    · {t('home.zone_cost', { energy: cost })}
-                    · 🪙 {coinsWithWeather(zone.coins.min, effect.coinsPercent)}–{coinsWithWeather(
-                      zone.coins.max,
-                      effect.coinsPercent,
-                    )}
-                  {:else}
-                    🔒 {t('home.zone_locked', { stage: stageLabel(zone.minStage) })}
-                  {/if}
-                </small>
-              </div>
-              <button
-                disabled={!awake || !open || tired || game.busy}
-                onclick={() => game.startWalk(id)}
-              >
-                {t('home.zone_go')}
-              </button>
-            </div>
-          {/each}
-        </div>
-      </section>
-    {/if}
-
-    {#if pet.stage !== 'baby'}
-      <section class="card">
-        <h3>{t('home.training')}</h3>
-        <div class="actions">
-          <select bind:value={trick} aria-label={t('home.trick_to_learn')}>
-            {#each TRICKS as id (id)}
-              <option value={id}>
-                {trickLabel(id)} — {'★'.repeat(trickLevel(pet.tricks[id]))}{'☆'.repeat(
-                  3 - trickLevel(pet.tricks[id]),
-                )}
-              </option>
-            {/each}
-          </select>
-          <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'train', trick })}>
-            {t('action.train')}
-          </button>
-          {#if walkToCollect}
-            <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
-              {t('action.collect_walk')}
-            </button>
-          {/if}
-          {#if pet.stage === 'elder'}
-            <button
-              disabled={game.busy}
-              onclick={() =>
-                confirm(t('home.retire_confirm', { name: pet.name })) &&
-                game.act({ type: 'retire' })}
-            >
-              {t('action.retire')}
-            </button>
-          {/if}
-        </div>
-        <TrickPad
-          disabled={!awake || game.busy}
-          ontrick={(id) => {
-            trick = id;
-            void game.act({ type: 'train', trick: id });
-          }}
-        />
-        {#if accessories.length > 0}
-          <h4>{t('home.accessories')}</h4>
+      {/each}
+    </nav>
+    <div class="panels" use:swipe>
+      {#if activeTab === 'care'}
+        <section class="card">
+          <h3>{t('home.care')}</h3>
           <div class="actions">
-            {#each accessories as [id] (id)}
-              <button
-                class:primary={pet.equipped === id}
-                disabled={game.busy}
-                onclick={() => game.act({ type: 'equip', item: pet.equipped === id ? null : id })}
-              >
-                {itemLabel(id)}
+            <button disabled={!awake || game.busy} onclick={() => (picking = 'feed')}>
+              {t('action.feed')}
+            </button>
+            <button
+              disabled={!free || game.busy || bowl >= bowlMax}
+              title={t('home.bowl_hint', { name: pet.name })}
+              onclick={() => game.act({ type: 'fillBowl' })}
+            >
+              {t('action.fill_bowl', { count: bowl, max: bowlMax })}
+            </button>
+            <button
+              disabled={!awake || game.busy || playsLeft < 1 || pet.stats.energy < PLAY_MIN_ENERGY}
+              onclick={startPlay}
+            >
+              {t('action.play')} ({playsLeft})
+            </button>
+            <button disabled={!free || game.busy} onclick={() => game.act({ type: 'clean' })}>
+              {t('action.clean')}
+            </button>
+            {#if pet.sickSince !== null}
+              <button disabled={!free || game.busy} onclick={() => (picking = 'medicine')}>
+                {t('action.medicine')}
               </button>
-            {/each}
+            {/if}
+            {#if pet.asleep}
+              <button disabled={!free || game.busy} onclick={() => game.act({ type: 'wake' })}>
+                {t('action.wake')}
+              </button>
+            {:else}
+              <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'sleep' })}>
+                {t('action.sleep')}
+              </button>
+            {/if}
+            {#if pet.lightsOff}
+              <button
+                disabled={!free || game.busy}
+                onclick={() => game.act({ type: 'lights', on: true })}
+              >
+                {t('action.lights_on')}
+              </button>
+            {:else if tuckIn}
+              <button
+                disabled={!free || game.busy}
+                onclick={() => game.act({ type: 'lights', on: false })}
+              >
+                {t('action.lights_off')}
+              </button>
+            {/if}
+            <button
+              disabled={!awake || game.busy || !canPraise}
+              onclick={() => game.act({ type: 'praise' })}
+            >
+              {t('action.praise')}
+            </button>
+            <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'scold' })}>
+              {t('action.scold')}
+            </button>
           </div>
+          {#if awake && playsLeft < 1 && nextPlayAt}
+            <p class="muted">
+              {t('home.play_tired', { name: pet.name, time: timeFormat.format(nextPlayAt) })}
+            </p>
+          {/if}
+          {#if awake && playsLeft >= 1 && pet.stats.energy < PLAY_MIN_ENERGY}
+            <p class="muted">{t('home.play_no_energy', { name: pet.name })}</p>
+          {/if}
+          {#if awake && !canPraise && praiseAt}
+            <p class="muted">{t('home.praise_wait', { time: timeFormat.format(praiseAt) })}</p>
+          {/if}
+          {#if awake && pet.tantrumSince !== null}
+            <p class="muted">{t('home.scold_tip', { name: pet.name })}</p>
+          {/if}
+          {#if wish && !pet.asleep}
+            <p class="wish">
+              💭 {wishText(wish, pet.name)}
+              <span class="muted">
+                · {t('wish.until', { time: timeFormat.format(wish.until) })}
+              </span>
+            </p>
+          {/if}
+          {#if awake && tuckIn && !night && !pet.lightsOff}
+            <p class="muted">{t('home.tuck_in_hint', { name: pet.name })}</p>
+          {/if}
+          {#if bowl === 0 && free}
+            <p class="muted">{t('home.bowl_hint', { name: pet.name })}</p>
+          {/if}
+
+          {#if snacks.length > 0}
+            <h4>{t('home.treats')}</h4>
+            <div class="actions">
+              {#each snacks as [id, count] (id)}
+                <button
+                  disabled={!awake || game.busy}
+                  onclick={() => game.act({ type: 'treat', item: id })}
+                >
+                  {itemLabel(id)} ×{count}
+                </button>
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {:else if activeTab === 'missions'}
+        <MissionsCard />
+      {:else if activeTab === 'away'}
+        <section class="card">
+          <h3>{t('home.vacation.title')}</h3>
+          {#if vacation && pet.vacationSince != null && vacationEnds !== null}
+            <p>
+              {t(pet.vacationHost ? 'home.vacation.active_stay' : 'home.vacation.active', {
+                name: pet.name,
+                since: dateFormat.format(pet.vacationSince),
+                until: dateFormat.format(vacationEnds),
+              })}
+            </p>
+            <button
+              class="primary"
+              disabled={game.busy}
+              onclick={() => game.act({ type: 'endVacation' })}
+            >
+              {t('home.vacation.end')}
+            </button>
+          {:else}
+            <p class="muted">
+              {t('home.vacation.intro', {
+                name: pet.name,
+                days: game.rules ? Math.round(game.rules.vacationMaxHours / 24) : 14,
+              })}
+            </p>
+            {#if vacationAvailableOn !== null}
+              <p class="muted">
+                {t('home.vacation.cooldown', { date: dateFormat.format(vacationAvailableOn) })}
+              </p>
+            {/if}
+            <button
+              disabled={!free || game.busy || vacationAvailableOn !== null}
+              onclick={() =>
+                confirm(t('home.vacation.start_confirm', { name: pet.name })) &&
+                game.act({ type: 'startVacation' })}
+            >
+              {t('home.vacation.start')}
+            </button>
+            <RetiredStay
+              petName={pet.name}
+              hours={game.rules?.stayMaxHours ?? 24}
+              minHours={game.rules?.stayBonusMinHours ?? 6}
+              available={free && vacationAvailableOn === null}
+            />
+          {/if}
+        </section>
+
+        <DaycareOwner petName={pet.name} />
+      {:else if activeTab === 'walk'}
+        {#if pet.stage !== 'baby' && !pet.outing && game.rules}
+          {@const rules = game.rules}
+          <section class="card">
+            <h3>{t('home.zones')}</h3>
+            <div class="zones">
+              {#each WALK_ZONE_IDS as id (id)}
+                {@const zone = WALK_ZONES[id]}
+                {@const open = zoneOpenTo(zone, pet.stage)}
+                {@const weather = weatherAt(rules, now, id)}
+                {@const effect = WEATHER_EFFECTS[weather]}
+                {@const cost = walkEnergyCost(zone, weather)}
+                {@const tired = pet.stats.energy < cost + 5}
+                <div class="zone" class:locked={!open}>
+                  <span class="zone-icon" aria-hidden="true">{ZONE_ICONS[id]}</span>
+                  <div class="zone-text">
+                    <strong>{zoneLabel(id)}</strong>
+                    <small class="muted">{zoneHint(id)}</small>
+                    <small class="weather" title={weatherHint(weather)}>
+                      {WEATHER_ICON[weather]}
+                      {weatherLabel(weather)} · {weatherHint(weather)}
+                    </small>
+                    <small class="muted">
+                      {#if open}
+                        {t('home.zone_duration', {
+                          minutes: Math.round(rules.outingHours * zone.durationFactor * 60),
+                        })}
+                        · {t('home.zone_cost', { energy: cost })}
+                        · 🪙 {coinsWithWeather(
+                          zone.coins.min,
+                          effect.coinsPercent,
+                        )}–{coinsWithWeather(zone.coins.max, effect.coinsPercent)}
+                      {:else}
+                        🔒 {t('home.zone_locked', { stage: stageLabel(zone.minStage) })}
+                      {/if}
+                    </small>
+                  </div>
+                  <button
+                    disabled={!awake || !open || tired || game.busy}
+                    onclick={() => game.startWalk(id)}
+                  >
+                    {t('home.zone_go')}
+                  </button>
+                </div>
+              {/each}
+            </div>
+          </section>
         {/if}
-      </section>
-    {/if}
+      {:else if activeTab === 'training'}
+        {#if pet.stage !== 'baby'}
+          <section class="card">
+            <h3>{t('home.training')}</h3>
+            <div class="actions">
+              <select bind:value={trick} aria-label={t('home.trick_to_learn')}>
+                {#each TRICKS as id (id)}
+                  <option value={id}>
+                    {trickLabel(id)} — {'★'.repeat(trickLevel(pet.tricks[id]))}{'☆'.repeat(
+                      3 - trickLevel(pet.tricks[id]),
+                    )}
+                  </option>
+                {/each}
+              </select>
+              <button
+                disabled={!awake || game.busy}
+                onclick={() => game.act({ type: 'train', trick })}
+              >
+                {t('action.train')}
+              </button>
+              {#if walkToCollect}
+                <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
+                  {t('action.collect_walk')}
+                </button>
+              {/if}
+              {#if pet.stage === 'elder'}
+                <button
+                  disabled={game.busy}
+                  onclick={() =>
+                    confirm(t('home.retire_confirm', { name: pet.name })) &&
+                    game.act({ type: 'retire' })}
+                >
+                  {t('action.retire')}
+                </button>
+              {/if}
+            </div>
+            <TrickPad
+              disabled={!awake || game.busy}
+              ontrick={(id) => {
+                trick = id;
+                void game.act({ type: 'train', trick: id });
+              }}
+            />
+            {#if accessories.length > 0}
+              <h4>{t('home.accessories')}</h4>
+              <div class="actions">
+                {#each accessories as [id] (id)}
+                  <button
+                    class:primary={pet.equipped === id}
+                    disabled={game.busy}
+                    onclick={() =>
+                      game.act({ type: 'equip', item: pet.equipped === id ? null : id })}
+                  >
+                    {itemLabel(id)}
+                  </button>
+                {/each}
+              </div>
+            {/if}
+          </section>
+        {/if}
+      {/if}
+    </div>
   {/if}
 {/if}
 
@@ -680,6 +736,29 @@
 {/if}
 
 <style>
+  .tabs {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    margin-bottom: 0.8rem;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    flex: 1 0 auto;
+  }
+  /* Phones: the pet stays in view, the panel under it changes (no long page to scroll). */
+  @media (max-width: 51.99rem) {
+    .scene {
+      max-width: min(26rem, 45vh);
+    }
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 0.3rem 0;
+      background: var(--bg, inherit);
+    }
+  }
   .zones {
     display: grid;
     gap: 0.6rem;
