@@ -28,6 +28,7 @@ import { ActivityService } from '../activity/activity.service.js';
 import { Clock } from '../common/clock.js';
 import { EventsService } from '../events/events.service.js';
 import { GameRulesService } from '../game/game-rules.service.js';
+import { normalizeSearch } from '../common/search.js';
 import type { Database, Executor } from '../database/database.js';
 import { interactions, pets, players } from '../database/schema.js';
 import { toPetDto } from '../pets/pet-mapper.js';
@@ -333,15 +334,6 @@ export class VillageService {
       );
     return new Set(rows.map((row) => row.petId));
   }
-}
-
-/** Lower case without accents, to search "eleonore" for "Éléonore". */
-function normalizeSearch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
 }
 
 function notFound() {

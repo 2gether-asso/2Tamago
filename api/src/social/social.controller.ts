@@ -7,6 +7,7 @@ import {
   type GiftBody,
   type WalkBody,
 } from '@2tamago/core/contracts';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentSession, type Session } from '../auth/session.js';
 import { FavoritesService } from './favorites.service.js';
 import { VillageService } from './village.service.js';
@@ -43,6 +44,8 @@ export class SocialController {
   }
 
   @Get('search')
+  // Typing sends a request every few keystrokes: more than the default, far from unlimited.
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   search(@Query('q') query?: string) {
     return this.village.search(typeof query === 'string' ? query : '');
   }
