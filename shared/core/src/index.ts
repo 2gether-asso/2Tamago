@@ -16,6 +16,7 @@ export * from './engine/rpg.js';
 export * from './engine/work.js';
 export * from './engine/diet.js';
 export * from './engine/effects.js';
+export * from './engine/maturity.js';
 export * from './engine/room.js';
 export * from './engine/heirloom.js';
 export * from './engine/weather.js';
