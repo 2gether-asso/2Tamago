@@ -638,8 +638,10 @@ describe('2Tamago API (e2e)', () => {
         [0.5, 0.1, 0.99],
       );
       expect(forest.zone).toBe('forest');
-      expect(forest.found.items).toEqual(['flower_crown']);
-      expect(forest.found.coins).toBe(16);
+      // The walk event (picked from the pet's random traits) may add coins or an item of its own:
+      // only the dice's share is asserted.
+      expect(forest.found.items).toContain('flower_crown');
+      expect(forest.found.coins).toBe(16 + (forest.walkEvent.coins ?? 0));
       const bag: MeResponse = (await alice.get('/api/me').expect(200)).body;
       expect(bag.inventory.flower_crown).toBe(1);
 
@@ -650,7 +652,7 @@ describe('2Tamago API (e2e)', () => {
         rules.outingHours * WALK_ZONES.forest.durationFactor,
         [0.5, 0.1, 0.99],
       );
-      expect(again.found.items).toEqual([]);
+      expect(again.found.items).not.toContain('flower_crown');
       expect(
         ((await alice.get('/api/me').expect(200)).body as MeResponse).inventory.flower_crown,
       ).toBe(1);
