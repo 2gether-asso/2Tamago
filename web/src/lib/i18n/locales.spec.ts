@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 /** Each module owns the namespaces listed here. Adding a module or a namespace is deliberate. */
 const NAMESPACES: Record<string, string[]> = {
   common: ['common', 'lang', 'duration'],
-  shell: ['nav', 'theme', 'header'],
+  shell: ['nav', 'theme', 'header', 'search'],
   catalog: [
     'pet',
     'stage',

@@ -15,6 +15,17 @@ export const shell = {
   'theme.dark': 'Thème nuit',
   'theme.cycle': '{label} (cliquer pour changer)',
 
+  'search.open': 'Rechercher (Ctrl+K)',
+  'search.title': 'Recherche',
+  'search.placeholder': 'Un joueur ou un compagnon…',
+  'search.hint': 'Tape au moins {min} lettres.',
+  'search.none': 'Aucun résultat.',
+  'search.failed': 'La recherche a échoué, réessaie.',
+  'search.pets': 'Compagnons',
+  'search.players': 'Joueurs',
+  'search.retired': 'retraité',
+  'search.close': 'Fermer',
+
   'header.coins': 'Pièces',
   'header.logout': 'Déconnexion',
 } as const;

@@ -17,6 +17,17 @@ export const shell: Record<keyof typeof fr, string> = {
   'theme.dark': 'Night theme',
   'theme.cycle': '{label} (click to change)',
 
+  'search.open': 'Search (Ctrl+K)',
+  'search.title': 'Search',
+  'search.placeholder': 'A player or a companion…',
+  'search.hint': 'Type at least {min} letters.',
+  'search.none': 'No result.',
+  'search.failed': 'The search failed, try again.',
+  'search.pets': 'Companions',
+  'search.players': 'Players',
+  'search.retired': 'retired',
+  'search.close': 'Close',
+
   'header.coins': 'Coins',
   'header.logout': 'Log out',
 };
