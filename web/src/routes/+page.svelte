@@ -78,7 +78,10 @@
   let alive = $derived(pet?.status === 'alive');
   let hatched = $derived(alive && pet?.stage !== 'egg');
   let vacation = $derived(pet?.vacationSince != null);
-  let free = $derived(hatched && !pet?.outing && !vacation);
+  /** Out for a walk (once it is over, the pet is home again and only its finds wait to be collected). */
+  let away = $derived(!!pet?.outing && now <= pet.outing.endsAt);
+  let walkToCollect = $derived(!!pet?.outing && !away);
+  let free = $derived(hatched && !away && !vacation);
   let awake = $derived(free && !pet?.asleep);
   let night = $derived(game.rules && pet ? isNight(game.rules, now, pet.stage) : false);
   let bedtime = $derived(game.rules && pet ? bedtimeOf(game.rules, pet.stage) : null);
@@ -92,7 +95,7 @@
   );
   let present = $derived(game.rules && pet && free ? presentReady(pet, now, game.rules) : false);
   /** What it wishes for, while there is still time to grant it. */
-  let wish = $derived(pet?.wish && pet.wish.until > now && !pet.outing ? pet.wish : null);
+  let wish = $derived(pet?.wish && pet.wish.until > now && !away ? pet.wish : null);
   let bowlMax = $derived(game.rules?.bowlCapacity ?? 2);
   let snacks = $derived(
     (Object.entries(game.inventory) as [ItemId, number][]).filter(
@@ -151,6 +154,12 @@
     if (playing && pet?.asleep) playing = false;
   });
 
+  /** Tells the server first: the pet must not doze off before the game is over. */
+  async function startPlay() {
+    if (!(await game.act({ type: 'engage' }))) return;
+    playing = true;
+  }
+
   async function finishGame(score: number) {
     playing = false;
     if (pet?.asleep) return;
@@ -160,15 +169,6 @@
   async function returnFromWalk() {
     walkResult = await game.returnFromWalk();
   }
-
-  /** The walk whose automatic return was tried, so a refusal does not loop (the button stays). */
-  let autoReturned: number | null = null;
-  $effect(() => {
-    const outing = pet?.outing;
-    if (!outing || now < outing.endsAt || game.busy || autoReturned === outing.startedAt) return;
-    autoReturned = outing.startedAt;
-    void returnFromWalk();
-  });
 
   function formatDuration(ms: number): string {
     const s = Math.ceil(ms / 1000);
@@ -264,9 +264,15 @@
         </div>
       </div>
 
+      {#if walkToCollect}
+        <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
+          {t('action.collect_walk')}
+        </button>
+      {/if}
+
       <div class="scene">
         <RoomScene room={game.room} night={night || pet.asleep}>
-          {#if pet.outing}
+          {#if away && pet.outing}
             <p class="away">
               {t('home.away', {
                 zone: zoneLabel(pet.outing.zone ?? 'meadow'),
@@ -370,7 +376,7 @@
         </button>
         <button
           disabled={!awake || game.busy || playsLeft < 1 || pet.stats.energy < PLAY_MIN_ENERGY}
-          onclick={() => (playing = true)}
+          onclick={startPlay}
         >
           {t('action.play')} ({playsLeft})
         </button>
@@ -571,9 +577,9 @@
           <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'train', trick })}>
             {t('action.train')}
           </button>
-          {#if pet.outing}
-            <button class="primary" disabled={walkLeft > 0 || game.busy} onclick={returnFromWalk}>
-              {t('action.return')}
+          {#if walkToCollect}
+            <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
+              {t('action.collect_walk')}
             </button>
           {/if}
           {#if pet.stage === 'elder'}

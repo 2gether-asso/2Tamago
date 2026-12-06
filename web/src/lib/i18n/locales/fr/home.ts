@@ -56,7 +56,7 @@ export const home = {
     '{name} fait un caprice : c’est le moment de le gronder (discipline +). Le féliciter ou le gronder sans raison fait perdre en discipline ou en lien.',
   'action.scold': '☝️ Gronder',
   'action.train': '🎓 Entraîner',
-  'action.return': '🏠 Ramener',
+  'action.collect_walk': '🎁 Récupérer les gains de la promenade',
   'action.retire': '🌅 Retraite',
 
   'home.treats': 'Friandises',

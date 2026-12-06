@@ -1,4 +1,5 @@
 import type { ItemId } from './catalog.js';
+import { isAway } from './outing.js';
 import { gameHours, type GameRules } from './rules.js';
 import { hashSeed, prng, traitsOf } from './traits.js';
 import type { PetEvent, PetState, Stage, Temperament } from './types.js';
@@ -110,7 +111,7 @@ export function wishTick(state: PetState, t: number, rules: GameRules, events: P
     return;
   }
   // A pet that is asleep, out, sick or throwing a tantrum has other things on its mind.
-  if (state.asleep || state.outing || state.sickSince !== null || state.tantrumSince !== null) {
+  if (state.asleep || isAway(state, t) || state.sickSince !== null || state.tantrumSince !== null) {
     return;
   }
   if (t < (state.nextWishAt ?? 0)) return;
