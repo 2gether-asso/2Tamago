@@ -99,6 +99,8 @@ export const rulesOverridesBody = z
     energyRecoveryPerHour: nonNegative,
     drowsyEnergy: z.number().min(0).max(100),
     disciplineDecayPerHour: nonNegative,
+    disciplineHelpBelow: z.number().min(0).max(100),
+    disciplineHelpHours: nonNegative,
     hygieneLossPerPoopPerHour: nonNegative,
     poopIntervalHours: positive,
     maxPoops: z.number().int().min(0).max(100),

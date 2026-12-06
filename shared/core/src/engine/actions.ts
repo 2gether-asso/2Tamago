@@ -197,6 +197,7 @@ export function applyAction(
   const at = now;
   const s = state.stats;
   const add = (key: keyof typeof s, amount: number) => (s[key] = clamp(s[key] + amount));
+  const disciplineBefore = s.discipline;
 
   if (state.status !== 'alive') throw new GameError('pet_gone');
   if (state.stage === 'egg') throw new GameError('still_an_egg');
@@ -524,6 +525,7 @@ export function applyAction(
     grantWish(state, { type: action.type, item }, at, rules, events);
   }
 
+  if (s.discipline > disciplineBefore) state.disciplineRaisedAt = at;
   return { state, events };
 }
 
