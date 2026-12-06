@@ -1,6 +1,7 @@
 import { gameHours, type GameRules } from './rules.js';
-import { modOf, traitsOf } from './traits.js';
-import type { PetState } from './types.js';
+import { isAway } from './outing.js';
+import { hashSeed, modOf, traitsOf } from './traits.js';
+import type { PetEvent, PetState } from './types.js';
 
 /**
  * Growing up settles a pet down. The young one is turbulent: discipline and bond fray quickly
@@ -31,4 +32,57 @@ export function consolidate(state: PetState, rules: GameRules): void {
     discipline: state.stats.discipline * rules.consolidationShare,
     bond: state.bond * rules.consolidationShare,
   };
+}
+
+/**
+ * A grown-up that never bonded with its owner (its bond is below `defiantBond`) is defiant: it
+ * makes mischief now and then and only half listens when trained. Raising the bond again (caresses,
+ * care, wishes) calms it down.
+ */
+export function isDefiant(
+  state: Pick<PetState, 'stage' | 'status' | 'bond'>,
+  rules: Pick<GameRules, 'defiantBond'>,
+): boolean {
+  return (
+    state.status === 'alive' &&
+    (state.stage === 'adult' || state.stage === 'elder') &&
+    state.bond < rules.defiantBond
+  );
+}
+
+export const MISCHIEF = ['mess', 'spill', 'sulk'] as const;
+export type Mischief = (typeof MISCHIEF)[number];
+
+/**
+ * Makes mischief if the pet is defiant, awake and at home and it is time. The kind is picked from
+ * the time (deterministic): a mess on the floor (one more poop), a tipped bowl (a ration lost, or
+ * hunger if it is empty) or a sulk (lower happiness). Discipline frays a little each time.
+ */
+export function mischiefTick(
+  state: PetState,
+  t: number,
+  rules: GameRules,
+  events: PetEvent[],
+): void {
+  if (!isDefiant(state, rules)) {
+    delete state.nextMischiefAt;
+    return;
+  }
+  if (state.asleep || isAway(state, t)) return;
+  const interval = gameHours(rules, rules.mischiefIntervalHours);
+  if (state.nextMischiefAt === undefined) {
+    state.nextMischiefAt = t + interval;
+    return;
+  }
+  if (t < state.nextMischiefAt) return;
+  state.nextMischiefAt = t + interval;
+  const kind = MISCHIEF[hashSeed(`mischief:${state.name}:${t}`) % MISCHIEF.length]!;
+  const s = state.stats;
+  if (kind === 'mess') state.poops = Math.min(rules.maxPoops, state.poops + 1);
+  else if (kind === 'spill') {
+    if (state.bowl) state.bowl -= 1;
+    else s.satiety = Math.max(0, s.satiety - 8);
+  } else s.happiness = Math.max(0, s.happiness - 8);
+  s.discipline = Math.max(0, s.discipline - 2);
+  events.push({ type: 'mischief', at: t, data: { kind } });
 }

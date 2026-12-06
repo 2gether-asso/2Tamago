@@ -178,6 +178,8 @@ export interface PetState {
   lastWish?: WishId | null;
 
   /** Age (in game days) of the last birthday party. Absent = never celebrated. */
+  /** When a defiant pet makes its next mischief (see `mischiefTick`). */
+  nextMischiefAt?: number;
   /**
    * What it has learned that it keeps for good since it became an adult (see `maturity.ts`):
    * discipline and bond do not fray below these. Absent before adulthood.
@@ -224,6 +226,7 @@ export type PetEventType =
   | 'wish_granted'
   | 'wish_faded'
   | 'crashed'
+  | 'mischief'
   | 'birthday'
   | 'present';
 
