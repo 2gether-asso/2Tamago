@@ -6,7 +6,10 @@ export const work = {
   'work.player.title': 'Ton petit boulot',
   'work.player.text': 'Caisse du marché : {rounds} calculs, {coins} pièces par bonne réponse.',
   'work.player.start': 'Commencer',
-  'work.question': 'Calcul {round} / {total} — score : {score}',
+  'work.question': 'Question {round} / {total} — score : {score}',
+  'work.change_prompt':
+    'Un client paie {price} avec un billet de {given} : combien faut-il rendre ?',
+  'work.count_prompt': 'Combien y a-t-il de {target} sur l’étagère ?',
   'work.final': 'Score : {score} / {total}',
   'work.submit': 'Encaisser',
   'work.cancel': 'Abandonner',
