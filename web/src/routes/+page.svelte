@@ -14,6 +14,7 @@
     PLAY_MIN_ENERGY,
     playChargesLeft,
     praiseReady,
+    reconcileReady,
     isSnack,
     SPECIES_LABELS,
     TRICKS,
@@ -140,6 +141,7 @@
   let disciplineHelp = $derived(
     game.rules && pet ? needsDisciplineHelp(pet, now, game.rules) : false,
   );
+  let canReconcile = $derived(game.rules && pet ? reconcileReady(pet, now, game.rules) : false);
   let defiant = $derived(game.rules && pet ? isDefiant(pet, game.rules) : false);
   let bowlMax = $derived(game.rules?.bowlCapacity ?? 2);
   let snacks = $derived(
@@ -494,6 +496,15 @@
             >
               {t('action.praise')}
             </button>
+            {#if defiant}
+              <button
+                class="primary"
+                disabled={!awake || game.busy || !canReconcile}
+                onclick={() => game.act({ type: 'reconcile' })}
+              >
+                {t('action.reconcile')}
+              </button>
+            {/if}
             <button disabled={!awake || game.busy} onclick={() => game.act({ type: 'scold' })}>
               {t('action.scold')}
             </button>

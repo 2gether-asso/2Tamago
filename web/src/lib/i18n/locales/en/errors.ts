@@ -19,6 +19,8 @@ export const errors: Record<keyof typeof fr, string> = {
   'error.not_critical': 'It is not in danger.',
   'error.tired_of_playing': 'It is tired of playing for now: one game comes back every 30 minutes.',
   'error.praise_cooldown': 'You already praised it a moment ago: one praise every 30 minutes.',
+  'error.not_defiant': 'It holds no grudge: no need to make peace.',
+  'error.reconcile_cooldown': 'You already made peace a moment ago: once every 4 hours.',
   'error.bowl_full': 'Its bowl is already full.',
   'error.not_birthday': 'It is not its birthday today (or it was already celebrated).',
   'error.no_present': 'It has no present for you right now.',
