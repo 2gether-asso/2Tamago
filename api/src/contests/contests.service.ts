@@ -11,6 +11,7 @@ import {
   contestProblem,
   moodOf,
   prizeFor,
+  manners,
   rankEntries,
   simulate,
   trickScore,
@@ -41,6 +42,7 @@ interface Row {
   petId: string;
   petState: PetState;
   score: number;
+  tiebreak: number;
   enteredAt: number;
   claimed: boolean;
 }
@@ -98,12 +100,13 @@ export class ContestsService {
     const problem = contestProblem(kind, pet.state);
     if (problem) throw new ConflictException({ statusCode: 409, code: problem });
     const score = kind === 'tricks' ? trickScore(pet.state) : 0;
+    const tiebreak = kind === 'tricks' ? manners(pet.state) : 0;
     await this.db
       .insert(contestEntries)
-      .values({ week: week.id, kind, playerId, petId: pet.id, score })
+      .values({ week: week.id, kind, playerId, petId: pet.id, score, tiebreak })
       .onConflictDoUpdate({
         target: [contestEntries.week, contestEntries.kind, contestEntries.playerId],
-        set: { petId: pet.id, score },
+        set: { petId: pet.id, score, tiebreak },
       });
     return this.board(week.id, kind, playerId, pet, await this.voteOf(week.id, playerId));
   }
@@ -228,6 +231,7 @@ export class ContestsService {
         // A preview, as in the village: the stored state may be older than what the pet is now.
         petState: simulate(petState, this.clock.now(), this.rules).state,
         score: kind === 'beauty' ? (votes.get(entry.playerId) ?? 0) : entry.score,
+        tiebreak: entry.tiebreak,
         enteredAt: entry.createdAt.getTime(),
         claimed: entry.claimedAt !== null,
       })),
@@ -265,6 +269,7 @@ function toDto(row: RankedRow, viewerId: string, votedByMe: boolean): ContestEnt
     equipped: state.equipped,
     mood: moodOf(state),
     score: row.score,
+    tiebreak: row.tiebreak,
     isMine: row.playerId === viewerId,
     votedByMe,
   };

@@ -73,7 +73,12 @@
         {#if entry.isMine}<span class="chip">{t('contest.you')}</span>{/if}
       </small>
     </div>
-    <span class="score">{score(kind, entry)}</span>
+    <span class="score">
+      {score(kind, entry)}
+      {#if kind === 'tricks'}
+        <small class="muted">{t('contest.manners', { count: entry.tiebreak })}</small>
+      {/if}
+    </span>
     {#if canVote && kind === 'beauty' && !entry.isMine}
       <button
         disabled={busy}
