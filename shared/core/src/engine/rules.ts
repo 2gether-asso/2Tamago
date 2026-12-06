@@ -81,6 +81,8 @@ export interface GameRules {
 
   /** Satiety the free ration gives (a meal from the bag gives its own, bigger, amount). */
   freeMealSatiety: number;
+  /** What a simple ration costs the owner, in coins (a meal from the bag is paid at the shop). */
+  rationPrice: number;
   /** Free rations the bowl holds: the pet eats from it by itself while nobody is around. */
   bowlCapacity: number;
   /** Below this satiety, an awake pet at home eats a ration from its bowl. */
@@ -211,6 +213,7 @@ export const DEFAULT_RULES: GameRules = {
   metabolismPerHour: 0.25,
 
   freeMealSatiety: 20,
+  rationPrice: 5,
   bowlCapacity: 2,
   bowlHungerSatiety: 35,
   fullSatiety: 80,
