@@ -19,6 +19,7 @@ import {
   type WalkZoneId,
   type Wish,
   type WishId,
+  type Mischief,
 } from '@2tamago/core';
 import type { ActivityDto, Notice } from '@2tamago/core/contracts';
 import { intlTag, t, type MessageKey } from './i18n/index.svelte.ts';
@@ -134,6 +135,8 @@ export function eventText(event: PetEvent, name: string): string | null {
       });
     case 'wish_granted':
       return t('event.wish_granted', { name });
+    case 'mischief':
+      return t(MISCHIEF_TEXT[event.data?.kind as Mischief] ?? 'event.mischief_sulk', { name });
     case 'crashed':
       return t('event.crashed', { name, level: roman(Number(event.data?.level)) });
     case 'birthday':
@@ -262,3 +265,9 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export function roman(level: number): string {
   return ROMAN[level] ?? String(level);
 }
+
+const MISCHIEF_TEXT: Record<Mischief, MessageKey> = {
+  mess: 'event.mischief_mess',
+  spill: 'event.mischief_spill',
+  sulk: 'event.mischief_sulk',
+};

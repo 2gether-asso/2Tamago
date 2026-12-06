@@ -99,6 +99,8 @@ export const home: Record<keyof typeof fr, string> = {
   'walk.ok': 'Great!',
 
   'home.bowl': 'Bowl: {count}/{max}',
+  'home.defiant_help':
+    '{name} never bonded with you: it makes mischief and only half listens. Cuddles, care and granted wishes will warm the bond.',
   'home.discipline_help':
     '{name}’s discipline is stagnating: it only goes up when you scold it during a tantrum, or train it. One scolding by mistake is not enough, it takes a habit.',
   'home.discipline_help_link': 'Read the guide',
