@@ -178,6 +178,8 @@ export interface PetState {
   lastWish?: WishId | null;
 
   /** Age (in game days) of the last birthday party. Absent = never celebrated. */
+  /** When the owner last made peace with a defiant pet (real ms), see `reconcileReady`. */
+  lastReconcileAt?: number;
   /** When a defiant pet makes its next mischief (see `mischiefTick`). */
   nextMischiefAt?: number;
   /**

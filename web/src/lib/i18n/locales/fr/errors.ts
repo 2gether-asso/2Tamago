@@ -19,6 +19,9 @@ export const errors = {
     'Il en a assez de jouer pour le moment : un jeu revient toutes les 30 minutes.',
   'error.praise_cooldown':
     'Tu l’as déjà félicité il y a peu : une félicitation toutes les 30 minutes.',
+  'error.not_defiant': 'Il ne t’en veut pas : pas besoin de faire la paix.',
+  'error.reconcile_cooldown':
+    'Vous avez déjà fait la paix il y a peu : une fois toutes les 4 heures.',
   'error.bowl_full': 'Sa gamelle est déjà pleine.',
   'error.not_birthday': 'Ce n’est pas son anniversaire aujourd’hui (ou c’est déjà fêté).',
   'error.no_present': 'Il n’a pas de cadeau pour toi pour le moment.',

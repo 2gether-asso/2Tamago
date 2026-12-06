@@ -86,3 +86,15 @@ export function mischiefTick(
   s.discipline = Math.max(0, s.discipline - 2);
   events.push({ type: 'mischief', at: t, data: { kind } });
 }
+
+/** Whether the owner may make peace now (the wait since the last time is over). */
+export function reconcileReady(
+  state: Pick<PetState, 'lastReconcileAt'>,
+  now: number,
+  rules: GameRules,
+): boolean {
+  return (
+    state.lastReconcileAt == null ||
+    now - state.lastReconcileAt >= gameHours(rules, rules.reconcileCooldownHours)
+  );
+}
