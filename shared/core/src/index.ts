@@ -19,6 +19,7 @@ export * from './engine/effects.js';
 export * from './engine/maturity.js';
 export * from './engine/room.js';
 export * from './engine/heirloom.js';
+export * from './engine/tales.js';
 export * from './engine/weather.js';
 export * from './engine/wishes.js';
 export * from './engine/missions.js';

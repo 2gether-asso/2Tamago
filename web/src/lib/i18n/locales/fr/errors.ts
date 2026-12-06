@@ -64,6 +64,7 @@ export const errors = {
   'error.already_flowered': 'Tu as déjà déposé une fleur pour ce compagnon aujourd’hui.',
   'error.already_cuddled': 'Tu as déjà fait un câlin à ce compagnon aujourd’hui.',
   'error.already_caressed': 'Tu as déjà caressé ce compagnon aujourd’hui.',
+  'error.already_chatted': 'Tu as déjà discuté avec ce résident aujourd’hui.',
   'error.already_opened': 'Tu as déjà ouvert le cadeau du jour.',
   'error.missions_not_done': 'Termine d’abord les trois missions du jour.',
   'error.already_claimed': 'Tu as déjà récupéré la récompense de cette semaine.',

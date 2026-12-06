@@ -63,6 +63,7 @@ export const errors: Record<keyof typeof fr, string> = {
   'error.already_flowered': 'You already laid a flower for this companion today.',
   'error.already_cuddled': 'You already cuddled this companion today.',
   'error.already_caressed': 'You already petted this companion today.',
+  'error.already_chatted': 'You already talked to this resident today.',
   'error.already_opened': 'You already opened today’s present.',
   'error.missions_not_done': 'Finish the three missions of the day first.',
   'error.already_claimed': 'You already collected this week’s reward.',

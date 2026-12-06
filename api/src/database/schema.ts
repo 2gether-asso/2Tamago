@@ -97,7 +97,7 @@ export const interactions = pgTable(
     petId: uuid('pet_id')
       .notNull()
       .references(() => pets.id, { onDelete: 'cascade' }),
-    kind: text().$type<'caress' | 'gift'>().notNull(),
+    kind: text().$type<'caress' | 'gift' | 'chat'>().notNull(),
     day: text().notNull(),
     itemId: text('item_id'),
     createdAt: createdAt(),

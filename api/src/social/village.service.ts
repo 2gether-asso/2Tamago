@@ -7,17 +7,20 @@ import {
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   applyAction,
+  hashSeed,
   isSnack,
   moodOf,
   simulate,
   traitsOf,
   type GameRules,
+  tellTale,
   type ItemId,
 } from '@2tamago/core';
 import { SEARCH_LIMITS } from '@2tamago/core/contracts';
 import type {
   ActionResponse,
   Notice,
+  RetiredChatResponse,
   RetiredPet,
   SearchResults,
   VillagePet,
@@ -120,6 +123,7 @@ export class VillageService {
       .innerJoin(players, eq(players.id, pets.ownerId))
       .where(eq(pets.status, 'retired'));
     const needle = normalizeSearch(query);
+    const chatted = await this.chattedToday(this.db, viewerId);
     const matching = rows
       .map(({ pet, ownerName }) => ({
         petId: pet.id,
@@ -135,6 +139,7 @@ export class VillageService {
         mine: pet.ownerId === viewerId,
         bornAt: pet.state.bornAt,
         endedAt: pet.state.endedAt,
+        chattedToday: chatted.has(pet.id),
       }))
       .filter(
         (pet) =>
@@ -243,6 +248,47 @@ export class VillageService {
     };
   }
 
+  /**
+   * A visitor stops to talk to someone else's retired companion: it tells a story from its life
+   * and the visitor earns a few coins. Once a day per companion; the owner is told in their feed.
+   */
+  async chat(viewerId: string, petId: string): Promise<RetiredChatResponse> {
+    const visitor = await this.players.get(this.db, viewerId);
+    const result = await this.pets.mutate(eq(pets.id, petId), async (state, now, tx, row) => {
+      if (row.ownerId === viewerId) {
+        throw new ForbiddenException({ statusCode: 403, code: 'own_pet' });
+      }
+      if (row.status !== 'retired') throw notFound();
+      const today = this.players.today();
+      const [already] = await tx
+        .select({ id: interactions.id })
+        .from(interactions)
+        .where(
+          and(
+            eq(interactions.actorId, viewerId),
+            eq(interactions.petId, petId),
+            eq(interactions.kind, 'chat'),
+            eq(interactions.day, today),
+          ),
+        );
+      if (already) throw new ConflictException({ statusCode: 409, code: 'already_chatted' });
+      await tx.insert(interactions).values({ actorId: viewerId, petId, kind: 'chat', day: today });
+      await this.players.addCoins(tx, viewerId, this.rules.retiredChatCoins);
+      await this.activity.record(tx, row.ownerId, 'retired_chat', {
+        visitorName: visitor.displayName,
+        petName: state.name,
+      });
+      const tale = tellTale(state, hashSeed(`${petId}:${viewerId}:${today}`));
+      return { state, events: [], extra: tale };
+    });
+    const coins = this.rules.retiredChatCoins;
+    return {
+      tale: result.extra!,
+      coins: await this.players.coinsOf(viewerId),
+      notices: [{ code: 'coins_earned', count: coins }],
+    };
+  }
+
   async gift(viewerId: string, petId: string, item: ItemId): Promise<ActionResponse> {
     if (!isSnack(item)) {
       throw new ConflictException({
@@ -319,6 +365,20 @@ export class VillageService {
       });
     }
     if (status !== 'alive') throw notFound();
+  }
+
+  private async chattedToday(executor: Executor, viewerId: string): Promise<Set<string>> {
+    const rows = await executor
+      .select({ petId: interactions.petId })
+      .from(interactions)
+      .where(
+        and(
+          eq(interactions.actorId, viewerId),
+          eq(interactions.kind, 'chat'),
+          eq(interactions.day, this.players.today()),
+        ),
+      );
+    return new Set(rows.map((row) => row.petId));
   }
 
   private async caressedToday(executor: Executor, viewerId: string): Promise<Set<string>> {

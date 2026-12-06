@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { DECOR_IDS, ITEM_IDS, type DecorId, type ItemId } from '../engine/catalog.js';
 import type { Heirloom } from '../engine/heirloom.js';
+import type { RetiredTale } from '../engine/tales.js';
 import type { Weather } from '../engine/weather.js';
 import { ROOM_LIMITS, type Room } from '../engine/room.js';
 import type { QuestId, WalkEventId, WalkEventKind } from '../engine/rpg.js';
@@ -124,6 +125,7 @@ export const rulesOverridesBody = z
     wealthTaxThreshold: z.number().int().min(0).max(1_000_000),
     wealthTaxRate: z.number().min(0).max(1),
     rationPrice: z.number().int().min(0).max(1000),
+    retiredChatCoins: z.number().int().min(0).max(1000),
     bowlCapacity: z.number().int().min(0).max(10),
     bowlHungerSatiety: z.number().min(0).max(100),
     fullSatiety: z.number().min(0).max(100),
@@ -1015,6 +1017,15 @@ export interface RetiredPet {
   mine: boolean;
   bornAt: number;
   endedAt: number | null;
+  /** The viewer already talked to this resident today (their own are not talked to). */
+  chattedToday: boolean;
+}
+
+/** What a retired companion told the visitor who stopped to talk. */
+export interface RetiredChatResponse {
+  tale: RetiredTale;
+  coins: number;
+  notices: Notice[];
 }
 
 /**
@@ -1151,6 +1162,7 @@ export type ActivityKind =
   | 'visit_caress'
   | 'visit_gift'
   | 'visit_rescue'
+  | 'retired_chat'
   | 'encounter'
   | 'daily_bonus'
   | 'wealth_tax'
@@ -1200,6 +1212,7 @@ export interface AlbumEntry {
  */
 export const API_ERROR_CODES = [
   'already_caressed',
+  'already_chatted',
   'already_cuddled',
   'already_claimed',
   'already_opened',

@@ -107,6 +107,13 @@ Quand un ancien prend sa retraite (volontairement : un compagnon qui part, lui, 
 - Le formulaire d'adoption l'annonce (`GET /me` renvoie `heirloom`). L'espèce et la couleur restent au choix du joueur : seul le bonus est transmis.
 - Un seul compagnon vivant à la fois : l'héritage en attente est donc toujours celui du dernier retraité.
 
+## Discuter avec les retraités des autres
+
+Ticket #196. À la Résidence Senior, un membre peut **discuter** avec le retraité de quelqu'un d'autre (`POST /village/:petId/chat`) : le résident raconte un souvenir de sa vie et le visiteur gagne `retiredChatCoins` pièces (3 par défaut, réglable par l'admin). Une discussion par jour et par résident (`already_chatted`), pas avec ses propres retraités (`own_pet`).
+
+- Le moteur choisit seulement l'histoire (`tellTale()`, `shared/core/src/engine/tales.ts`) parmi celles que sa vie permet : son meilleur tour (à partir de 50 de progrès), sa zone de promenade préférée, une quête terminée, sa forme, et toujours un souvenir de jeunesse. L'API tire l'histoire d'une graine dérivée du résident, du visiteur et du jour : la même, puis une autre le lendemain. Le texte est écrit par le site web (`retired.tale_*`), en français et en anglais.
+- La discussion est notée dans `interactions` (type `chat`, sans conséquence sur les statistiques de caresses et de cadeaux). Le propriétaire la voit dans son journal.
+
 ## Repas et alimentation équilibrée
 
 Nourrir ouvre un choix (tickets #50 et #55) :

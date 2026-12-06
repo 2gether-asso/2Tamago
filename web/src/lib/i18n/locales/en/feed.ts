@@ -52,6 +52,7 @@ export const feed: Record<keyof typeof fr, string> = {
   'activity.daily_bonus_other': 'Daily bonus: +{count} coins.',
   'activity.community_reward_one': 'Village goal reached: +{count} coin for taking part.',
   'activity.community_reward_other': 'Village goal reached: +{count} coins for taking part.',
+  'activity.retired_chat': '{visitorName} chatted with {petName} at the Senior Residence.',
   'activity.visit_caress': '{visitorName} stopped by to pet {petName}.',
   'activity.visit_gift': '{visitorName} gave {item} to {petName}.',
   'activity.visit_rescue': '{visitorName} healed {petName} with {item} when it was in danger.',
