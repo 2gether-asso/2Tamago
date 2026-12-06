@@ -59,6 +59,7 @@
   }
 </script>
 
+<!-- The side gutters stay free of the pad: a finger there scrolls the page (phones). -->
 <div class="pad-wrap">
   <div
     class="pad"
@@ -85,6 +86,7 @@
 <style>
   .pad-wrap {
     margin-top: 0.8rem;
+    padding-inline: 1.5rem;
   }
   .pad {
     position: relative;
