@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  actionCoinCost,
   applyAction,
   createPet,
   dietOf,
@@ -227,5 +228,23 @@ describe('illnesses', () => {
     expect(() =>
       applyAction(sick('infection'), { type: 'medicine', item: 'rice_bowl' }, T0 + h(0.2), rules),
     ).toThrow(GameError);
+  });
+});
+
+describe('what rations cost', () => {
+  it('charges the simple ration, alone or to fill the bowl, one price per ration added', () => {
+    const price = rules.rationPrice;
+    expect(price).toBeGreaterThan(0);
+    expect(actionCoinCost({}, { type: 'feed' }, rules)).toBe(price);
+    expect(actionCoinCost({ bowl: 0 }, { type: 'fillBowl' }, rules)).toBe(
+      price * rules.bowlCapacity,
+    );
+    expect(actionCoinCost({ bowl: 1 }, { type: 'fillBowl' }, rules)).toBe(price);
+    expect(actionCoinCost({ bowl: rules.bowlCapacity }, { type: 'fillBowl' }, rules)).toBe(0);
+  });
+
+  it('charges nothing for a meal from the bag or for other actions', () => {
+    expect(actionCoinCost({}, { type: 'feed', item: 'rice_bowl' }, rules)).toBe(0);
+    expect(actionCoinCost({}, { type: 'clean' }, rules)).toBe(0);
   });
 });

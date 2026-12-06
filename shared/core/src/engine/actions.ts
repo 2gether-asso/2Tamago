@@ -114,6 +114,23 @@ export type OwnerAction =
  * What a caretaker may do while a pet is in daycare: the day-to-day care, not what only its owner
  * decides (training, walks, items, vacations, retiring). The API enforces the list.
  */
+/**
+ * Coins the owner pays for an action: a simple ration (alone or to fill the bowl, one per ration
+ * added) costs `rationPrice`. Everything else is free here (items are taken from the bag).
+ * `state` is the pet as it is when the action starts.
+ */
+export function actionCoinCost(
+  state: Pick<PetState, 'bowl'>,
+  action: OwnerAction,
+  rules: Pick<GameRules, 'rationPrice' | 'bowlCapacity'>,
+): number {
+  if (action.type === 'feed' && action.item === undefined) return rules.rationPrice;
+  if (action.type === 'fillBowl') {
+    return Math.max(0, rules.bowlCapacity - (state.bowl ?? 0)) * rules.rationPrice;
+  }
+  return 0;
+}
+
 export const CARETAKER_ACTION_TYPES = [
   'feed',
   'fillBowl',

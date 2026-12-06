@@ -48,7 +48,10 @@
         <strong>{t(`care.${kind}.free`)}</strong>
         <small class="muted">
           {#if kind === 'feed'}
-            {t('care.feed.free_hint', { satiety: game.rules?.freeMealSatiety ?? 20 })}
+            {t('care.feed.free_hint', {
+              satiety: game.rules?.freeMealSatiety ?? 20,
+              price: game.rules?.rationPrice ?? 5,
+            })}
           {:else}
             {t('care.medicine.free_hint', { count: freeDoses })}
           {/if}
