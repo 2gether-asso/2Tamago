@@ -5,6 +5,7 @@
   import { game } from '#lib/game.svelte.ts';
   import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
   import { toasts } from '#lib/toasts.svelte.ts';
+  import { question, WORK_GAMES, type WorkGameKind, type WorkQuestion } from '#lib/work-games.ts';
 
   let status = $state.raw<WorkStatus | null>(null);
   let error = $state<string | null>(null);
@@ -47,38 +48,33 @@
     }
   });
 
-  // The skill game: a few sums, three answers each.
-  interface Question {
-    text: string;
-    choices: number[];
-    answer: number;
-  }
-  function question(): Question {
-    const a = 2 + Math.floor(Math.random() * 18);
-    const b = 2 + Math.floor(Math.random() * 18);
-    const answer = a + b;
-    const choices = new Set<number>([answer]);
-    while (choices.size < 3) {
-      const wrong = answer + (Math.floor(Math.random() * 7) - 3 || 4);
-      if (wrong > 0) choices.add(wrong);
-    }
-    return { text: `${a} + ${b}`, choices: [...choices].sort(() => Math.random() - 0.5), answer };
+  // The skill game: a job at the market, drawn at random each time (see `work-games.ts`).
+  const pickGame = (): WorkGameKind => WORK_GAMES[Math.floor(Math.random() * WORK_GAMES.length)]!;
+  const first = pickGame();
+  let kind = $state<WorkGameKind>(first);
+  let current = $state.raw<WorkQuestion>(question(first));
+
+  /** What the question says (the calculation, or the sentence for the others). */
+  function prompt(q: WorkQuestion): string {
+    if (q.kind === 'sum') return `${q.a} + ${q.b}`;
+    if (q.kind === 'change') return t('work.change_prompt', { price: q.price, given: q.given });
+    return t('work.count_prompt', { target: q.target });
   }
   let playing = $state(false);
   let round = $state(0);
   let score = $state(0);
-  let current = $state<Question>(question());
 
   function start() {
     playing = true;
     round = 0;
     score = 0;
-    current = question();
+    kind = pickGame();
+    current = question(kind);
   }
   function choose(value: number) {
     if (value === current.answer) score++;
     round++;
-    current = question();
+    current = question(kind);
   }
 
   async function run(task: () => Promise<void>) {
@@ -129,7 +125,8 @@
     </small>
   {:else if round < WORK.rounds}
     <p>{t('work.question', { round: round + 1, total: WORK.rounds, score })}</p>
-    <p class="sum">{current.text}</p>
+    <p class="sum">{prompt(current)}</p>
+    {#if current.kind === 'count'}<p class="shelf">{current.shelf.join(' ')}</p>{/if}
     <div class="row">
       {#each current.choices as choice (choice)}
         <button class="big" onclick={() => choose(choice)}>{choice}</button>
@@ -185,6 +182,11 @@
   .big {
     font-size: 1.2rem;
     padding: 0.8rem 1.4rem;
+  }
+  .shelf {
+    font-size: 1.6rem;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .sum {
     font-size: 1.6rem;
