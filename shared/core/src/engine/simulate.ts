@@ -97,6 +97,7 @@ function shiftClocks(state: PetState, away: number): void {
   const later = (time: number) => (time >= Number.MAX_SAFE_INTEGER ? time : time + away);
   state.bornAt += away;
   state.stageStartedAt += away;
+  if (state.disciplineRaisedAt != null) state.disciplineRaisedAt += away;
   shiftEffects(state, away);
   state.nextPoopAt = later(state.nextPoopAt);
   state.nextTantrumAt = later(state.nextTantrumAt);

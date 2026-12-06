@@ -56,6 +56,12 @@ export interface GameRules {
    */
   interactionGraceSeconds: number;
   disciplineDecayPerHour: number;
+  /**
+   * The home screen offers help with discipline when it is below this and has not gone up for
+   * `disciplineHelpHours` (game hours).
+   */
+  disciplineHelpBelow: number;
+  disciplineHelpHours: number;
   hygieneLossPerPoopPerHour: number;
 
   poopIntervalHours: number;
@@ -203,6 +209,8 @@ export const DEFAULT_RULES: GameRules = {
   drowsyEnergy: 15,
   interactionGraceSeconds: 120,
   disciplineDecayPerHour: 0.3,
+  disciplineHelpBelow: 25,
+  disciplineHelpHours: 24,
   hygieneLossPerPoopPerHour: 4,
 
   poopIntervalHours: 4,

@@ -57,6 +57,7 @@ const NAMESPACES: Record<string, string[]> = {
   errors: ['error'],
   work: ['work'],
   room: ['room'],
+  guide: ['guide'],
 };
 
 type Messages = Record<string, string>;
