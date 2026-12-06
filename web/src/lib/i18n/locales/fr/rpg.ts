@@ -52,4 +52,19 @@ export const rpg = {
   'rpg.event.hermit_riddle_failed':
     '{name} a séché sur l’énigme de l’ermite. Un peu d’entraînement aiderait…',
   'rpg.event.hermit_gift': 'L’ermite a remercié {name} avec un trésor : la quête est terminée !',
+  'rpg.quest.bottle': 'La bouteille à la mer',
+  'rpg.quest.bottle.hint': 'Un message flotte peut-être sur la plage… et sa carte mène à la forêt.',
+  'rpg.event.butterflies': '{name} a couru après des papillons dans la prairie.',
+  'rpg.event.mushroom_ring': '{name} a trouvé un rond de champignons et en a rapporté un.',
+  'rpg.event.seashells': '{name} a ramassé de jolis coquillages qu’un passant a rachetés.',
+  'rpg.event.old_fisherman': '{name} a aidé un vieux pêcheur à démêler ses filets.',
+  'rpg.event.lost_hiker': '{name} a remis un randonneur perdu sur le bon chemin.',
+  'rpg.event.fallen_log': '{name} a trébuché sur un tronc tombé.',
+  'rpg.event.strong_wind': '{name} s’est fait décoiffer par un grand coup de vent.',
+  'rpg.event.bottle_found':
+    '{name} a trouvé une bouteille sur la plage, avec une carte au trésor à l’intérieur.',
+  'rpg.event.bottle_map':
+    '{name} a suivi la carte jusqu’à la forêt et repéré une croix sous un vieux chêne.',
+  'rpg.event.bottle_treasure':
+    '{name} a déterré le trésor de la bouteille : la quête est terminée !',
 } as const;
