@@ -52,6 +52,21 @@ export function alertsOf(state: PetState): Alert[] {
   return alerts;
 }
 
+/**
+ * Whether to offer help with discipline: a pet old enough to be trained whose discipline is low
+ * and has not gone up for a long while (it stagnates: maybe the first point came by mistake and
+ * the owner never understood how it works).
+ */
+export function needsDisciplineHelp(state: PetState, now: number, rules: GameRules): boolean {
+  if (state.status !== 'alive' || state.stage === 'egg' || state.stage === 'baby') return false;
+  if (state.vacationSince != null || isAway(state, now)) return false;
+  if (state.stats.discipline >= rules.disciplineHelpBelow) return false;
+  // A baby cannot be trained: the wait starts when it could first be.
+  const trainableSince = state.bornAt + gameHours(rules, rules.stageHours.baby ?? 0);
+  const since = Math.max(state.disciplineRaisedAt ?? 0, trainableSince);
+  return now - since >= gameHours(rules, rules.disciplineHelpHours);
+}
+
 /** Age in game days. */
 export function ageInDays(state: PetState, now: number, rules: GameRules): number {
   const end = state.endedAt ?? now;
