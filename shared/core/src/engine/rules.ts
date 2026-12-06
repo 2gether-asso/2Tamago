@@ -109,6 +109,11 @@ export interface GameRules {
   /** Coins a visitor earns by listening to a retired companion's story (once a day per companion). */
   retiredChatCoins: number;
   /**
+   * Health at or below which a visitor can give medicine to someone else's sick companion (100: any
+   * sick companion; 30 restores the old rule, only those in danger).
+   */
+  visitorMedicineHealthMax: number;
+  /**
    * Wealth tax (a "Zucman tax"): once a day, a player holding more than `wealthTaxThreshold` coins
    * pays `wealthTaxRate` of the excess. The coins leave the economy. A rate of 0 turns it off.
    */
@@ -257,6 +262,7 @@ export const DEFAULT_RULES: GameRules = {
   freeMealSatiety: 20,
   rationPrice: 5,
   retiredChatCoins: 3,
+  visitorMedicineHealthMax: 100,
   wealthTaxThreshold: 500,
   wealthTaxRate: 0.05,
   bowlCapacity: 2,

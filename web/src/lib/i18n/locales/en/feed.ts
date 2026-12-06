@@ -18,7 +18,7 @@ export const feed: Record<keyof typeof fr, string> = {
     'Happy birthday {petName}! A {item} and {count} coins for the party.',
   'notice.pet_happy': '{petName} is thrilled!',
   'notice.gift_given': '{item} given to {petName}!',
-  'notice.pet_rescued': '{petName} took {item}: saved!',
+  'notice.pet_rescued': '{petName} took {item}: that will help!',
   'notice.walk_found_coins_one': '+{count} coin found',
   'notice.walk_found_coins_other': '+{count} coins found',
   'notice.walk_found_item': 'Found: {item}',
@@ -55,7 +55,7 @@ export const feed: Record<keyof typeof fr, string> = {
   'activity.retired_chat': '{visitorName} chatted with {petName} at the Senior Residence.',
   'activity.visit_caress': '{visitorName} stopped by to pet {petName}.',
   'activity.visit_gift': '{visitorName} gave {item} to {petName}.',
-  'activity.visit_rescue': '{visitorName} healed {petName} with {item} when it was in danger.',
+  'activity.visit_rescue': '{visitorName} treated {petName} with {item}.',
   'activity.daycare_invite':
     '{ownerName} would like to entrust you with {petName}: answer from the village.',
   'activity.daycare_accepted': '{caretakerName} is looking after {petName}.',

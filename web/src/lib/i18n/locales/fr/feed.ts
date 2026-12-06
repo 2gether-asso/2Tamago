@@ -17,7 +17,7 @@ export const feed = {
     'Joyeux anniversaire {petName} ! Un {item} et {count} pièces pour la fête.',
   'notice.pet_happy': '{petName} est tout content !',
   'notice.gift_given': '{item} offert à {petName} !',
-  'notice.pet_rescued': '{petName} a pris {item} : il est sauvé !',
+  'notice.pet_rescued': '{petName} a pris {item} : ça va l’aider !',
   'notice.walk_found_coins_one': '+{count} pièce trouvée',
   'notice.walk_found_coins_other': '+{count} pièces trouvées',
   'notice.walk_found_item': 'Trouvé : {item}',
@@ -56,8 +56,7 @@ export const feed = {
   'activity.retired_chat': '{visitorName} a discuté avec {petName} à la Résidence Senior.',
   'activity.visit_caress': '{visitorName} est passé caresser {petName}.',
   'activity.visit_gift': '{visitorName} a offert {item} à {petName}.',
-  'activity.visit_rescue':
-    '{visitorName} a soigné {petName} avec {item} alors qu’il était en danger.',
+  'activity.visit_rescue': '{visitorName} a soigné {petName} avec {item}.',
   'activity.daycare_invite':
     '{ownerName} aimerait te confier {petName} : réponds depuis le village.',
   'activity.daycare_accepted': '{caretakerName} s’occupe de {petName}.',

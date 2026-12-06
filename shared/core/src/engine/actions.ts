@@ -167,7 +167,7 @@ export type SystemAction =
   | { type: 'endOuting'; seed?: number }
   | { type: 'visitorCaress' }
   | { type: 'visitorTreat'; item: ItemId }
-  /** A visitor's medicine, only for a sick pet in danger (see `isCritical`). */
+  /** A visitor's medicine for a sick pet (see `visitorMedicineHealthMax`). */
   | { type: 'visitorMedicine'; item: ItemId };
 
 const SYSTEM_TYPES: ReadonlySet<string> = new Set([
@@ -290,7 +290,9 @@ export function applyAction(
       requireHome();
       if (state.sickSince === null) throw new GameError('not_sick');
       if (action.type === 'visitorMedicine') {
-        if (!isCritical(state)) throw new GameError('not_critical');
+        if (state.stats.health > rules.visitorMedicineHealthMax) {
+          throw new GameError('not_critical');
+        }
         if (!isMedicine(action.item)) throw new GameError('unknown_item');
       }
       let dose = rules.freeMedicineDose;

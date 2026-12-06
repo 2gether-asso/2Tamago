@@ -168,8 +168,10 @@
           </button>
         {/each}
       </div>
-      {#if isCritical(pet)}
-        <p class="muted">{t('visit.in_danger', { name: pet.name })}</p>
+      {#if pet.sickSince !== null}
+        <p class="muted">
+          {t(isCritical(pet) ? 'visit.in_danger' : 'visit.sick', { name: pet.name })}
+        </p>
         <div class="actions">
           {#each medicines as [id, count] (id)}
             <button
