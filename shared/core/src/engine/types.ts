@@ -4,6 +4,7 @@
  * All timestamps are epoch milliseconds (real time).
  */
 
+import type { PetEffects } from './effects.js';
 import type { RpgSheet } from './rpg.js';
 import type { Wish, WishId } from './wishes.js';
 import type { WalkZoneId } from './zones.js';
@@ -183,6 +184,9 @@ export interface PetState {
   /** Game day of the last present it brought its owner (see `presentReady`). */
   presentDay?: number;
 
+  /** Timed effects (caffeine, fatigue), see `effects.ts`. Absent = none. */
+  effects?: PetEffects;
+
   /** Character sheet: experience, quests and walk log (see `rpg.ts`). Absent until the first gain. */
   rpg?: RpgSheet;
 }
@@ -209,6 +213,7 @@ export type PetEventType =
   | 'wish_made'
   | 'wish_granted'
   | 'wish_faded'
+  | 'crashed'
   | 'birthday'
   | 'present';
 

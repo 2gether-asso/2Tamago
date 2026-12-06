@@ -2,6 +2,7 @@ import { alignToGrid, gameHours, stepMs, type GameRules } from './rules.js';
 import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
+import { energyBurnFactor, shiftEffects, tickEffects } from './effects.js';
 import { lifespanFactor, modOf, traitsOf } from './traits.js';
 import { WISH, wishTick } from './wishes.js';
 import {
@@ -96,6 +97,7 @@ function shiftClocks(state: PetState, away: number): void {
   const later = (time: number) => (time >= Number.MAX_SAFE_INTEGER ? time : time + away);
   state.bornAt += away;
   state.stageStartedAt += away;
+  shiftEffects(state, away);
   state.nextPoopAt = later(state.nextPoopAt);
   state.nextTantrumAt = later(state.nextTantrumAt);
   if (state.sickSince !== null) state.sickSince += away;
@@ -120,6 +122,7 @@ function tick(state: PetState, t: number, rules: GameRules, events: PetEvent[]):
   }
 
   const night = isNight(rules, t, state.stage);
+  tickEffects(state, t, rules, events);
   decay(state, t, dtH, rules, night);
   eatFromBowl(state, t, rules, events);
   sleepCycle(state, t, isBedtime(rules, t, state.stage), rules, events);
@@ -171,7 +174,7 @@ function decay(state: PetState, t: number, dtH: number, rules: GameRules, night:
     s.satiety -= d.satiety * satietyK;
     s.happiness -= d.happiness * happinessK;
     s.hygiene -= d.hygiene * hygieneK + messLoss;
-    s.energy -= d.energy * k * modOf(state, rules, 'energyDecay');
+    s.energy -= d.energy * k * modOf(state, rules, 'energyDecay') * energyBurnFactor(state, rules);
     // Being up and about burns a little: normal meals keep the weight steady.
     state.weight = Math.max(MIN_WEIGHT, state.weight - rules.metabolismPerHour * dtH);
   }

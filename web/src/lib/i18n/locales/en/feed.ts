@@ -5,6 +5,7 @@ export const feed: Record<keyof typeof fr, string> = {
   'notice.coins_earned_one': '+{count} coin',
   'notice.coins_earned_other': '+{count} coins',
   'notice.mission_done': 'Mission done: {mission} ✅',
+  'event.crashed': '{name} crashed after the caffeine: fatigue {level}.',
   'event.birthday': '{name} celebrated turning {age} days old 🎂',
   'notice.present_item': '{petName} gives you: {item}!',
   'notice.present_coins_one': '{petName} found {count} coin for you!',

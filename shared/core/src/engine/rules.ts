@@ -109,6 +109,17 @@ export interface GameRules {
 
   outingHours: number;
 
+  /** How long a dose of caffeine lasts (game hours); another drink restarts it. */
+  caffeineHours: number;
+  /** Highest caffeine intensity ("Caffeine V"). */
+  caffeineMaxLevel: number;
+  /** Share of the energy burn saved per caffeine level. */
+  caffeineSavings: number;
+  /** Fatigue duration per level (game hours) once the caffeine is gone. */
+  fatigueHoursPerLevel: number;
+  /** Extra share of the energy burn per fatigue level. */
+  fatigueWaste: number;
+
   /** A vacation ends by itself after this long (game hours): the pet is not left frozen for good. */
   vacationMaxHours: number;
   /** A stay with a retired companion ends by itself after this long (game hours). */
@@ -216,6 +227,12 @@ export const DEFAULT_RULES: GameRules = {
   caressBondPerDay: 10,
 
   outingHours: 0.5,
+
+  caffeineHours: 4,
+  caffeineMaxLevel: 5,
+  caffeineSavings: 0.15,
+  fatigueHoursPerLevel: 2,
+  fatigueWaste: 0.25,
 
   vacationMaxHours: 24 * 14,
   stayMaxHours: 24,

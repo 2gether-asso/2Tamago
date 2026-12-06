@@ -4,6 +4,8 @@ export const catalog = {
   'item.strawberry': 'Fraise',
   'item.warm_milk': 'Lait chaud',
   'item.cake': 'Gâteau',
+  'item.coffee': 'Café',
+  'item.energy_drink': 'Boisson énergisante',
   'item.blackberry': 'Mûre',
   'item.mushroom': 'Champignon',
   'item.coconut': 'Noix de coco',
