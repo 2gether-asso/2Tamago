@@ -2,6 +2,7 @@ import { alignToGrid, gameHours, stepMs, type GameRules } from './rules.js';
 import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
+import { consolidate, frayFactor, tantrumDelay } from './maturity.js';
 import { energyBurnFactor, shiftEffects, tickEffects } from './effects.js';
 import { lifespanFactor, modOf, traitsOf } from './traits.js';
 import { WISH, wishTick } from './wishes.js';
@@ -149,8 +150,7 @@ function hatch(state: PetState, t: number, rules: GameRules): void {
     discipline: 0,
   };
   state.nextPoopAt = t + gameHours(rules, rules.poopIntervalHours);
-  state.nextTantrumAt =
-    t + gameHours(rules, rules.tantrumIntervalHours * modOf(state, rules, 'tantrumInterval'));
+  state.nextTantrumAt = t + tantrumDelay(state, rules);
   state.nextWishAt = t + gameHours(rules, WISH.firstAfterHatchHours);
 }
 
@@ -179,7 +179,16 @@ function decay(state: PetState, t: number, dtH: number, rules: GameRules, night:
     // Being up and about burns a little: normal meals keep the weight steady.
     state.weight = Math.max(MIN_WEIGHT, state.weight - rules.metabolismPerHour * dtH);
   }
-  s.discipline -= rules.disciplineDecayPerHour * dtH;
+  const fray = frayFactor(state, rules) * dtH;
+  const floor = state.consolidated ?? { discipline: 0, bond: 0 };
+  s.discipline = Math.max(
+    Math.min(floor.discipline, s.discipline),
+    s.discipline - rules.disciplineDecayPerHour * fray,
+  );
+  state.bond = Math.max(
+    Math.min(floor.bond, state.bond),
+    state.bond - rules.bondDecayPerHour * fray,
+  );
   clampStats(s);
 }
 
@@ -344,8 +353,7 @@ function tantrum(state: PetState, t: number, rules: GameRules, events: PetEvent[
       // Nobody reacted: the pet learns it can get away with it.
       state.tantrumSince = null;
       state.stats.discipline = clamp(state.stats.discipline - rules.tantrumIgnoredDiscipline);
-      state.nextTantrumAt =
-        t + gameHours(rules, rules.tantrumIntervalHours * modOf(state, rules, 'tantrumInterval'));
+      state.nextTantrumAt = t + tantrumDelay(state, rules);
       events.push({ type: 'attention_ignored', at: t });
     }
     return;
@@ -368,6 +376,7 @@ function aging(state: PetState, t: number, rules: GameRules, events: PetEvent[])
   state.stageStartedAt = t;
   // Elders keep the form they had as adults.
   if (next !== 'elder') state.form = pickForm(state, from);
+  if (next === 'adult') consolidate(state, rules);
   state.stageCareMistakes = 0;
   events.push({ type: 'evolved', at: t, data: { from, to: next, form: state.form } });
 }
