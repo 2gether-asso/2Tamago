@@ -14,12 +14,14 @@ Toutes les valeurs sont dans [`shared/core/src/engine/rules.ts`](../shared/core/
 | ------ | ------------ | ---------------------------------------------------- |
 | Œuf    | 6 min        | Pas de besoins                                       |
 | Bébé   | 12 h         | Besoins ×1,5. Ni caprices, ni dressage, ni promenade |
-| Enfant | 48 h         | Besoins ×1,2                                         |
-| Ado    | 72 h         |                                                      |
-| Adulte | 240 h (10 j) | Besoins ×0,9                                         |
+| Enfant | 72 h         | Besoins ×1,2                                         |
+| Ado    | 96 h         |                                                      |
+| Adulte | 360 h (15 j) | Besoins ×0,9                                         |
 | Ancien | illimité     | Besoins ×1,1. Peut prendre sa retraite               |
 
-Un compagnon bien soigné vit donc environ 16 jours avant de devenir ancien.
+Un compagnon bien soigné vit donc environ 24 jours avant de devenir ancien.
+
+**Un peu de hasard** : chaque compagnon reçoit à la naissance une _longévité_ (`traits.longevity`, tirée comme les autres traits) qui allonge ou raccourcit ses stades enfant, ado et adulte d'au plus ±25 % (`lifespanSpread`, réglable par l'admin ; 0 = tous vieillissent pareil). Le bébé n'est pas touché. Un compagnon sans longévité (créé avant) compte comme moyen.
 
 ## Besoins (0 à 100, plus c'est haut, mieux c'est)
 

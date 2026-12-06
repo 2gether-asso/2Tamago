@@ -64,20 +64,20 @@ function casualLife(
 
 describe('balance for short, regular visits', () => {
   it('lets four short visits a day raise a radiant companion', () => {
-    const pet = casualLife([8, 12.5, 19, 21.5], 7);
+    const pet = casualLife([8, 12.5, 19, 21.5], 11);
     expect(pet.stage).toBe('adult');
     expect(pet.form).toBe('radiant');
     expect(pet.careMistakes).toBe(0);
   });
 
   it('keeps two visits a day (bowl filled, a little training) out of the rascal branch', () => {
-    const pet = casualLife([8, 19], 7, { fillBowl: true, trainings: 2 });
+    const pet = casualLife([8, 19], 11, { fillBowl: true, trainings: 2 });
     expect(pet.stage).toBe('adult');
     expect(pet.form).not.toBe('rascal');
   });
 
   it('still turns a companion that is never trained nor scolded into a rascal', () => {
-    const pet = casualLife([8, 12.5, 19, 21.5], 7, { discipline: false });
+    const pet = casualLife([8, 12.5, 19, 21.5], 11, { discipline: false });
     expect(pet.stage).toBe('adult');
     expect(pet.form).toBe('rascal');
   });

@@ -25,6 +25,11 @@ export interface PetTraits {
   temperament: Temperament;
   pattern: Pattern;
   eyes: Eyes;
+  /**
+   * How long it lives, rolled once in [0, 1] (0.5 = average): it stretches or shortens the
+   * stages after babyhood by up to `GameRules.lifespanSpread`. Absent = average.
+   */
+  longevity?: number;
 }
 
 export const STAGES = ['egg', 'baby', 'child', 'teen', 'adult', 'elder'] as const;

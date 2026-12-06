@@ -5,6 +5,7 @@ import {
   applyRulesOverrides,
   createPet,
   gameHours,
+  lifespanFactor,
   MOD_BETTER,
   EYES,
   PATTERNS,
@@ -54,6 +55,37 @@ describe('traits', () => {
     const egg = createPet({ name: 'Secret', species: 'mochi', color: 10, now: T0 }, rules);
     delete egg.traits;
     expect(simulate(egg, T0 + 1000, rules).state.traits).toBeUndefined();
+  });
+});
+
+describe('lifespan', () => {
+  const pet = (longevity?: number) => {
+    const egg = createPet({ name: 'Sage', species: 'mochi', color: 10, now: T0 }, rules);
+    egg.traits = { temperament: 'sturdy', pattern: 'plain', eyes: 'round', longevity };
+    return egg;
+  };
+
+  it('stretches or shortens ageing by at most the spread, and 1 for an average pet', () => {
+    expect(lifespanFactor(pet(0.5), rules)).toBeCloseTo(1);
+    expect(lifespanFactor(pet(undefined), rules)).toBeCloseTo(1);
+    expect(lifespanFactor(pet(0), rules)).toBeCloseTo(1 - rules.lifespanSpread);
+    expect(lifespanFactor(pet(1), rules)).toBeCloseTo(1 + rules.lifespanSpread);
+    for (let seed = 0; seed < 200; seed++) {
+      const l = rollTraits(seed).longevity!;
+      expect(l).toBeGreaterThanOrEqual(0);
+      expect(l).toBeLessThan(1);
+    }
+  });
+
+  it('makes a long-lived pet leave its childhood later than a short-lived one', () => {
+    const forgiving = withRules({ departureEnabled: false });
+    const stageAfter = (longevity: number, hours: number) => {
+      const egg = pet(longevity);
+      return simulate(egg, T0 + gameHours(forgiving, hours), forgiving).state.stage;
+    };
+    const childHours = 0.1 + forgiving.stageHours.baby! + forgiving.stageHours.child! * 0.9;
+    expect(stageAfter(0, childHours)).toBe('teen');
+    expect(stageAfter(1, childHours)).toBe('child');
   });
 });
 

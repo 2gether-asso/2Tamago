@@ -81,6 +81,7 @@ const temperamentMods = z
 export const rulesOverridesBody = z
   .object({
     stageHours: perStage.extend({ elder: nonNegative.nullable().optional() }),
+    lifespanSpread: z.number().min(0).max(0.9),
     stageNeediness: perStage,
     awakeDecayPerHour: z
       .object({
