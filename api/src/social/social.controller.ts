@@ -42,6 +42,11 @@ export class SocialController {
     return this.village.retired(session.playerId, typeof query === 'string' ? query : '');
   }
 
+  @Get('search')
+  search(@Query('q') query?: string) {
+    return this.village.search(typeof query === 'string' ? query : '');
+  }
+
   @Get('village/:petId')
   visit(@CurrentSession() session: Session, @Param('petId', { schema: uuidParam }) petId: string) {
     return this.village.visit(session.playerId, petId);
