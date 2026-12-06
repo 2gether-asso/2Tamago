@@ -18,7 +18,7 @@ export const home = {
     '{name} est chez un compagnon retraité depuis le {since}. Il rentre tout seul le {until}.',
   'home.stay.host': 'Compagnon retraité',
   'home.stay.intro':
-    'Ou confie {name} à l’un de tes compagnons retraités, façon garderie : même pause, mais elle ne dure que {hours} h au plus.',
+    'Ou confie {name} à l’un de tes compagnons retraités, il passe du temps avec lui (le temps est en pause, {hours} h au plus). S’il y reste au moins {minHours} h, il revient apaisé : bonheur, discipline et lien en hausse.',
   'home.stay.start': '🧓 Confier à {host}',
   'home.stay.confirm':
     'Confier {name} à {host} ? Tu ne pourras rien faire avec lui avant son retour.',

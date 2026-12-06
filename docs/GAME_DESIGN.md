@@ -133,6 +133,10 @@ Chaque maladie a une cause (celle qui pèse le plus au moment de tomber malade, 
 - Les **soins de base** (« Soigner » sans objet, gratuits) comptent pour 0,5 dose (`freeMedicineDose`), soit 4 soins, bonheur −5 chacun, contre −2 avec un remède. C'est le chemin des joueurs sans pièces, et celui des gardiens.
 - Un animal tombé malade avant cette mise à jour n'a pas de maladie connue : seuls le sirop et les soins de base le soignent.
 
+## Séjour chez un retraité
+
+Confier son compagnon à l'un de ses compagnons retraités (page d'accueil) met le temps en pause comme des vacances, mais pour 24 h au plus (`stayMaxHours`). À la différence des vacances, ce n'est pas une pause vide : si le séjour dure au moins 6 h (`stayBonusMinHours`), l'ancien transmet son calme et le compagnon revient avec bonheur +25, discipline +8 et lien +3 (`stayBonusHappiness`, `stayBonusDiscipline`, `stayBonusBond`, réglables par l'admin). Le journal le dit (`vacation_ended` avec `stay`). Un séjour plus court, ou des vacances, ne donnent rien.
+
 ## Garderie
 
 Pour s'absenter sans pause, on peut **confier son compagnon à un autre membre** (bouton « Lui confier mon compagnon » sur son profil). Le temps continue de passer : le gardien s'occupe du compagnon à la place du propriétaire.
