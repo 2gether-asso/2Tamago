@@ -40,6 +40,12 @@ export const home: Record<keyof typeof fr, string> = {
   'home.egg_hint': 'The egg is wiggling… it will hatch soon!',
   'home.caress_tip': 'Tip: pet {name} by moving your mouse (or finger) over it.',
   'home.status': 'Status',
+  'home.tabs': 'Menus',
+  'home.tab.care': 'Care',
+  'home.tab.missions': 'Missions',
+  'home.tab.walk': 'Walks',
+  'home.tab.training': 'Training',
+  'home.tab.away': 'Away',
   'home.care': 'Care',
 
   'action.feed': '🍙 Feed',

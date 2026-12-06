@@ -14,10 +14,14 @@ test('a day with a companion: bowl, wish and missions', async ({ page }) => {
   await expect(bowl).toHaveText(/\(2\/2\)/);
   await expect(bowl).toBeDisabled();
 
-  await expect(page.getByRole('heading', { name: 'Missions du jour' })).toBeVisible();
-
-  // The first wish comes half a game hour after hatching (15 s here).
+  // The first wish comes half a game hour after hatching (15 s here); it is on the care tab.
   await expect(page.locator('p.wish')).toBeVisible({ timeout: 30_000 });
+
+  await page
+    .getByRole('navigation', { name: 'Menus' })
+    .getByRole('button', { name: 'Missions' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Missions du jour' })).toBeVisible();
 
   if (process.env.SCREENSHOT_DIR) {
     await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/home.png`, fullPage: true });
