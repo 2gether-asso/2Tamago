@@ -30,6 +30,8 @@ export const HEIRLOOM = {
 export interface Heirloom {
   /** The retired companion's name. */
   from: string;
+  /** Its id, set by the server (absent on heirlooms saved before the choice existed). */
+  petId?: string;
   species: Species;
   form: Form;
   bonus: HeirloomBonus;

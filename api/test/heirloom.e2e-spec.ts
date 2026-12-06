@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { characterSheet, gameHours, HEIRLOOM, HEIRLOOM_BONUS, withRules } from '@2tamago/core';
 import type { ActionResponse, MeResponse } from '@2tamago/core/contracts';
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
@@ -77,7 +78,7 @@ describe('Heirloom egg (e2e)', () => {
     const bonus = HEIRLOOM_BONUS[elder.form!];
 
     await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
-    expect((await me(alice)).heirloom).toEqual({
+    expect((await me(alice)).heirloom).toMatchObject({
       from: 'Pompon',
       species: 'mochi',
       form: elder.form,
@@ -141,6 +142,52 @@ describe('Heirloom egg (e2e)', () => {
       await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(409)
     ).body;
     expect((refused as { code: string }).code).toBe('not_elder');
+    expect((await me(alice)).heirloom).toBeNull();
+  });
+
+  it('lets the player choose which retired companion the egg descends from, or none', async () => {
+    await start();
+    const alice = await signIn('Alice');
+    await adopt(alice, 'Pompon').expect(201);
+    await grow(alice);
+    await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+    const [pompon] = (await me(alice)).heirlooms;
+    expect(pompon).toMatchObject({ from: 'Pompon', petId: expect.any(String) });
+
+    // Declining: the egg gets nothing, and the retiree can still be chosen later.
+    const bis = (
+      await alice
+        .post('/api/pet')
+        .send({ name: 'Bis', species: 'mochi', color: 42, heirloomFrom: null })
+        .expect(201)
+    ).body.state;
+    expect(bis.bond).toBe(0);
+    expect(Object.values(bis.tricks)).toEqual([0, 0, 0, 0]);
+    expect((await me(alice)).heirlooms.map((h) => h.from)).toEqual(['Pompon']);
+
+    await grow(alice);
+    await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+    expect((await me(alice)).heirlooms.map((h) => h.from)).toEqual(['Bis', 'Pompon']);
+
+    // A retiree that is not the player's (or does not exist) is refused, and nothing is adopted.
+    const refused = await alice
+      .post('/api/pet')
+      .send({ name: 'Ter', species: 'mochi', color: 42, heirloomFrom: randomUUID() })
+      .expect(409);
+    expect(refused.body.code).toBe('invalid_heirloom');
+
+    // The older one is chosen: its bonus goes to the egg, once, and only it is used up.
+    const ter = (
+      await alice
+        .post('/api/pet')
+        .send({ name: 'Ter', species: 'mochi', color: 42, heirloomFrom: pompon!.petId })
+        .expect(201)
+    ).body.state;
+    if (pompon!.bonus === 'bond') expect(ter.bond).toBe(HEIRLOOM.bond);
+    else if (pompon!.bonus === 'tricks') {
+      expect(Object.values(ter.tricks)).toEqual(Array(4).fill(HEIRLOOM.trickProgress));
+    }
+    expect((await me(alice)).heirlooms.map((h) => h.from)).toEqual(['Bis']);
     expect((await me(alice)).heirloom).toBeNull();
   });
 });
