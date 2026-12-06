@@ -650,6 +650,22 @@ export interface DailyActivity {
   walks: number;
 }
 
+/** Upper bounds (exclusive) of the wealth brackets; the last bracket is open-ended. */
+export const WEALTH_BRACKETS = [10, 50, 200, 1000] as const;
+
+export interface WealthStats {
+  median: number;
+  richest: number;
+  /** Share of all the coins held by the richest 10 % of players (at least one), `null` without coins. */
+  top10Share: number | null;
+  /** Gini coefficient: 0 = everyone has the same, 1 = one player has everything. `null` without coins. */
+  gini: number | null;
+  /** Players who cannot afford a simple ration. */
+  broke: number;
+  /** Players per bracket, poorest first (`WEALTH_BRACKETS.length + 1` entries). */
+  brackets: number[];
+}
+
 /** What the admin sees about the whole game: adoption, activity, economy and balance. */
 export interface AdminStats {
   generatedAt: number;
@@ -677,6 +693,8 @@ export interface AdminStats {
   economy: {
     coinsInCirculation: number;
     averageCoins: number;
+    /** How the coins are spread among the players (the signal of an economy drifting apart). */
+    wealth: WealthStats;
     items: { itemId: string; quantity: number }[];
   };
   activity: {

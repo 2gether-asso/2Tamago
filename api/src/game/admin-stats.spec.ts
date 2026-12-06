@@ -1,5 +1,5 @@
 import { createPet, gameHours, simulate, withRules, type PetState } from '@2tamago/core';
-import { buildAdminStats, type StatsInput } from './admin-stats.js';
+import { buildAdminStats, wealthStats, type StatsInput } from './admin-stats.js';
 
 const rules = withRules();
 const T0 = Date.UTC(2026, 10, 1, 12);
@@ -64,6 +64,7 @@ describe('buildAdminStats', () => {
     });
     expect(stats.economy).toMatchObject({ coinsInCirculation: 150, averageCoins: 50 });
     expect(stats.economy.items[0]).toEqual({ itemId: 'cake', quantity: 5 });
+    expect(stats.economy.wealth.richest).toBeGreaterThan(0);
   });
 
   it('splits companions by status, stage and form, leaving eggs out', () => {
@@ -137,5 +138,37 @@ describe('buildAdminStats', () => {
     expect(days.at(-3)?.walks).toBe(1);
     expect(days.reduce((sum, d) => sum + d.caresses, 0)).toBe(2);
     expect(stats.activity.encounters).toBe(7);
+  });
+});
+
+describe('wealthStats', () => {
+  it('is empty and safe without players or without coins', () => {
+    expect(wealthStats([], 5)).toEqual({
+      median: 0,
+      richest: 0,
+      top10Share: null,
+      gini: null,
+      broke: 0,
+      brackets: [0, 0, 0, 0, 0],
+    });
+    expect(wealthStats([0, 0], 5)).toMatchObject({ gini: null, top10Share: null, broke: 2 });
+  });
+
+  it('measures an even economy as equal', () => {
+    const even = wealthStats([50, 50, 50, 50], 5);
+    expect(even.gini).toBe(0);
+    expect(even.median).toBe(50);
+    expect(even.top10Share).toBe(0.25);
+  });
+
+  it('shows the concentration of wealth', () => {
+    const coins = [...Array.from({ length: 9 }, () => 10), 910];
+    const stats = wealthStats(coins, 5);
+    expect(stats.richest).toBe(910);
+    expect(stats.top10Share).toBe(0.91);
+    expect(stats.gini).toBeGreaterThan(0.8);
+    expect(stats.median).toBe(10);
+    expect(stats.brackets).toEqual([0, 9, 0, 1, 0]);
+    expect(stats.broke).toBe(0);
   });
 });
