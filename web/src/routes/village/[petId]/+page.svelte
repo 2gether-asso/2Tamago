@@ -63,8 +63,6 @@
   }
 </script>
 
-<a href="/village">{t('visit.back')}</a>
-
 {#if error}
   <p class="card">{error}</p>
 {:else if visit}

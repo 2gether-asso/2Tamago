@@ -105,7 +105,7 @@
 
 <h1>{t('retired.title')}</h1>
 <p class="muted">{t('retired.intro')}</p>
-<p><a href="/village">{t('visit.back')}</a> · <a href="/album">{t('nav.album')}</a></p>
+<p><a href="/album">{t('nav.album')}</a></p>
 
 <input
   type="search"

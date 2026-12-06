@@ -155,7 +155,6 @@ export const social: Record<keyof typeof fr, string> = {
   'album.cuddle_done': '🤗 Cuddled today',
   'album.cuddles_one': '{count} 🤗',
   'album.cuddles_other': '{count} 🤗',
-  'album.back': '← Back to the album',
   'album.not_retired': 'This companion is not retired.',
   'album.retired_intro': 'Enjoying a well-deserved retirement. A daily cuddle makes them happy.',
   'album.left': '🍃 Left',
@@ -163,7 +162,6 @@ export const social: Record<keyof typeof fr, string> = {
   'journal.title': 'Journal',
   'journal.empty': 'Nothing yet.',
 
-  'visit.back': '← Back to the village',
   'visit.owner': '{owner}’s companion · {stage}',
   'visit.caressed': 'Already petted today 💞',
   'visit.caress': 'Pet 🤚',
