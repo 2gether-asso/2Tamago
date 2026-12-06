@@ -64,6 +64,12 @@ export interface GameRules {
   tantrumByStage: Record<Stage, number>;
   /** Share of its discipline and bond a pet keeps for good when it becomes an adult. */
   consolidationShare: number;
+  /** A grown-up whose bond is below this is defiant (see `isDefiant`). */
+  defiantBond: number;
+  /** Game hours between two bits of mischief of a defiant pet. */
+  mischiefIntervalHours: number;
+  /** A defiant pet only half listens: training progress is multiplied by this. */
+  defiantTrainFactor: number;
   /**
    * The home screen offers help with discipline when it is below this and has not gone up for
    * `disciplineHelpHours` (game hours).
@@ -221,6 +227,9 @@ export const DEFAULT_RULES: GameRules = {
   frayByStage: { egg: 0, baby: 1, child: 1.3, teen: 1.1, adult: 0.3, elder: 0.2 },
   tantrumByStage: { egg: 1, baby: 1, child: 1, teen: 1, adult: 2, elder: 1 },
   consolidationShare: 0.6,
+  defiantBond: 25,
+  mischiefIntervalHours: 8,
+  defiantTrainFactor: 0.5,
   disciplineHelpBelow: 25,
   disciplineHelpHours: 24,
   hygieneLossPerPoopPerHour: 4,

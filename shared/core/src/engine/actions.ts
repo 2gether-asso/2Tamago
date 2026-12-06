@@ -1,7 +1,7 @@
 import { getItem, isAccessory, isMedicine, isSnack, type ItemId } from './catalog.js';
 import { recordMeal } from './diet.js';
 import { drinkCaffeine } from './effects.js';
-import { tantrumDelay } from './maturity.js';
+import { isDefiant, tantrumDelay } from './maturity.js';
 import { GameError } from './errors.js';
 import { alignToGrid, gameHours, type GameRules } from './rules.js';
 import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
@@ -400,7 +400,10 @@ export function applyAction(
       const boost = theme === 'training' ? DAY_THEME_EFFECTS.training.trainFactor : 1;
       // A sharper pet (wit) learns a little faster.
       const sharp = 1 + (statOf(state, 'wit') - 1) * TRAIN_WIT_BONUS;
-      const gain = 8 * (1 + s.discipline / 100) * focus * boost * sharp * TRAIN_CHECK_GAIN[check]!;
+      // A defiant pet only half listens.
+      const obedience = isDefiant(state, rules) ? rules.defiantTrainFactor : 1;
+      const gain =
+        8 * (1 + s.discipline / 100) * focus * boost * sharp * obedience * TRAIN_CHECK_GAIN[check]!;
       state.tricks[action.trick] = clamp(state.tricks[action.trick] + gain);
       state.bond = clamp(state.bond + 1);
       if (check > 0) {
