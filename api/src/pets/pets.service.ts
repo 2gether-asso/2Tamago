@@ -250,7 +250,7 @@ export class PetsService {
       .select({ status: pets.status })
       .from(pets)
       .where(and(eq(pets.id, petId), eq(pets.ownerId, playerId)));
-    if (!row || row.status !== 'gone') {
+    if (row?.status !== 'gone') {
       throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
     }
     const inserted = await this.db
@@ -273,7 +273,7 @@ export class PetsService {
       .select({ status: pets.status })
       .from(pets)
       .where(and(eq(pets.id, petId), eq(pets.ownerId, playerId)));
-    if (!row || row.status !== 'retired') {
+    if (row?.status !== 'retired') {
       throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
     }
     const inserted = await this.db
