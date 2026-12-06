@@ -1,6 +1,7 @@
 import { getItem, isAccessory, isMedicine, isSnack, type ItemId } from './catalog.js';
 import { recordMeal } from './diet.js';
 import { drinkCaffeine } from './effects.js';
+import { tantrumDelay } from './maturity.js';
 import { GameError } from './errors.js';
 import { alignToGrid, gameHours, type GameRules } from './rules.js';
 import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
@@ -354,9 +355,7 @@ export function applyAction(
       if (state.tantrumSince !== null) {
         add('discipline', 25);
         state.tantrumSince = null;
-        state.nextTantrumAt =
-          alignToGrid(rules, at) +
-          gameHours(rules, rules.tantrumIntervalHours * modOf(state, rules, 'tantrumInterval'));
+        state.nextTantrumAt = alignToGrid(rules, at) + tantrumDelay(state, rules);
       } else {
         // Scolding for nothing hurts.
         add('happiness', -10);
