@@ -9,12 +9,18 @@ Ticket #181. Deux sujets : ce qui est fait (moins de défilement), et ce qui est
 - Sur téléphone, la barre d'onglets reste collée en haut et la scène du compagnon est limitée à 45 % de la hauteur de l'écran : le compagnon et les actions tiennent ensemble, sans longue page à descendre.
 - Ni la logique de jeu ni l'API ne changent.
 
-## À faire plus tard : animer le compagnon avec three.js
+## Fait en essai : le compagnon en 3D (three.js)
 
-Pas commencé. Pistes pour le cadrage :
+Une case « Vue 3D (essai) » sous la scène de l'accueil (préférence gardée sur l'appareil, désactivée par défaut) remplace le dessin SVG par une scène three.js.
 
-1. **Périmètre** : remplacer `PetSprite` (SVG) par une scène 3D, avec les mêmes propriétés (espèce, stade, forme, couleur, traits, humeur) pour ne rien changer ailleurs.
-2. **Poids** : three.js pèse environ 150 ko compressés. Le charger à la demande (`import()`), garder le SVG comme repli (appareil lent, `prefers-reduced-motion`, échec de WebGL).
-3. **Contenu** : 7 espèces × 6 stades × 3 formes à modéliser. Commencer par un modèle paramétrique (sphères et capsules, couleur et motifs en shader) plutôt que des fichiers glTF à produire à la main.
-4. **Interactions** : caresser en glissant sur le modèle, suivre le doigt du regard, réactions aux actions (manger, jouer). Les événements du moteur (`PetEvent`) servent de déclencheurs.
-5. **Tests** : le rendu n'est pas testable en unitaire ; garder l'état d'animation (fonction pure de l'humeur et des événements) séparé du rendu pour le tester.
+- **Chargement à la demande** : `three` est dans son propre fichier, chargé seulement quand la vue 3D est active (`import('three')` dans `Pet3D.svelte`).
+- **Repli sur le dessin** : l'option n'est proposée que si WebGL existe et si l'appareil n'a pas demandé moins d'animations (`can3d()`), et un échec de chargement ou de rendu ramène au SVG (`view3d.failed`).
+- **Ce qui est dessiné** : un corps rond teinté comme le dessin, à la taille de son âge, avec les parties de son espèce (oreilles du Pyon, nuage du Kumo, carapace du Kame…, `SPECIES_FEATURES`), des yeux qui se ferment pendant le sommeil. Il respire, saute de joie, s'agite pendant un caprice, s'affaisse quand il est triste ou malade (`poseAt`), se tourne vers le pointeur et se laisse caresser au glissement.
+- **Testable** : `web/src/lib/pet3d.ts` ne dépend pas de three (tailles, parties, poses : `pet3d.spec.ts`). Le rendu WebGL lui-même n'est pas testé automatiquement.
+- **Limites connues** : pas d'accessoires, de motifs (taches, rayures) ni de formes d'évolution ; modèle paramétrique simple, pas de fichiers glTF ; seul le compagnon de l'accueil est en 3D (visites, album et listes gardent le SVG).
+
+## Pistes suivantes
+
+1. Accessoires et motifs de pelage (textures ou shaders), puis les trois formes d'évolution.
+2. Réactions aux actions du joueur (manger, jouer) déclenchées par les `PetEvent`.
+3. Suivre le doigt du regard, et des modèles plus détaillés si l'essai plaît.
