@@ -97,6 +97,8 @@ export const home = {
   'walk.ok': 'Super !',
 
   'home.bowl': 'Gamelle : {count}/{max}',
+  'home.defiant_help':
+    '{name} ne s’est pas attaché à toi : il fait des bêtises et n’écoute qu’à moitié. Câlins, soins et souhaits exaucés réchaufferont leur lien.',
   'home.discipline_help':
     'La discipline de {name} stagne : elle ne monte que si on le gronde pendant un caprice, ou qu’on le dresse. Un seul « gronder » par erreur ne suffit pas, c’est une habitude à prendre.',
   'home.discipline_help_link': 'Lire le guide',

@@ -2,7 +2,7 @@ import { alignToGrid, gameHours, stepMs, type GameRules } from './rules.js';
 import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
-import { consolidate, frayFactor, tantrumDelay } from './maturity.js';
+import { consolidate, frayFactor, mischiefTick, tantrumDelay } from './maturity.js';
 import { energyBurnFactor, shiftEffects, tickEffects } from './effects.js';
 import { lifespanFactor, modOf, traitsOf } from './traits.js';
 import { WISH, wishTick } from './wishes.js';
@@ -98,6 +98,7 @@ function shiftClocks(state: PetState, away: number): void {
   const later = (time: number) => (time >= Number.MAX_SAFE_INTEGER ? time : time + away);
   state.bornAt += away;
   state.stageStartedAt += away;
+  if (state.nextMischiefAt !== undefined) state.nextMischiefAt += away;
   if (state.disciplineRaisedAt != null) state.disciplineRaisedAt += away;
   shiftEffects(state, away);
   state.nextPoopAt = later(state.nextPoopAt);
@@ -135,6 +136,7 @@ function tick(state: PetState, t: number, rules: GameRules, events: PetEvent[]):
   careMistakes(state, t, rules, events);
   tantrum(state, t, rules, events);
   wishTick(state, t, rules, events);
+  mischiefTick(state, t, rules, events);
   aging(state, t, rules, events);
 }
 

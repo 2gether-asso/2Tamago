@@ -23,6 +23,7 @@
     WEATHER_EFFECTS,
     weatherAt,
     zoneOpenTo,
+    isDefiant,
     needsDisciplineHelp,
     trickLevel,
     type ItemId,
@@ -139,6 +140,7 @@
   let disciplineHelp = $derived(
     game.rules && pet ? needsDisciplineHelp(pet, now, game.rules) : false,
   );
+  let defiant = $derived(game.rules && pet ? isDefiant(pet, game.rules) : false);
   let bowlMax = $derived(game.rules?.bowlCapacity ?? 2);
   let snacks = $derived(
     (Object.entries(game.inventory) as [ItemId, number][]).filter(
@@ -388,6 +390,9 @@
           />
           <StatBar icon="💞" label={t('stat.bond')} value={pet.bond} />
         </div>
+        {#if defiant}
+          <p class="help">🙄 {t('home.defiant_help', { name: pet.name })}</p>
+        {/if}
         {#if disciplineHelp}
           <p class="help">
             🎓 {t('home.discipline_help', { name: pet.name })}
