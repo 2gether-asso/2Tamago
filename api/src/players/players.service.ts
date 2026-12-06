@@ -8,7 +8,9 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   roomProblem,
   visibleRoom,
+  wealthTax,
   type DecorId,
+  type GameRules,
   type Heirloom,
   type ItemId,
   type Room,
@@ -95,7 +97,7 @@ export class PlayersService {
   }
 
   /** Gives the daily bonus once per calendar day. Returns the coins given. */
-  async claimDailyBonus(playerId: string): Promise<number> {
+  async claimDailyBonus(playerId: string, rules: GameRules): Promise<number> {
     const today = this.today();
     // Asked before the transaction: it uses the pool, which the transaction must not.
     const bonus = await this.events.boost('daily_bonus', DAILY_BONUS);
@@ -113,8 +115,20 @@ export class PlayersService {
             sql`${players.lastDailyBonusDay} is distinct from ${today}`,
           ),
         )
-        .returning({ id: players.id });
+        .returning({ id: players.id, coins: players.coins });
       if (updated.length === 0) return 0;
+      // The same day, the rich give back a share of what is above the threshold.
+      const tax = wealthTax(updated[0]!.coins, rules);
+      if (tax > 0) {
+        await tx
+          .update(players)
+          .set({ coins: sql`${players.coins} - ${tax}` })
+          .where(eq(players.id, playerId));
+        await this.activity.record(tx, playerId, 'wealth_tax', {
+          coins: tax,
+          threshold: rules.wealthTaxThreshold,
+        });
+      }
       // The day is kept for the admin balance overview (daily players).
       await this.activity.record(tx, playerId, 'daily_bonus', { coins: bonus, day: today });
       return bonus;

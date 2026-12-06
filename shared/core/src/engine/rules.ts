@@ -83,6 +83,12 @@ export interface GameRules {
   freeMealSatiety: number;
   /** What a simple ration costs the owner, in coins (a meal from the bag is paid at the shop). */
   rationPrice: number;
+  /**
+   * Wealth tax (a "Zucman tax"): once a day, a player holding more than `wealthTaxThreshold` coins
+   * pays `wealthTaxRate` of the excess. The coins leave the economy. A rate of 0 turns it off.
+   */
+  wealthTaxThreshold: number;
+  wealthTaxRate: number;
   /** Free rations the bowl holds: the pet eats from it by itself while nobody is around. */
   bowlCapacity: number;
   /** Below this satiety, an awake pet at home eats a ration from its bowl. */
@@ -214,6 +220,8 @@ export const DEFAULT_RULES: GameRules = {
 
   freeMealSatiety: 20,
   rationPrice: 5,
+  wealthTaxThreshold: 500,
+  wealthTaxRate: 0.05,
   bowlCapacity: 2,
   bowlHungerSatiety: 35,
   fullSatiety: 80,
