@@ -14,14 +14,16 @@ import {
   type GameRules,
   type ItemId,
 } from '@2tamago/core';
+import { SEARCH_LIMITS } from '@2tamago/core/contracts';
 import type {
   ActionResponse,
   Notice,
   RetiredPet,
+  SearchResults,
   VillagePet,
   VisitResponse,
 } from '@2tamago/core/contracts';
-import { and, desc, eq, ne } from 'drizzle-orm';
+import { and, desc, eq, ne, or } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { Clock } from '../common/clock.js';
 import { EventsService } from '../events/events.service.js';
@@ -143,6 +145,49 @@ export class VillageService {
     const others = matching.filter((pet) => !pet.mine).slice(0, RETIRED_LIMIT);
     const mine = matching.filter((pet) => pet.mine);
     return [...mine, ...others].sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
+  }
+
+  /**
+   * Members and companions whose name matches (accents and case ignored). Eggs stay hidden, like
+   * everywhere else in the village; companions that left are not listed.
+   */
+  async search(query: string): Promise<SearchResults> {
+    const needle = normalizeSearch(query.trim());
+    if (needle.length < SEARCH_LIMITS.minLength) return { players: [], pets: [] };
+    const [playerRows, petRows] = await Promise.all([
+      this.db
+        .select({ id: players.id, displayName: players.displayName, avatarUrl: players.avatarUrl })
+        .from(players),
+      this.db
+        .select({ pet: pets, ownerName: players.displayName })
+        .from(pets)
+        .innerJoin(players, eq(players.id, pets.ownerId))
+        .where(or(eq(pets.status, 'alive'), eq(pets.status, 'retired'))),
+    ]);
+    const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name);
+    return {
+      players: playerRows
+        .filter((row) => normalizeSearch(row.displayName).includes(needle))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName))
+        .slice(0, SEARCH_LIMITS.perKind),
+      pets: petRows
+        .filter(
+          ({ pet }) =>
+            pet.state.stage !== 'egg' && normalizeSearch(pet.state.name).includes(needle),
+        )
+        .map(({ pet, ownerName }) => ({
+          petId: pet.id,
+          name: pet.state.name,
+          species: pet.state.species,
+          stage: pet.state.stage,
+          color: pet.state.color,
+          status: pet.status === 'retired' ? ('retired' as const) : ('alive' as const),
+          ownerId: pet.ownerId,
+          ownerName,
+        }))
+        .sort(byName)
+        .slice(0, SEARCH_LIMITS.perKind),
+    };
   }
 
   async visit(viewerId: string, petId: string): Promise<VisitResponse> {

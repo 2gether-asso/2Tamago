@@ -965,6 +965,24 @@ export interface VillagePet {
   favorite: boolean;
 }
 
+/** What the global search (header button, Ctrl+K) finds: members and companions by name. */
+export interface SearchResults {
+  players: { id: string; displayName: string; avatarUrl: string | null }[];
+  pets: {
+    petId: string;
+    name: string;
+    species: Species;
+    stage: Stage;
+    color: number;
+    status: 'alive' | 'retired';
+    ownerId: string;
+    ownerName: string;
+  }[];
+}
+
+/** The shortest search text, and the most results of each kind. */
+export const SEARCH_LIMITS = { minLength: 2, perKind: 6 } as const;
+
 /** A companion who retired: listed in the Résidence Senior, for everyone to see. */
 export interface RetiredPet {
   petId: string;
