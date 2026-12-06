@@ -35,6 +35,7 @@ const NOTABLE: ReadonlySet<PetEventType> = new Set([
   'stat_up',
   'wish_granted',
   'crashed',
+  'mischief',
   'birthday',
 ]);
 

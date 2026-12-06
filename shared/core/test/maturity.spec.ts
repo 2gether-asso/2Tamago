@@ -3,6 +3,7 @@ import {
   applyAction,
   createPet,
   frayFactor,
+  isDefiant,
   gameHours,
   simulate,
   tantrumDelayHours,
@@ -93,5 +94,60 @@ describe('maturity', () => {
     const done = applyAction(calling, { type: 'scold' }, adult.simulatedAt, rules).state;
     const gap = done.nextTantrumAt - adult.simulatedAt;
     expect(gap).toBeGreaterThanOrEqual(h(tantrumDelayHours(adult, rules)) - h(1));
+  });
+});
+
+describe('defiant adults', () => {
+  const defiantAdult = (bond: number): PetState => ({
+    ...pet('adult'),
+    bond,
+    consolidated: undefined,
+  });
+  const quiet = (state: PetState): PetState => ({
+    ...state,
+    nextTantrumAt: Number.MAX_SAFE_INTEGER,
+    nextPoopAt: Number.MAX_SAFE_INTEGER,
+    stats: { ...state.stats, satiety: 100, happiness: 100, hygiene: 100 },
+  });
+
+  it('is defiant only as an adult with a poor bond', () => {
+    expect(isDefiant(defiantAdult(rules.defiantBond - 1), rules)).toBe(true);
+    expect(isDefiant(defiantAdult(rules.defiantBond), rules)).toBe(false);
+    expect(isDefiant({ ...pet('teen'), bond: 0 }, rules)).toBe(false);
+  });
+
+  it('makes mischief now and then, and stops when the bond is good', () => {
+    const state = quiet(defiantAdult(5));
+    const lived = simulate(state, state.simulatedAt + h(40), rules);
+    const mischief = lived.events.filter((e) => e.type === 'mischief');
+    expect(mischief.length).toBeGreaterThanOrEqual(3);
+    for (const e of mischief) expect(['mess', 'spill', 'sulk']).toContain(e.data?.kind);
+
+    const fond = quiet(defiantAdult(80));
+    expect(
+      simulate(fond, fond.simulatedAt + h(40), rules).events.some((e) => e.type === 'mischief'),
+    ).toBe(false);
+  });
+
+  it('does no mischief while asleep or away, and is predictable', () => {
+    const state = quiet({ ...defiantAdult(5), asleep: true });
+    const slept = simulate({ ...state, lightsOff: true }, state.simulatedAt + h(3), {
+      ...rules,
+      night: { ...rules.night, startHour: 0, endHour: 0 },
+    });
+    expect(slept.events.some((e) => e.type === 'mischief')).toBe(false);
+    const awake = quiet(defiantAdult(5));
+    const a = simulate(awake, awake.simulatedAt + h(20), rules).events;
+    const b = simulate(awake, awake.simulatedAt + h(20), rules).events;
+    expect(a).toEqual(b);
+  });
+
+  it('only half listens when trained', () => {
+    const good = quiet({ ...defiantAdult(80) });
+    const bad = quiet({ ...defiantAdult(5) });
+    const train = (state: PetState) =>
+      applyAction(state, { type: 'train', trick: 'sit' }, state.simulatedAt, rules).state.tricks
+        .sit;
+    expect(train(bad)).toBeLessThan(train(good));
   });
 });
