@@ -37,6 +37,11 @@ export interface GameRules {
 
   /** How long each stage lasts. `null` = until the owner decides otherwise. */
   stageHours: Record<Stage, number | null>;
+  /**
+   * Each pet lives a bit longer or shorter than the average: its child, teen and adult stages are
+   * stretched by a factor within 1 ± this value (0 = every pet ages alike).
+   */
+  lifespanSpread: number;
   /** Decay multiplier per stage (babies are needier). */
   stageNeediness: Record<Stage, number>;
 
@@ -160,7 +165,8 @@ export const DEFAULT_RULES: GameRules = {
   timeScale: 1,
   stepMinutes: 5,
 
-  stageHours: { egg: 0.1, baby: 12, child: 48, teen: 72, adult: 240, elder: null },
+  stageHours: { egg: 0.1, baby: 12, child: 72, teen: 96, adult: 360, elder: null },
+  lifespanSpread: 0.25,
   stageNeediness: { egg: 0, baby: 1.5, child: 1.2, teen: 1, adult: 0.9, elder: 1.1 },
 
   awakeDecayPerHour: { satiety: 5.5, happiness: 3.5, energy: 6, hygiene: 3 },
