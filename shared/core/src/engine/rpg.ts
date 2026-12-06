@@ -15,14 +15,16 @@ export type RpgStat = (typeof RPG_STATS)[number];
 export const XP_PER_POINT = 10;
 export const MAX_STAT = 20;
 /** Past walk events kept in the sheet (the memory the quests read). */
-export const HISTORY_SIZE = 12;
+export const HISTORY_SIZE = 40;
 
 /** A quest is a chain of walk events: each one needs the step reached by the one before. */
-export const QUEST_IDS = ['hermit'] as const;
+export const QUEST_IDS = ['hermit', 'bottle'] as const;
 export type QuestId = (typeof QUEST_IDS)[number];
 export const QUESTS: Record<QuestId, { steps: number }> = {
   /** Meet the hermit, answer his riddle (needs wit), receive his thanks. */
   hermit: { steps: 3 },
+  /** Find a message in a bottle on the beach, follow its map into the forest, dig the treasure. */
+  bottle: { steps: 3 },
 };
 
 /** The loot table: see `WALK_EVENTS`. */
@@ -76,6 +78,15 @@ export const WALK_EVENTS = {
     item: 'starfish',
     xp: { luck: 4 },
   },
+  butterflies: { kind: 'nothing', weight: 8, zones: ['meadow'], happiness: 5 },
+  mushroom_ring: {
+    kind: 'discovery',
+    weight: 7,
+    zones: ['forest'],
+    item: 'mushroom',
+    xp: { luck: 1 },
+  },
+  seashells: { kind: 'discovery', weight: 9, zones: ['beach'], coins: 6, xp: { luck: 1 } },
   friendly_snail: {
     kind: 'npc',
     weight: 10,
@@ -93,6 +104,22 @@ export const WALK_EVENTS = {
     happiness: 5,
     xp: { agility: 4 },
   },
+  old_fisherman: {
+    kind: 'npc',
+    weight: 7,
+    minStage: 'teen',
+    zones: ['beach'],
+    coins: 5,
+    xp: { wit: 2 },
+  },
+  lost_hiker: {
+    kind: 'npc',
+    weight: 7,
+    minStage: 'teen',
+    zones: ['forest'],
+    coins: 10,
+    xp: { charm: 2 },
+  },
   travelling_merchant: {
     kind: 'npc',
     weight: 5,
@@ -100,6 +127,8 @@ export const WALK_EVENTS = {
     coins: 8,
     xp: { charm: 2 },
   },
+  fallen_log: { kind: 'mishap', weight: 7, zones: ['forest'], hygiene: -8, xp: { vigor: 2 } },
+  strong_wind: { kind: 'mishap', weight: 7, zones: ['beach'], happiness: -5, xp: { vigor: 2 } },
   muddy_puddle: { kind: 'mishap', weight: 10, hygiene: -15, xp: { agility: 1 } },
   sudden_rain: { kind: 'mishap', weight: 8, happiness: -8, xp: { vigor: 2 } },
   thorny_bush: {
@@ -149,9 +178,44 @@ export const WALK_EVENTS = {
     happiness: 15,
     xp: { luck: 3, charm: 3 },
   },
+  bottle_found: {
+    kind: 'quest',
+    weight: 40,
+    minStage: 'child',
+    zones: ['beach'],
+    quest: { id: 'bottle', step: 0 },
+    xp: { luck: 2 },
+  },
+  bottle_map: {
+    kind: 'quest',
+    weight: 40,
+    zones: ['forest'],
+    quest: { id: 'bottle', step: 1 },
+    xp: { wit: 2 },
+  },
+  bottle_treasure: {
+    kind: 'quest',
+    weight: 40,
+    zones: ['beach'],
+    quest: { id: 'bottle', step: 2 },
+    coins: 35,
+    item: 'cake',
+    happiness: 12,
+    xp: { luck: 3, vigor: 2 },
+  },
 } as const satisfies Record<string, WalkEventDef>;
 export type WalkEventId = keyof typeof WALK_EVENTS;
 export const WALK_EVENT_IDS = Object.keys(WALK_EVENTS) as WalkEventId[];
+
+/**
+ * The walk event that tells each step of a quest (`QUEST_STEPS[id][n]` is the event that moves
+ * the quest from step `n` to `n + 1`). The page of walks replays these stories for ever, even
+ * after the walk log has forgotten them.
+ */
+export const QUEST_STEPS: Record<QuestId, readonly WalkEventId[]> = {
+  hermit: ['hermit_meet', 'hermit_riddle', 'hermit_gift'],
+  bottle: ['bottle_found', 'bottle_map', 'bottle_treasure'],
+};
 
 /** One line of the walk log. */
 export interface WalkLogEntry {
