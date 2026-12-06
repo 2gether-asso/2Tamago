@@ -36,7 +36,9 @@
   import MissionsCard from '#lib/components/MissionsCard.svelte';
   import CarePicker from '#lib/components/CarePicker.svelte';
   import AdoptForm from '#lib/components/AdoptForm.svelte';
+  import Pet3D from '#lib/components/Pet3D.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
+  import { view3d } from '#lib/view3d.svelte.ts';
   import RoomScene from '#lib/components/RoomScene.svelte';
   import SkillCheck from '#lib/components/SkillCheck.svelte';
   import TrickPad from '#lib/components/TrickPad.svelte';
@@ -336,6 +338,18 @@
                 time: formatDuration(walkLeft),
               })}
             </p>
+          {:else if view3d.active && pet.stage !== 'egg'}
+            <Pet3D
+              species={pet.species}
+              stage={pet.stage}
+              color={pet.color}
+              mood={game.mood ?? 'ok'}
+              onfail={() => (view3d.failed = true)}
+              oncaress={awake ? caress : undefined}
+            />
+            <div class="poops" aria-label={t('home.poops', { count: pet.poops })}>
+              {#each Array(pet.poops) as _, i (i)}<span>💩</span>{/each}
+            </div>
           {:else}
             <PetSprite
               species={pet.species}
@@ -368,6 +382,12 @@
         </RoomScene>
       </div>
       <p class="center"><a href="/room">{t('room.link')}</a></p>
+      {#if view3d.available && pet.stage !== 'egg'}
+        <label class="view3d">
+          <input type="checkbox" checked={view3d.on} onchange={() => view3d.toggle()} />
+          {t('home.view3d')}
+        </label>
+      {/if}
       {#if pet.stage === 'egg'}
         <p class="muted center">{t('home.egg_hint')}</p>
       {:else if awake}
@@ -777,6 +797,13 @@
 {/if}
 
 <style>
+  .view3d {
+    display: block;
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
   .help {
     padding: 0.5rem 0.8rem;
     border-radius: var(--radius-md);
