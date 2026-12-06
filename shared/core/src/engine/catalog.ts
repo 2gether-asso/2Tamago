@@ -10,6 +10,11 @@ export interface SnackItem {
   weight: number;
   /** Food group for the diet balance; a snack with no group is a sweet. */
   group?: FoodGroup;
+  /**
+   * A drink with caffeine (see `effects.ts`): `level` is the intensity it gives a pet that has
+   * none, `crash` the fatigue it will bring when it wears off.
+   */
+  caffeine?: { level: number; crash: number };
   /** `false`: only found on walks, never sold. */
   forSale?: boolean;
 }
@@ -81,6 +86,22 @@ export const ITEMS = {
     price: 15,
     effects: { energy: 15, happiness: 5 },
     weight: 0,
+  },
+  coffee: {
+    kind: 'snack',
+    id: 'coffee',
+    price: 10,
+    effects: { energy: 10, happiness: 2 },
+    weight: 0,
+    caffeine: { level: 1, crash: 1 },
+  },
+  energy_drink: {
+    kind: 'snack',
+    id: 'energy_drink',
+    price: 20,
+    effects: { energy: 25 },
+    weight: 1,
+    caffeine: { level: 2, crash: 3 },
   },
   cake: {
     kind: 'snack',
