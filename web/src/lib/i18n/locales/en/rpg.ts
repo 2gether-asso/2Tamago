@@ -17,6 +17,13 @@ export const rpg = {
   'rpg.history': 'Walk memories',
   'rpg.history_empty': 'No walk yet.',
 
+  'rpg.walks.title': 'Walk book',
+  'rpg.walks.intro':
+    'The quests and the story of every walk: nothing is lost when the summary window closes.',
+  'rpg.walks.none': 'The book starts with the first walk, once the companion has hatched.',
+  'rpg.walks.log': 'Story of the walks',
+  'rpg.walks.open': 'Open the walk book',
+
   'rpg.stat.vigor': 'Vigor',
   'rpg.stat.vigor.hint': 'Grows by walking, more so the further the zone.',
   'rpg.stat.agility': 'Agility',

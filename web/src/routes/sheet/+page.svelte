@@ -60,7 +60,8 @@
 
     <section class="card">
       <h2>{t('rpg.history')}</h2>
-      <SheetHistory {sheet} name={pet.name} />
+      <SheetHistory {sheet} name={pet.name} limit={5} />
+      <p><a href="/walks">{t('rpg.walks.open')}</a></p>
     </section>
   {/if}
 {/if}

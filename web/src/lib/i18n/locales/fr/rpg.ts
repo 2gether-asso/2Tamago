@@ -17,6 +17,14 @@ export const rpg = {
   'rpg.history': 'Souvenirs de promenade',
   'rpg.history_empty': 'Aucune promenade pour l’instant.',
 
+  'rpg.walks.title': 'Carnet de promenades',
+  'rpg.walks.intro':
+    'Les quêtes et le récit de toutes les promenades : rien ne se perd quand la fenêtre de résumé se ferme.',
+  'rpg.walks.none':
+    'Le carnet commencera à la première promenade, une fois le compagnon sorti de son œuf.',
+  'rpg.walks.log': 'Récit des promenades',
+  'rpg.walks.open': 'Voir le carnet de promenades',
+
   'rpg.stat.vigor': 'Vigueur',
   'rpg.stat.vigor.hint': 'Grandit en se promenant, d’autant plus que la zone est lointaine.',
   'rpg.stat.agility': 'Agilité',
