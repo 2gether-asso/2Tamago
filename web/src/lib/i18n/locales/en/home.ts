@@ -90,7 +90,8 @@ export const home: Record<keyof typeof fr, string> = {
   'walk.ok': 'Great!',
 
   'home.bowl': 'Bowl: {count}/{max}',
-  'home.bowl_hint': 'A filled bowl feeds {name} by itself when it gets hungry while you are away.',
+  'home.bowl_hint':
+    'A filled bowl feeds {name} by itself when it gets hungry while you are away. Each ration costs {price} 🪙.',
   'home.tuck_in_hint':
     '🌙 You can already tuck {name} in: turn the light off and it will sleep until morning.',
   'home.weight': 'Weight: {weight}',
@@ -154,7 +155,7 @@ export const home: Record<keyof typeof fr, string> = {
   'care.in_bag': '×{count}',
   'care.feed.title': 'What should it eat?',
   'care.feed.free': 'Plain ration',
-  'care.feed.free_hint': 'Free: satiety +{satiety}, no effect on the diet balance.',
+  'care.feed.free_hint': '{price} 🪙: satiety +{satiety}, no effect on the diet balance.',
   'care.feed.empty': 'Your bag has no meal: the shop sells some.',
   'care.medicine.title': 'How should it be treated?',
   'care.medicine.free': 'Basic care',

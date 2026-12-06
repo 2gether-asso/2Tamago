@@ -428,7 +428,7 @@
             </button>
             <button
               disabled={!free || game.busy || bowl >= bowlMax}
-              title={t('home.bowl_hint', { name: pet.name })}
+              title={t('home.bowl_hint', { name: pet.name, price: game.rules?.rationPrice ?? 5 })}
               onclick={() => game.act({ type: 'fillBowl' })}
             >
               {t('action.fill_bowl', { count: bowl, max: bowlMax })}
@@ -507,7 +507,9 @@
             <p class="muted">{t('home.tuck_in_hint', { name: pet.name })}</p>
           {/if}
           {#if bowl === 0 && free}
-            <p class="muted">{t('home.bowl_hint', { name: pet.name })}</p>
+            <p class="muted">
+              {t('home.bowl_hint', { name: pet.name, price: game.rules?.rationPrice ?? 5 })}
+            </p>
           {/if}
 
           {#if snacks.length > 0}

@@ -110,6 +110,7 @@ export const rulesOverridesBody = z
     overweightThreshold: nonNegative,
     metabolismPerHour: nonNegative,
     freeMealSatiety: z.number().min(0).max(100),
+    rationPrice: z.number().int().min(0).max(1000),
     bowlCapacity: z.number().int().min(0).max(10),
     bowlHungerSatiety: z.number().min(0).max(100),
     fullSatiety: z.number().min(0).max(100),

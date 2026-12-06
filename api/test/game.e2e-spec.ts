@@ -128,11 +128,12 @@ describe('2Tamago API (e2e)', () => {
       await alice.post('/api/pet/actions').send({ type: 'feed' }).expect(201)
     ).body;
     expect(fed.pet.state.stats.satiety).toBeGreaterThan(me.pet!.state.stats.satiety);
+    expect(fed.coins).toBe(me.player.coins - 5);
 
     const played: ActionResponse = (
       await alice.post('/api/pet/actions').send({ type: 'play', score: 3 }).expect(201)
     ).body;
-    expect(played.coins).toBe(72);
+    expect(played.coins).toBe(72 - 5); // the simple ration cost 5 before the game paid 2
 
     // Buy a treat and give it.
     const bought = await alice.post('/api/shop/buy').send({ item: 'cookie' }).expect(200);
