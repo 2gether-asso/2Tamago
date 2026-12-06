@@ -27,7 +27,8 @@ export function drinkCaffeine(
   at: number,
   rules: GameRules,
 ): void {
-  const effects = (state.effects ??= {});
+  state.effects ??= {};
+  const effects = state.effects;
   const current = effects.caffeine;
   effects.caffeine = {
     level: Math.min(rules.caffeineMaxLevel, current ? current.level + 1 : drink.level),
