@@ -171,6 +171,7 @@ export const social = {
   'visit.on_vacation': '{name} est en vacances : pas de caresse ni de cadeau pour l’instant.',
   'visit.gift': 'Offrir : {item} ×{count}',
   'visit.rescue': 'Sauver avec : {item} ×{count}',
+  'visit.sick': '{name} est malade : un médicament peut l’aider.',
   'visit.in_danger': '{name} est malade et en danger : un médicament peut le sauver !',
 
   'airport.title': 'L’aéroport',

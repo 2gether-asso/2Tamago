@@ -169,6 +169,7 @@ export const social: Record<keyof typeof fr, string> = {
   'visit.on_vacation': '{name} is on vacation: no pets or gifts for now.',
   'visit.gift': 'Give: {item} ×{count}',
   'visit.rescue': 'Save with: {item} ×{count}',
+  'visit.sick': '{name} is sick: a medicine can help.',
   'visit.in_danger': '{name} is sick and in danger: a medicine can save it!',
 
   'airport.title': 'The airport',
