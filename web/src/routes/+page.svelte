@@ -35,6 +35,7 @@
   import AdoptForm from '#lib/components/AdoptForm.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import RoomScene from '#lib/components/RoomScene.svelte';
+  import SkillCheck from '#lib/components/SkillCheck.svelte';
   import TrickPad from '#lib/components/TrickPad.svelte';
   import RetiredStay from '#lib/components/RetiredStay.svelte';
   import PlayGame from '#lib/components/PlayGame.svelte';
@@ -107,6 +108,8 @@
   }
   let walkResult = $state<WalkResponse | null>(null);
   let trick = $state<TrickId>('sit');
+  /** The trick whose skill check is on screen (see `SkillCheck`), if any. */
+  let checking = $state<TrickId | null>(null);
   let lastCaress = 0;
 
   let pet = $derived(game.pet);
@@ -638,10 +641,7 @@
                   </option>
                 {/each}
               </select>
-              <button
-                disabled={!awake || game.busy}
-                onclick={() => game.act({ type: 'train', trick })}
-              >
+              <button disabled={!awake || game.busy} onclick={() => (checking = trick)}>
                 {t('action.train')}
               </button>
               {#if walkToCollect}
@@ -664,7 +664,7 @@
               disabled={!awake || game.busy}
               ontrick={(id) => {
                 trick = id;
-                void game.act({ type: 'train', trick: id });
+                checking = id;
               }}
             />
             {#if accessories.length > 0}
@@ -687,6 +687,19 @@
       {/if}
     </div>
   {/if}
+{/if}
+
+{#if checking && pet}
+  <SkillCheck
+    trick={checking}
+    level={trickLevel(pet.tricks[checking])}
+    oncancel={() => (checking = null)}
+    ondone={(check) => {
+      const id = checking!;
+      checking = null;
+      void game.act({ type: 'train', trick: id, check });
+    }}
+  />
 {/if}
 
 {#if picking}

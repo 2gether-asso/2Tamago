@@ -7,7 +7,7 @@ import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
 import { isAway } from './outing.js';
 import { isBedtime } from './night.js';
 import { applyHeirloom, type Heirloom } from './heirloom.js';
-import { gainXp, resolveWalkEvent, walkSeed } from './rpg.js';
+import { gainXp, resolveWalkEvent, statOf, walkSeed } from './rpg.js';
 import { gameDay, walkEnergyCost, weatherAt } from './weather.js';
 import { WORK } from './work.js';
 import { grantWish } from './wishes.js';
@@ -96,7 +96,11 @@ export type OwnerAction =
   | { type: 'caress' }
   /** The owner is busy with the pet (a mini game opens): it will not doze off for a while. */
   | { type: 'engage' }
-  | { type: 'train'; trick: TrickId }
+  /**
+   * `check` (0 to 3) is how well the owner did the skill check of the session (see
+   * `TRAIN_CHECK_GAIN`); absent means a plain, average session (2).
+   */
+  | { type: 'train'; trick: TrickId; check?: number }
   /** A job: the server pays it (see `petWage`) and keeps the cooldown; not sent by clients. */
   | { type: 'work' }
   | { type: 'equip'; item: ItemId | null }
@@ -389,14 +393,20 @@ export function applyAction(
       if (s.satiety < 20) throw new GameError('too_hungry');
       add('energy', -8);
       add('satiety', -3);
+      // A botched check (0) leaves the pet distracted: little progress, and no lesson learned.
+      const check = clamp(Math.round(action.check ?? DEFAULT_TRAIN_CHECK), 0, 3);
       const before = trickLevel(state.tricks[action.trick]);
       const focus = s.happiness >= 50 ? 1 : 0.5;
       const boost = theme === 'training' ? DAY_THEME_EFFECTS.training.trainFactor : 1;
-      const gain = 8 * (1 + s.discipline / 100) * focus * boost;
+      // A sharper pet (wit) learns a little faster.
+      const sharp = 1 + (statOf(state, 'wit') - 1) * TRAIN_WIT_BONUS;
+      const gain = 8 * (1 + s.discipline / 100) * focus * boost * sharp * TRAIN_CHECK_GAIN[check]!;
       state.tricks[action.trick] = clamp(state.tricks[action.trick] + gain);
       state.bond = clamp(state.bond + 1);
-      add('discipline', rules.trainDiscipline);
-      gainXp(state, 'wit', 3, at, events);
+      if (check > 0) {
+        add('discipline', rules.trainDiscipline);
+        gainXp(state, 'wit', 3, at, events);
+      }
       const after = trickLevel(state.tricks[action.trick]);
       if (after > before) {
         events.push({ type: 'trick_level_up', at, data: { trick: action.trick, level: after } });
@@ -562,6 +572,13 @@ export function praiseReady(state: PetState, now: number, rules: GameRules): boo
 }
 
 /** 0 = unknown, 1 = learning, 2 = known, 3 = mastered. */
+/** Progress multiplier of a training session by the result of its skill check (0 to 3). */
+export const TRAIN_CHECK_GAIN = [0.25, 0.7, 1, 1.4] as const;
+/** The check of a session where none was reported (a plain session). */
+export const DEFAULT_TRAIN_CHECK = 2;
+/** Extra training progress per point of wit above the first. */
+export const TRAIN_WIT_BONUS = 0.02;
+
 export function trickLevel(progress: number): 0 | 1 | 2 | 3 {
   if (progress >= 100) return 3;
   if (progress >= 50) return 2;

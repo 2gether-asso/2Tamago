@@ -239,6 +239,39 @@ describe('applyAction', () => {
     expect(levels).toEqual([1, 2]);
   });
 
+  it('trains faster after a good skill check, and learns nothing after a botched one', () => {
+    const base: PetState = {
+      ...hatched(),
+      stage: 'child',
+      stats: { ...hatched().stats, energy: 100, satiety: 100, happiness: 80 },
+    };
+    const now = base.simulatedAt;
+    const after = (check?: number) =>
+      applyAction(base, { type: 'train', trick: 'sit', check }, now, rules).state;
+    const progress = [0, 1, 2, 3].map((c) => after(c).tricks.sit);
+    expect(progress).toEqual([...progress].sort((a, b) => a - b));
+    expect(new Set(progress).size).toBe(4);
+    // No check reported: a plain session, as before.
+    expect(after(undefined).tricks.sit).toBe(after(2).tricks.sit);
+    // A botched check teaches nothing: no discipline, no wit.
+    expect(after(0).stats.discipline).toBe(base.stats.discipline);
+    expect(after(0).rpg?.xp.wit).toBeUndefined();
+    expect(after(1).stats.discipline).toBeGreaterThan(base.stats.discipline);
+    expect(after(1).rpg?.xp.wit).toBe(3);
+  });
+
+  it('lets a sharper pet learn a little faster', () => {
+    const base: PetState = {
+      ...hatched(),
+      stage: 'child',
+      stats: { ...hatched().stats, energy: 100, satiety: 100, happiness: 80 },
+    };
+    const clever = { ...base, rpg: { xp: { wit: 150 }, quests: {}, history: [] } };
+    const train = (pet: PetState) =>
+      applyAction(pet, { type: 'train', trick: 'sit' }, pet.simulatedAt, rules).state.tricks.sit;
+    expect(train(clever)).toBeGreaterThan(train(base));
+  });
+
   it('applies the caress cooldown', () => {
     const pet = hatched();
     const now = pet.simulatedAt;
