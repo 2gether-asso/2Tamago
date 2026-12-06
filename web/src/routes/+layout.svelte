@@ -5,6 +5,7 @@
   import favicon from '#lib/assets/favicon.svg';
   import FeedbackModal from '#lib/components/FeedbackModal.svelte';
   import EventsBanner from '#lib/components/EventsBanner.svelte';
+  import SearchModal from '#lib/components/SearchModal.svelte';
   import InstallPrompt from '#lib/components/InstallPrompt.svelte';
   import { events } from '#lib/events.svelte.ts';
   import Toasts from '#lib/components/Toasts.svelte';
@@ -21,6 +22,15 @@
   let { children }: LayoutProps = $props();
   let error = $state<string | null>(null);
   let feedbackOpen = $state(false);
+  let searchOpen = $state(false);
+
+  /** Ctrl+K (or ⌘K) opens the search from anywhere, once signed in. */
+  function onShortcut(event: KeyboardEvent) {
+    if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || !game.player)
+      return;
+    event.preventDefault();
+    searchOpen = !searchOpen;
+  }
 
   const NAV: { href: string; label: MessageKey; icon: string }[] = [
     { href: '/', label: 'nav.home', icon: '🏠' },
@@ -108,6 +118,8 @@
   }
 </script>
 
+<svelte:window onkeydown={onShortcut} />
+
 <svelte:head>
   <link rel="icon" href={favicon} />
   <title>2Tamago</title>
@@ -149,6 +161,15 @@
         </a>
         <a class="who-name" href="/account">{t('account.link')}</a>
         <button class="link" onclick={logout}>{t('header.logout')}</button>
+        <button
+          class="icon-button"
+          onclick={() => (searchOpen = true)}
+          title={t('search.open')}
+          aria-label={t('search.open')}
+          aria-keyshortcuts="Control+K Meta+K"
+        >
+          🔍
+        </button>
         {#if clientConfig.feedbackEnabled}
           <button
             class="icon-button"
@@ -196,6 +217,10 @@
       </a>
     {/each}
   </nav>
+{/if}
+
+{#if game.player}
+  <SearchModal bind:open={searchOpen} />
 {/if}
 
 {#if clientConfig.feedbackEnabled}
