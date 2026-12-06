@@ -1,6 +1,8 @@
 /** The adoption form. */
 export const adopt = {
   'adopt.title': 'Adopter un compagnon',
+  'adopt.heirloom_choose': 'Choisis l’héritage de l’œuf',
+  'adopt.heirloom_none': 'Aucun héritage',
   'adopt.heirloom': '🥚 {name} te laisse un œuf en héritage.',
   'adopt.heirloom_bond': 'Le prochain compagnon démarre avec un lien déjà fort (+{count}).',
   'adopt.heirloom_tricks':

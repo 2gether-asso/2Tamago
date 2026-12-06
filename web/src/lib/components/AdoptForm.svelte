@@ -14,6 +14,9 @@
   let name = $state('');
   let species = $state<Species>('mochi');
   let color = $state(Math.floor(Math.random() * 360));
+  /** The retiree the egg descends from: the latest by default, `null` for none. */
+  let descends = $state<string | null | undefined>(undefined);
+  let chosen = $derived(descends === undefined ? (game.heirlooms[0]?.petId ?? null) : descends);
 
   const NAMES = [
     'Pompon',
@@ -65,18 +68,40 @@
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    await game.adopt(name.trim(), species, color);
+    await game.adopt(name.trim(), species, color, game.heirlooms.length > 0 ? chosen : undefined);
   }
 </script>
 
 <form class="card adopt" onsubmit={submit}>
   <h2>{t('adopt.title')}</h2>
-  {#if game.heirloom}
-    {@const bonus = BONUS[game.heirloom.bonus]}
-    <p class="heirloom">
-      <strong>{t('adopt.heirloom', { name: game.heirloom.from })}</strong>
-      {t(bonus.key, { count: bonus.count })}
-    </p>
+  {#if game.heirlooms.length > 0}
+    <fieldset class="heirloom">
+      <legend>{t('adopt.heirloom_choose')}</legend>
+      {#each game.heirlooms as option (option.petId)}
+        {@const bonus = BONUS[option.bonus]}
+        <label>
+          <input
+            type="radio"
+            name="heirloom"
+            checked={chosen === option.petId}
+            onchange={() => (descends = option.petId)}
+          />
+          <span>
+            <strong>{t('adopt.heirloom', { name: option.from })}</strong>
+            {t(bonus.key, { count: bonus.count })}
+          </span>
+        </label>
+      {/each}
+      <label>
+        <input
+          type="radio"
+          name="heirloom"
+          checked={chosen === null}
+          onchange={() => (descends = null)}
+        />
+        <span>{t('adopt.heirloom_none')}</span>
+      </label>
+    </fieldset>
   {/if}
   <button type="button" class="shuffle-all" onclick={randomizeAll}>
     🎲 {t('adopt.randomize_all')}
@@ -154,6 +179,10 @@
 
 <style>
   .heirloom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    border: 0;
     margin: 0 0 0.8rem;
     padding: 0.6rem 0.9rem;
     border-radius: var(--radius-md);

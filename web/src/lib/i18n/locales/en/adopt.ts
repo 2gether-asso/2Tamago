@@ -3,6 +3,8 @@ import type { adopt as fr } from '../fr/adopt.ts';
 /** The adoption form. */
 export const adopt: Record<keyof typeof fr, string> = {
   'adopt.title': 'Adopt a companion',
+  'adopt.heirloom_choose': 'Choose the egg’s heirloom',
+  'adopt.heirloom_none': 'No heirloom',
   'adopt.heirloom': '🥚 {name} leaves you an egg to inherit.',
   'adopt.heirloom_bond': 'The next companion starts with a strong bond already (+{count}).',
   'adopt.heirloom_tricks':

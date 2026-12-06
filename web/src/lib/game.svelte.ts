@@ -34,6 +34,8 @@ class Game {
   room = $state<Room>(EMPTY_ROOM);
   /** What the last retired companion hands down to the next egg. */
   heirloom = $state<Heirloom | null>(null);
+  /** The retired companions the next egg can descend from, latest first. */
+  heirlooms = $state<(Heirloom & { petId: string })[]>([]);
   rules = $state<GameRules | null>(null);
   /** Last pet received from the API. */
   snapshot = $state.raw<PetDto | null>(null);
@@ -64,6 +66,7 @@ class Game {
       this.inventory = me.inventory;
       this.room = me.room;
       this.heirloom = me.heirloom;
+      this.heirlooms = me.heirlooms;
       this.snapshot = me.pet;
       this.clockOffset = me.serverTime - Date.now();
       this.loaded = true;
@@ -93,16 +96,25 @@ class Game {
         this.#addItem(action.item, -1);
       } else if (action.type === 'retire') {
         // A retirement leaves an egg for the next companion: only the server knows which.
-        this.heirloom = (await api.me()).heirloom;
+        const me = await api.me();
+        this.heirloom = me.heirloom;
+        this.heirlooms = me.heirlooms;
       }
     }
     return result;
   }
 
-  async adopt(name: string, species: PetState['species'], color: number): Promise<void> {
+  /** `heirloomFrom`: the retired companion the egg descends from (`null`: none, `undefined`: the latest). */
+  async adopt(
+    name: string,
+    species: PetState['species'],
+    color: number,
+    heirloomFrom?: string | null,
+  ): Promise<void> {
     await this.#run(async () => {
-      this.snapshot = await api.adopt({ name, species, color });
-      this.heirloom = null; // it went to this egg
+      this.snapshot = await api.adopt({ name, species, color, heirloomFrom });
+      this.heirloom = null; // it went to this egg, or it was declined
+      this.heirlooms = (await api.me()).heirlooms;
     });
   }
 
