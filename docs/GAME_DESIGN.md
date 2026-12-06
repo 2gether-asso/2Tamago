@@ -114,6 +114,10 @@ Ticket #196. À la Résidence Senior, un membre peut **discuter** avec le retrai
 - Le moteur choisit seulement l'histoire (`tellTale()`, `shared/core/src/engine/tales.ts`) parmi celles que sa vie permet : son meilleur tour (à partir de 50 de progrès), sa zone de promenade préférée, une quête terminée, sa forme, et toujours un souvenir de jeunesse. L'API tire l'histoire d'une graine dérivée du résident, du visiteur et du jour : la même, puis une autre le lendemain. Le texte est écrit par le site web (`retired.tale_*`), en français et en anglais.
 - La discussion est notée dans `interactions` (type `chat`, sans conséquence sur les statistiques de caresses et de cadeaux). Le propriétaire la voit dans son journal.
 
+## Soigner les compagnons des autres
+
+Ticket #197. Un visiteur peut donner un médicament de son sac à n'importe quel compagnon malade du village (`POST /village/:petId/rescue`), plus seulement à celui qui est en danger. La règle `visitorMedicineHealthMax` (100 par défaut : tout compagnon malade) fixe la santé au-dessus de laquelle le moteur refuse (`not_critical`) ; 30 rétablit l'ancien comportement. Le propriétaire est prévenu dans son journal. La page de visite signale qu'un compagnon est malade et propose les médicaments du sac ; le médicament est pris dans le sac du visiteur, et une mauvaise maladie n'avance la guérison que d'une fraction (`wrongMedicineDose`), comme pour le propriétaire.
+
 ## Repas et alimentation équilibrée
 
 Nourrir ouvre un choix (tickets #50 et #55) :
