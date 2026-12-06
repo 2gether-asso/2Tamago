@@ -1,6 +1,6 @@
 <script lang="ts">
   import { SPECIES_LABELS, STAGES, FORMS, type Species, type Temperament } from '@2tamago/core';
-  import type { AdminStats, GroupStats } from '@2tamago/core/contracts';
+  import { WEALTH_BRACKETS, type AdminStats, type GroupStats } from '@2tamago/core/contracts';
   import BarList from '#lib/components/BarList.svelte';
   import DailyBars from '#lib/components/DailyBars.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
@@ -215,7 +215,48 @@
         <dt>{t('admin.stats.coins_average')}</dt>
         <dd>{number.format(stats.economy.averageCoins)}</dd>
       </div>
+      <div>
+        <dt>{t('admin.stats.coins_median')}</dt>
+        <dd>{number.format(stats.economy.wealth.median)}</dd>
+      </div>
+      <div>
+        <dt>{t('admin.stats.coins_richest')}</dt>
+        <dd>{stats.economy.wealth.richest}</dd>
+      </div>
+      <div>
+        <dt>{t('admin.stats.coins_top10')}</dt>
+        <dd>
+          {stats.economy.wealth.top10Share === null
+            ? '–'
+            : percent.format(stats.economy.wealth.top10Share)}
+        </dd>
+      </div>
+      <div>
+        <dt>{t('admin.stats.coins_gini')}</dt>
+        <dd>
+          {stats.economy.wealth.gini === null ? '–' : number.format(stats.economy.wealth.gini)}
+        </dd>
+      </div>
+      <div>
+        <dt>{t('admin.stats.coins_broke')}</dt>
+        <dd>{stats.economy.wealth.broke}</dd>
+      </div>
     </dl>
+    <h3>{t('admin.stats.wealth')}</h3>
+    <BarList
+      rows={stats.economy.wealth.brackets.map((players, i) => ({
+        label:
+          i === 0
+            ? t('admin.stats.bracket_below', { max: WEALTH_BRACKETS[0] })
+            : i === WEALTH_BRACKETS.length
+              ? t('admin.stats.bracket_from', { min: WEALTH_BRACKETS[i - 1]! })
+              : t('admin.stats.bracket_range', {
+                  min: WEALTH_BRACKETS[i - 1]!,
+                  max: WEALTH_BRACKETS[i]! - 1,
+                }),
+        value: players,
+      }))}
+    />
     {#if stats.economy.items.length > 0}
       <h3>{t('admin.stats.items')}</h3>
       <BarList
