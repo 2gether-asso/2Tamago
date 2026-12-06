@@ -51,4 +51,18 @@ export const rpg = {
   'rpg.event.hermit_riddle_failed':
     '{name} got stuck on the hermit’s riddle. A bit of training would help…',
   'rpg.event.hermit_gift': 'The hermit thanked {name} with a treasure: the quest is complete!',
+  'rpg.quest.bottle': 'The message in a bottle',
+  'rpg.quest.bottle.hint':
+    'A message may be floating on the beach… and its map leads to the forest.',
+  'rpg.event.butterflies': '{name} chased butterflies in the meadow.',
+  'rpg.event.mushroom_ring': '{name} found a ring of mushrooms and brought one home.',
+  'rpg.event.seashells': '{name} picked up pretty shells that a passer-by bought.',
+  'rpg.event.old_fisherman': '{name} helped an old fisherman untangle his nets.',
+  'rpg.event.lost_hiker': '{name} put a lost hiker back on the right path.',
+  'rpg.event.fallen_log': '{name} tripped over a fallen log.',
+  'rpg.event.strong_wind': '{name} got blown about by a strong gust of wind.',
+  'rpg.event.bottle_found': '{name} found a bottle on the beach, with a treasure map inside.',
+  'rpg.event.bottle_map':
+    '{name} followed the map to the forest and spotted a cross under an old oak.',
+  'rpg.event.bottle_treasure': '{name} dug up the bottle’s treasure: the quest is complete!',
 } as const;
