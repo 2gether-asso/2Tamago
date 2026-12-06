@@ -43,6 +43,8 @@ export const feed: Record<keyof typeof fr, string> = {
   'event.stat_up': '{name} improves: {stat} {value}!',
   'event.retired': '{name} is off to enjoy a quiet life.',
 
+  'activity.wealth_tax_one': 'Wealth tax: −{count} coin (above {threshold}).',
+  'activity.wealth_tax_other': 'Wealth tax: −{count} coins (above {threshold}).',
   'activity.daily_bonus_one': 'Daily bonus: +{count} coin.',
   'activity.daily_bonus_other': 'Daily bonus: +{count} coins.',
   'activity.community_reward_one': 'Village goal reached: +{count} coin for taking part.',

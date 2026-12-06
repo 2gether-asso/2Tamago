@@ -157,6 +157,8 @@ const snakeCase = (name: string) => name.replace(/[A-Z]/g, (c) => `_${c.toLowerC
 export function activityText(entry: ActivityDto): string {
   const d = entry.data as Record<string, string | number>;
   switch (entry.kind) {
+    case 'wealth_tax':
+      return t('activity.wealth_tax', { count: Number(d.coins), threshold: Number(d.threshold) });
     case 'daily_bonus':
       return t('activity.daily_bonus', { count: Number(d.coins) });
     case 'visit_caress':
