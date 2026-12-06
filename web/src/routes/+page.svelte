@@ -46,6 +46,7 @@
     formLabel,
     itemLabel,
     moodLabel,
+    roman,
     stageLabel,
     temperamentHint,
     temperamentLabel,
@@ -260,6 +261,16 @@
         <p class="mood">{moodLabel(game.mood ?? 'ok')}</p>
         <div class="alerts">
           {#each game.alerts as alert (alert)}<span class="chip">{alertLabel(alert)}</span>{/each}
+          {#if pet.effects?.caffeine}
+            <span class="chip">
+              {t('home.effect.caffeine', { level: roman(pet.effects.caffeine.level) })}
+            </span>
+          {/if}
+          {#if pet.effects?.fatigue}
+            <span class="chip">
+              {t('home.effect.fatigue', { level: roman(pet.effects.fatigue.level) })}
+            </span>
+          {/if}
           {#if needsLightsOff}<span class="chip">{t('home.bedtime_hint')}</span>{/if}
         </div>
       </div>

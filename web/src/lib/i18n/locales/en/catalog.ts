@@ -6,6 +6,8 @@ export const catalog: Record<keyof typeof fr, string> = {
   'item.strawberry': 'Strawberry',
   'item.warm_milk': 'Warm milk',
   'item.cake': 'Cake',
+  'item.coffee': 'Coffee',
+  'item.energy_drink': 'Energy drink',
   'item.blackberry': 'Blackberry',
   'item.mushroom': 'Mushroom',
   'item.coconut': 'Coconut',
