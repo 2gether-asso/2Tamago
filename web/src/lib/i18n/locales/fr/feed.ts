@@ -34,6 +34,8 @@ export const feed = {
   'event.trick_level_up': '{name} progresse en « {trick} » !',
   'event.departed': '{name} est parti…',
   'event.vacation_started': '{name} part en vacances.',
+  'event.stay_ended':
+    '{name} revient de chez son ancien, apaisé : bonheur, discipline et lien en hausse.',
   'event.vacation_ended': '{name} est de retour de vacances.',
   'event.vacation_ended_auto': '{name} est rentré de vacances : la durée maximale était atteinte.',
   'event.stat_up': '{name} progresse : {stat} {value} !',

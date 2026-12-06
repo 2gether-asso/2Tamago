@@ -113,6 +113,15 @@ export interface GameRules {
   vacationMaxHours: number;
   /** A stay with a retired companion ends by itself after this long (game hours). */
   stayMaxHours: number;
+  /**
+   * A stay with a retired companion is not an empty pause: the old one passes on its calm. When it
+   * lasts at least `stayBonusMinHours` (game hours), the pet comes back cheered up, a bit more
+   * disciplined and closer to its owner.
+   */
+  stayBonusMinHours: number;
+  stayBonusHappiness: number;
+  stayBonusDiscipline: number;
+  stayBonusBond: number;
   /** After a vacation, this long (game hours) before the next one can start. */
   vacationCooldownHours: number;
   /** Minimum real seconds between two effective caresses. */
@@ -210,6 +219,10 @@ export const DEFAULT_RULES: GameRules = {
 
   vacationMaxHours: 24 * 14,
   stayMaxHours: 24,
+  stayBonusMinHours: 6,
+  stayBonusHappiness: 25,
+  stayBonusDiscipline: 8,
+  stayBonusBond: 3,
   vacationCooldownHours: 24 * 7,
   caressCooldownSeconds: 15,
   playMaxCharges: 3,

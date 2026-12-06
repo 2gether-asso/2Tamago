@@ -118,6 +118,7 @@ export function eventText(event: PetEvent, name: string): string | null {
           ? t('event.fell_asleep_drowsy', { name })
           : t('event.fell_asleep', { name });
     case 'vacation_ended':
+      if (event.data?.stay) return t('event.stay_ended', { name });
       return t(event.data?.automatic ? 'event.vacation_ended_auto' : 'event.vacation_ended', {
         name,
       });
