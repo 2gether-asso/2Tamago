@@ -179,6 +179,11 @@ export interface PetState {
 
   /** Age (in game days) of the last birthday party. Absent = never celebrated. */
   /**
+   * What it has learned that it keeps for good since it became an adult (see `maturity.ts`):
+   * discipline and bond do not fray below these. Absent before adulthood.
+   */
+  consolidated?: { discipline: number; bond: number };
+  /**
    * When the discipline last went up (real ms): the web app offers help when it has not for a
    * long while and stays low (see `needsDisciplineHelp`). Absent = never.
    */
