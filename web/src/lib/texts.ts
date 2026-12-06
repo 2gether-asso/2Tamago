@@ -134,6 +134,8 @@ export function eventText(event: PetEvent, name: string): string | null {
       });
     case 'wish_granted':
       return t('event.wish_granted', { name });
+    case 'crashed':
+      return t('event.crashed', { name, level: roman(Number(event.data?.level)) });
     case 'birthday':
       return t('event.birthday', { name, age: Number(event.data?.age) });
     case 'fell_ill':
@@ -250,4 +252,11 @@ export function noticeText(notice: Notice): string {
     case 'mission_done':
       return t('notice.mission_done', { mission: missionLabel(notice.mission) });
   }
+}
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/** An effect intensity as shown in the game ("Caffeine II"). */
+export function roman(level: number): string {
+  return ROMAN[level] ?? String(level);
 }

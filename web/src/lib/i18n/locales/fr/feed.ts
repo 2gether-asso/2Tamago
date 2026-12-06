@@ -3,6 +3,7 @@ export const feed = {
   'notice.coins_earned_one': '+{count} pièce',
   'notice.coins_earned_other': '+{count} pièces',
   'notice.mission_done': 'Mission accomplie : {mission} ✅',
+  'event.crashed': '{name} a le contrecoup de la caféine : fatigue {level}.',
   'event.birthday': '{name} a fêté ses {age} jours 🎂',
   'notice.present_item': '{petName} t’offre : {item} !',
   'notice.present_coins_one': '{petName} t’a trouvé {count} pièce !',

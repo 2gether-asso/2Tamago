@@ -1,5 +1,6 @@
 import { getItem, isAccessory, isMedicine, isSnack, type ItemId } from './catalog.js';
 import { recordMeal } from './diet.js';
+import { drinkCaffeine } from './effects.js';
 import { GameError } from './errors.js';
 import { alignToGrid, gameHours, type GameRules } from './rules.js';
 import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
@@ -221,6 +222,7 @@ export function applyAction(
       for (const [key, value] of Object.entries(item.effects)) add(key as keyof typeof s, value);
       state.weight += item.weight;
       recordMeal(state, item.group ?? 'sweet', rules);
+      if (item.caffeine) drinkCaffeine(state, item.caffeine, at, rules);
       if (action.type === 'treat') state.bond = clamp(state.bond + 1);
       break;
     }

@@ -22,6 +22,8 @@ export const home = {
   'home.stay.start': '🧓 Confier à {host}',
   'home.stay.confirm':
     'Confier {name} à {host} ? Tu ne pourras rien faire avec lui avant son retour.',
+  'home.effect.caffeine': '☕ Caféine {level}',
+  'home.effect.fatigue': '😩 Fatigue {level}',
   'home.farewell.album': 'Il restera dans ton album.',
   'home.bedtime': 'Coucher : de {start} h à {end} h',
   'home.bedtime_hint': '🌙 C’est l’heure du coucher : éteins la lumière',

@@ -24,6 +24,8 @@ export const home: Record<keyof typeof fr, string> = {
   'home.stay.start': '🧓 Leave with {host}',
   'home.stay.confirm':
     'Leave {name} with {host}? You will not be able to do anything with it until it is back.',
+  'home.effect.caffeine': '☕ Caffeine {level}',
+  'home.effect.fatigue': '😩 Fatigue {level}',
   'home.farewell.album': 'It will stay in your album.',
   'home.bedtime': 'Bedtime: {start}:00 to {end}:00',
   'home.bedtime_hint': '🌙 Bedtime: turn off the light',
