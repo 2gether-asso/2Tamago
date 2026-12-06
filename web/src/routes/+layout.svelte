@@ -162,6 +162,14 @@
         </a>
         <a class="who-name" href="/account">{t('account.link')}</a>
         <button class="link" onclick={logout}>{t('header.logout')}</button>
+        <a
+          class="icon-button guide"
+          href="/guide"
+          title={t('header.guide')}
+          aria-label={t('header.guide')}
+        >
+          ❓
+        </a>
         <button
           class="icon-button"
           onclick={() => (searchOpen = true)}
@@ -278,6 +286,9 @@
     padding: 0.25rem 0.6rem;
     font-size: 1.05rem;
     line-height: 1.3;
+  }
+  .guide {
+    text-decoration: none;
   }
   .lang {
     font-size: 0.8rem;
