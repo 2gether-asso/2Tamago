@@ -70,6 +70,9 @@ export interface GameRules {
   mischiefIntervalHours: number;
   /** A defiant pet only half listens: training progress is multiplied by this. */
   defiantTrainFactor: number;
+  /** Making peace with a defiant pet: the bond it gains, and the wait before the next try (game hours). */
+  reconcileBond: number;
+  reconcileCooldownHours: number;
   /**
    * The home screen offers help with discipline when it is below this and has not gone up for
    * `disciplineHelpHours` (game hours).
@@ -230,6 +233,8 @@ export const DEFAULT_RULES: GameRules = {
   defiantBond: 25,
   mischiefIntervalHours: 8,
   defiantTrainFactor: 0.5,
+  reconcileBond: 6,
+  reconcileCooldownHours: 4,
   disciplineHelpBelow: 25,
   disciplineHelpHours: 24,
   hygieneLossPerPoopPerHour: 4,

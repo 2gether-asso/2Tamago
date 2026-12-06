@@ -1,7 +1,7 @@
 import { getItem, isAccessory, isMedicine, isSnack, type ItemId } from './catalog.js';
 import { recordMeal } from './diet.js';
 import { drinkCaffeine } from './effects.js';
-import { isDefiant, tantrumDelay } from './maturity.js';
+import { isDefiant, reconcileReady, tantrumDelay } from './maturity.js';
 import { GameError } from './errors.js';
 import { alignToGrid, gameHours, type GameRules } from './rules.js';
 import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
@@ -93,6 +93,8 @@ export type OwnerAction =
   | { type: 'wake' }
   | { type: 'lights'; on: boolean }
   | { type: 'praise' }
+  /** Make peace with a defiant adult: time together that warms the bond (see `isDefiant`). */
+  | { type: 'reconcile' }
   | { type: 'scold' }
   | { type: 'caress' }
   /** The owner is busy with the pet (a mini game opens): it will not doze off for a while. */
@@ -348,6 +350,22 @@ export function applyAction(
       state.bond = clamp(state.bond + 1);
       // Rewarding a tantrum teaches the wrong lesson.
       if (state.tantrumSince !== null) add('discipline', -5);
+      break;
+    }
+    case 'reconcile': {
+      requireAwake();
+      if (!isDefiant(state, rules)) throw new GameError('not_defiant');
+      if (!reconcileReady(state, at, rules)) throw new GameError('reconcile_cooldown');
+      state.lastReconcileAt = at;
+      state.bond = clamp(state.bond + rules.reconcileBond);
+      add('happiness', 10);
+      // A pet that has just made up does not act out for a while.
+      if (state.nextMischiefAt !== undefined) {
+        state.nextMischiefAt = Math.max(
+          state.nextMischiefAt,
+          at + gameHours(rules, rules.mischiefIntervalHours),
+        );
+      }
       break;
     }
     case 'scold': {
