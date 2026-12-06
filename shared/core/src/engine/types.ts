@@ -178,6 +178,11 @@ export interface PetState {
   lastWish?: WishId | null;
 
   /** Age (in game days) of the last birthday party. Absent = never celebrated. */
+  /**
+   * When the discipline last went up (real ms): the web app offers help when it has not for a
+   * long while and stays low (see `needsDisciplineHelp`). Absent = never.
+   */
+  disciplineRaisedAt?: number;
   /** Wishes granted and faded over its life: the admin's measure of whether wishes are noise. */
   wishTally?: { granted: number; faded: number };
   celebratedAge?: number;

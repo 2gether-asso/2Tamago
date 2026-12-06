@@ -99,6 +99,9 @@ export const home: Record<keyof typeof fr, string> = {
   'walk.ok': 'Great!',
 
   'home.bowl': 'Bowl: {count}/{max}',
+  'home.discipline_help':
+    '{name}’s discipline is stagnating: it only goes up when you scold it during a tantrum, or train it. One scolding by mistake is not enough, it takes a habit.',
+  'home.discipline_help_link': 'Read the guide',
   'home.bowl_hint':
     'A filled bowl feeds {name} by itself when it gets hungry while you are away. Each ration costs {price} 🪙.',
   'home.tuck_in_hint':

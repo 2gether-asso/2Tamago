@@ -27,6 +27,7 @@ export const shell = {
   'search.retired': 'retraité',
   'search.close': 'Fermer',
 
+  'header.guide': 'Guide du jeu',
   'header.coins': 'Pièces',
   'header.logout': 'Déconnexion',
 } as const;

@@ -29,6 +29,7 @@ export const shell: Record<keyof typeof fr, string> = {
   'search.retired': 'retired',
   'search.close': 'Close',
 
+  'header.guide': 'Game guide',
   'header.coins': 'Coins',
   'header.logout': 'Log out',
 };

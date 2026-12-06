@@ -97,6 +97,9 @@ export const home = {
   'walk.ok': 'Super !',
 
   'home.bowl': 'Gamelle : {count}/{max}',
+  'home.discipline_help':
+    'La discipline de {name} stagne : elle ne monte que si on le gronde pendant un caprice, ou qu’on le dresse. Un seul « gronder » par erreur ne suffit pas, c’est une habitude à prendre.',
+  'home.discipline_help_link': 'Lire le guide',
   'home.bowl_hint':
     'Une gamelle remplie nourrit {name} tout seul quand il a faim pendant ton absence. Chaque ration coûte {price} 🪙.',
   'home.tuck_in_hint':

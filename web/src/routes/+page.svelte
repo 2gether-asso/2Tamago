@@ -23,6 +23,7 @@
     WEATHER_EFFECTS,
     weatherAt,
     zoneOpenTo,
+    needsDisciplineHelp,
     trickLevel,
     type ItemId,
     type Illness,
@@ -135,6 +136,9 @@
   let present = $derived(game.rules && pet && free ? presentReady(pet, now, game.rules) : false);
   /** What it wishes for, while there is still time to grant it. */
   let wish = $derived(pet?.wish && pet.wish.until > now && !away ? pet.wish : null);
+  let disciplineHelp = $derived(
+    game.rules && pet ? needsDisciplineHelp(pet, now, game.rules) : false,
+  );
   let bowlMax = $derived(game.rules?.bowlCapacity ?? 2);
   let snacks = $derived(
     (Object.entries(game.inventory) as [ItemId, number][]).filter(
@@ -384,7 +388,12 @@
           />
           <StatBar icon="💞" label={t('stat.bond')} value={pet.bond} />
         </div>
-        <p class="muted">🎓 {t('stat.discipline.hint')}</p>
+        {#if disciplineHelp}
+          <p class="help">
+            🎓 {t('home.discipline_help', { name: pet.name })}
+            <a href="/guide#discipline">{t('home.discipline_help_link')}</a>
+          </p>
+        {/if}
         {#if game.rules}
           {@const diet = dietOf(pet, game.rules)}
           <p class="diet" title={t(`diet.${diet}.hint`)}>
@@ -752,6 +761,11 @@
 {/if}
 
 <style>
+  .help {
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-md);
+    background: rgb(var(--accent-rgb) / 0.1);
+  }
   .tabs {
     display: flex;
     gap: 0.4rem;

@@ -17,6 +17,7 @@ import { account } from './account.ts';
 import { rpg } from './rpg.ts';
 import { work } from './work.ts';
 import { room } from './room.ts';
+import { guide } from './guide.ts';
 
 /** French: the reference language. */
 export const fr = {
@@ -39,4 +40,5 @@ export const fr = {
   ...rpg,
   ...work,
   ...room,
+  ...guide,
 } as const;
