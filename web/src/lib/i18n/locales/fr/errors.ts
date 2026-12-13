@@ -28,6 +28,7 @@ export const errors = {
   'error.too_tired': 'Il est trop fatigué.',
   'error.too_hungry': 'Il a trop faim pour ça.',
   'error.unknown_item': 'Objet inconnu.',
+  'error.unknown_style': 'Apparence inconnue.',
   'error.not_elder': 'Seul un compagnon âgé peut prendre sa retraite.',
   'error.not_night': 'Ce n’est pas encore l’heure du coucher.',
   'error.on_vacation': 'Il est en vacances : il faut d’abord le faire revenir.',
