@@ -1,8 +1,9 @@
 <script lang="ts">
   import {
     DECOR_IDS,
+    isAccessory,
     ITEMS,
-    ROOM_LIMITS,
+    type ItemId,
     type DecorId,
     type DecorSlot,
     type Room,
@@ -24,7 +25,13 @@
   let walls = $derived(owned('wall'));
   let floors = $derived(owned('floor'));
   let props = $derived(owned('prop'));
-  let nothing = $derived(walls.length + floors.length + props.length === 0);
+  let accessories = $derived(
+    (Object.entries(game.inventory) as [ItemId, number][]).filter(
+      ([id, n]) => n > 0 && isAccessory(id),
+    ),
+  );
+  let maxProps = $derived(game.rules?.maxRoomProps ?? 0);
+  let nothing = $derived(walls.length + floors.length + props.length + accessories.length === 0);
 
   let changed = $derived(
     draft.wall !== game.room.wall ||
@@ -35,7 +42,7 @@
   function toggleProp(id: DecorId) {
     draft.props = draft.props.includes(id)
       ? draft.props.filter((p) => p !== id)
-      : [...draft.props, id].slice(0, ROOM_LIMITS.maxProps);
+      : [...draft.props, id].slice(0, maxProps);
   }
 
   async function save() {
@@ -115,16 +122,31 @@
     {/if}
 
     {#if props.length > 0}
-      <h2>{t('room.props', { count: draft.props.length, max: ROOM_LIMITS.maxProps })}</h2>
+      <h2>{t('room.props', { count: draft.props.length, max: maxProps })}</h2>
       <div class="choices">
         {#each props as id (id)}
           {@const placed = draft.props.includes(id)}
           <button
             aria-pressed={placed}
-            disabled={!placed && draft.props.length >= ROOM_LIMITS.maxProps}
+            disabled={!placed && draft.props.length >= maxProps}
             onclick={() => toggleProp(id)}
           >
             {DECOR_ICON[id]}
+            {itemLabel(id)}
+          </button>
+        {/each}
+      </div>
+    {/if}
+
+    {#if pet && accessories.length > 0}
+      <h2>{t('room.accessories')}</h2>
+      <div class="choices">
+        {#each accessories as [id] (id)}
+          <button
+            aria-pressed={pet?.equipped === id}
+            disabled={game.busy}
+            onclick={() => game.act({ type: 'equip', item: pet?.equipped === id ? null : id })}
+          >
             {itemLabel(id)}
           </button>
         {/each}
