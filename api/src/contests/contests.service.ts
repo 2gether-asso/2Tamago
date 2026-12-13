@@ -326,6 +326,7 @@ function toDto(row: RankedRow, viewerId: string, votedByMe: boolean): ContestEnt
     color: state.color,
     traits: state.stage === 'egg' ? null : traitsOf(state),
     equipped: state.equipped,
+    outfit: state.outfit ?? null,
     mood: moodOf(state),
     score: row.score,
     tiebreak: row.tiebreak,

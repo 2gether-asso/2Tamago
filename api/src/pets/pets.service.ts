@@ -206,7 +206,7 @@ export class PetsService {
       if (spent !== undefined) {
         if (!(await this.players.takeItem(tx, playerId, spent))) throw missingItem();
       }
-      if (action.type === 'equip' && action.item !== null) {
+      if ((action.type === 'equip' || action.type === 'dress') && action.item !== null) {
         if (!(await this.players.hasItem(tx, playerId, action.item))) throw missingItem();
       }
       const reward = action.type === 'play' ? 2 : action.type === 'train' ? 1 : 0;
