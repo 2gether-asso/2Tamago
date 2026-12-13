@@ -56,6 +56,8 @@ Avec `DISCORD_WEBHOOK_URL`, l'API publie dans un salon, sans bot :
 | Retraite d'un compagnon                                | 🏡 **Pompon**, le compagnon de **Ada**, part à la retraite après une belle vie.               |
 | **Première** rencontre en promenade entre deux joueurs | 🤝 **Pompon** (Ada) et **Caillou** (Bob) se sont croisés en promenade pour la première fois ! |
 
+Un compagnon délaissé que personne n'ouvre plus n'attend pas la prochaine visite de son propriétaire pour partir : un balayage en arrière-plan (`DepartureSweeper`, une fois par minute) enregistre son départ, qui est alors annoncé.
+
 Ce qui n'est **pas** annoncé, pour que le salon reste lisible : les rencontres suivantes entre les mêmes joueurs, et tout le reste de la vie des compagnons.
 
 - **Créer le webhook** : paramètres du salon, Intégrations, Webhooks, Nouveau webhook, copier l'adresse dans `DISCORD_WEBHOOK_URL`. Sans la variable, rien n'est envoyé.
