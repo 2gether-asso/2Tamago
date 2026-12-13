@@ -1,4 +1,4 @@
-import { getItem, isAccessory, isMedicine, isSnack, type ItemId } from './catalog.js';
+import { getItem, isAccessory, isClothing, isMedicine, isSnack, type ItemId } from './catalog.js';
 import { recordMeal } from './diet.js';
 import { drinkCaffeine } from './effects.js';
 import { isDefiant, reconcileReady, tantrumDelay } from './maturity.js';
@@ -108,6 +108,8 @@ export type OwnerAction =
   /** A job: the server pays it (see `petWage`) and keeps the cooldown; not sent by clients. */
   | { type: 'work' }
   | { type: 'equip'; item: ItemId | null }
+  /** Put on a piece of clothing, or take it off (`null`). */
+  | { type: 'dress'; item: ItemId | null }
   | { type: 'retire' }
   | { type: 'startVacation' }
   /** A vacation with a retired companion of the owner (the server checks `host`). */
@@ -462,6 +464,11 @@ export function applyAction(
     case 'equip': {
       if (action.item !== null && !isAccessory(action.item)) throw new GameError('unknown_item');
       state.equipped = action.item;
+      break;
+    }
+    case 'dress': {
+      if (action.item !== null && !isClothing(action.item)) throw new GameError('unknown_item');
+      state.outfit = action.item;
       break;
     }
     case 'retire': {

@@ -49,6 +49,15 @@ export interface AccessoryItem {
   forSale?: boolean;
 }
 
+/** Clothes: worn on the body, next to the accessory (the pet's `outfit`). Kept once. */
+export interface ClothingItem {
+  kind: 'clothing';
+  id: string;
+  price: number;
+  /** `false`: only found on walks, never sold. */
+  forSale?: boolean;
+}
+
 /** Where a piece of decoration goes in a room: the wall, the floor, or standing in the room. */
 export type DecorSlot = 'wall' | 'floor' | 'prop';
 
@@ -62,7 +71,7 @@ export interface DecorItem {
   forSale?: boolean;
 }
 
-export type Item = SnackItem | MealItem | MedicineItem | AccessoryItem | DecorItem;
+export type Item = SnackItem | MealItem | MedicineItem | AccessoryItem | ClothingItem | DecorItem;
 
 export const ITEMS = {
   cookie: {
@@ -187,6 +196,11 @@ export const ITEMS = {
   cat_ears: { kind: 'accessory', id: 'cat_ears', price: 90 },
   headphones: { kind: 'accessory', id: 'headphones', price: 150 },
   scarf: { kind: 'accessory', id: 'scarf', price: 70 },
+  // Clothes.
+  tshirt: { kind: 'clothing', id: 'tshirt', price: 90 },
+  overalls: { kind: 'clothing', id: 'overalls', price: 130 },
+  cape: { kind: 'clothing', id: 'cape', price: 160 },
+  kimono: { kind: 'clothing', id: 'kimono', price: 220 },
   // Room decoration: wallpapers, floors and things to stand in the room.
   wall_stars: { kind: 'decor', id: 'wall_stars', price: 60, slot: 'wall' },
   wall_meadow: { kind: 'decor', id: 'wall_meadow', price: 60, slot: 'wall' },
@@ -211,6 +225,10 @@ export type ItemId = keyof typeof ITEMS;
 export type SnackId = { [K in ItemId]: (typeof ITEMS)[K] extends SnackItem ? K : never }[ItemId];
 export type AccessoryId = {
   [K in ItemId]: (typeof ITEMS)[K] extends AccessoryItem ? K : never;
+}[ItemId];
+
+export type ClothingId = {
+  [K in ItemId]: (typeof ITEMS)[K] extends ClothingItem ? K : never;
 }[ItemId];
 
 export type DecorId = { [K in ItemId]: (typeof ITEMS)[K] extends DecorItem ? K : never }[ItemId];
@@ -248,15 +266,19 @@ export function isAccessory(id: string): id is AccessoryId {
   return getItem(id)?.kind === 'accessory';
 }
 
+export function isClothing(id: string): id is ClothingId {
+  return getItem(id)?.kind === 'clothing';
+}
+
 export function isDecor(id: string): id is DecorId {
   return getItem(id)?.kind === 'decor';
 }
 
 export const DECOR_IDS = ITEM_IDS.filter(isDecor);
 
-/** Kept once: owning a second one brings nothing (accessories and decoration). */
+/** Kept once: owning a second one brings nothing (accessories, clothes and decoration). */
 export function isUnique(id: string): boolean {
-  return isAccessory(id) || isDecor(id);
+  return isAccessory(id) || isClothing(id) || isDecor(id);
 }
 
 /** Species names are proper names: the same in every language. */

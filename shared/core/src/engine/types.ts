@@ -162,6 +162,8 @@ export interface PetState {
   lastPraiseAt?: number | null;
 
   equipped: string | null;
+  /** The clothes worn (see `ClothingItem`). Absent (or null) = none. */
+  outfit?: string | null;
 
   /** The owner switched the lights off for the night. Absent (or false) = lights on. */
   lightsOff?: boolean;
