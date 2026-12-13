@@ -183,6 +183,10 @@ export const ITEMS = {
   hat: { kind: 'accessory', id: 'hat', price: 80 },
   glasses: { kind: 'accessory', id: 'glasses', price: 120 },
   crown: { kind: 'accessory', id: 'crown', price: 300 },
+  party_hat: { kind: 'accessory', id: 'party_hat', price: 60 },
+  cat_ears: { kind: 'accessory', id: 'cat_ears', price: 90 },
+  headphones: { kind: 'accessory', id: 'headphones', price: 150 },
+  scarf: { kind: 'accessory', id: 'scarf', price: 70 },
   // Room decoration: wallpapers, floors and things to stand in the room.
   wall_stars: { kind: 'decor', id: 'wall_stars', price: 60, slot: 'wall' },
   wall_meadow: { kind: 'decor', id: 'wall_meadow', price: 60, slot: 'wall' },

@@ -214,7 +214,17 @@ describe('items found on walks', () => {
     ]) {
       expect(isForSale(id), id).toBe(false);
     }
-    for (const id of ['cookie', 'cake', 'ribbon', 'crown']) expect(isForSale(id), id).toBe(true);
+    for (const id of [
+      'cookie',
+      'cake',
+      'ribbon',
+      'crown',
+      'party_hat',
+      'cat_ears',
+      'headphones',
+      'scarf',
+    ])
+      expect(isForSale(id), id).toBe(true);
     expect(isForSale('nothing')).toBe(false);
     for (const item of Object.values(ITEMS)) expect(item.price).toBeGreaterThan(0);
   });
@@ -224,5 +234,23 @@ describe('items found on walks', () => {
     for (const item of Object.values(ITEMS)) {
       if (!isForSale(item.id)) expect(found.has(item.id as never), item.id).toBe(true);
     }
+  });
+});
+
+describe('accessories', () => {
+  it('can all be worn, sold, and are not decoration', () => {
+    const rules = withRules();
+    const egg = createPet({ name: 'Pompon', species: 'mochi', color: 120, now: 0 }, rules);
+    const pet = simulate(egg, gameHours(rules, 6), rules).state;
+    for (const id of ['party_hat', 'cat_ears', 'headphones', 'scarf']) {
+      expect(getItem(id)?.kind, id).toBe('accessory');
+      expect(
+        applyAction(pet, { type: 'equip', item: id as never }, pet.simulatedAt, rules).state
+          .equipped,
+      ).toBe(id);
+    }
+    expect(() =>
+      applyAction(pet, { type: 'equip', item: 'plant' }, pet.simulatedAt, rules),
+    ).toThrow(GameError);
   });
 });
