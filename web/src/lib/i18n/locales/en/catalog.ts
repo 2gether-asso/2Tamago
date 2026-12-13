@@ -40,6 +40,13 @@ export const catalog: Record<keyof typeof fr, string> = {
   'item.lamp': 'Lamp',
   'item.cushion': 'Cushion',
   'item.fishbowl': 'Fishbowl',
+  'item.wall_sunset': 'Sunset wallpaper',
+  'item.wall_candy': 'Candy wallpaper',
+  'item.floor_grass': 'Grass floor',
+  'item.floor_checker': 'Checkered floor',
+  'item.bookshelf': 'Bookshelf',
+  'item.teddy': 'Teddy bear',
+  'item.globe': 'Globe',
 
   'stage.egg': 'Egg',
   'stage.baby': 'Baby',

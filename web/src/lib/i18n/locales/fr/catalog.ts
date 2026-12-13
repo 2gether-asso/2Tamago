@@ -38,6 +38,13 @@ export const catalog = {
   'item.lamp': 'Lampe',
   'item.cushion': 'Coussin',
   'item.fishbowl': 'Bocal à poissons',
+  'item.wall_sunset': 'Papier peint coucher de soleil',
+  'item.wall_candy': 'Papier peint bonbon',
+  'item.floor_grass': 'Pelouse',
+  'item.floor_checker': 'Carrelage damier',
+  'item.bookshelf': 'Bibliothèque',
+  'item.teddy': 'Ours en peluche',
+  'item.globe': 'Globe terrestre',
 
   'stage.egg': 'Œuf',
   'stage.baby': 'Bébé',
