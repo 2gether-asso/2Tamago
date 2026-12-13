@@ -7,8 +7,8 @@ export const work = {
   'work.player.text': 'Caisse du marché : {rounds} calculs, {coins} pièces par bonne réponse.',
   'work.player.start': 'Commencer',
   'work.question': 'Question {round} / {total} — score : {score}',
-  'work.change_prompt':
-    'Un client paie {price} avec un billet de {given} : combien faut-il rendre ?',
+  'work.basket_prompt': 'Le client passe à la caisse : combien doit-il payer ?',
+  'work.basket_line': '{qty} × {price}',
   'work.count_prompt': 'Combien y a-t-il de {target} sur l’étagère ?',
   'work.final': 'Score : {score} / {total}',
   'work.submit': 'Encaisser',
