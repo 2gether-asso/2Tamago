@@ -5,6 +5,7 @@ export const room = {
   'room.hint':
     'La décoration et les accessoires s’achètent à la boutique. La décoration se voit chez toi, en visite et sur ton profil ; l’accessoire équipé se porte tout de suite.',
   'room.accessories': 'Accessoires',
+  'room.clothes': 'Vêtements',
   'room.wall': 'Mur',
   'room.floor': 'Sol',
   'room.props': 'Objets ({count}/{max})',

@@ -63,6 +63,7 @@
         traits={entry.traits}
         mood={entry.mood}
         equipped={entry.equipped}
+        outfit={entry.outfit}
         size={64}
       />
     </a>

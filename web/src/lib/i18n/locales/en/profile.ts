@@ -22,6 +22,7 @@ export const profile: Record<keyof typeof fr, string> = {
   'profile.egg': 'Its egg has not hatched yet…',
   'profile.tricks': 'Tricks learned',
   'profile.equipped': 'Wearing: {item}',
+  'profile.outfit': 'Outfit: {item}',
   'profile.visit': 'Pay a visit',
   'profile.follow': '☆ Add to favorites',
   'profile.unfollow': '★ Remove from favorites',

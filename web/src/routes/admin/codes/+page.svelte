@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isAccessory, ITEM_IDS, type ItemId } from '@2tamago/core';
+  import { isUnique, ITEM_IDS, type ItemId } from '@2tamago/core';
   import type { GiftCodeDto } from '@2tamago/core/contracts';
   import { api } from '#lib/api.ts';
   import { game } from '#lib/game.svelte.ts';
@@ -35,7 +35,7 @@
   );
 
   function addItem() {
-    items = { ...items, [pick]: isAccessory(pick) ? 1 : quantity };
+    items = { ...items, [pick]: isUnique(pick) ? 1 : quantity };
   }
   function removeItem(id: ItemId) {
     const rest = { ...items };
@@ -115,7 +115,7 @@
           bind:value={quantity}
           min="1"
           max="20"
-          disabled={isAccessory(pick)}
+          disabled={isUnique(pick)}
           aria-label={t('admin.codes.quantity')}
         />
         <button type="button" disabled={Object.keys(items).length >= 4} onclick={addItem}>

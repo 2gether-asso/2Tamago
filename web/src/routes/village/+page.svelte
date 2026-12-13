@@ -36,6 +36,7 @@
             traits={pet.traits}
             mood={pet.mood}
             equipped={pet.equipped}
+            outfit={pet.outfit}
             size={110}
           />
           <strong>

@@ -184,6 +184,7 @@
             traits={pet.traits}
             mood={profile.pet.mood}
             equipped={pet.equipped}
+            outfit={pet.outfit}
             size={240}
           />
         </RoomScene>
@@ -200,6 +201,9 @@
           {temperamentLabel(pet.traits.temperament)}
           <span class="muted">· {temperamentHint(pet.traits.temperament)}</span>
         </p>
+      {/if}
+      {#if pet.outfit && pet.outfit in ITEMS}
+        <p class="muted">{t('profile.outfit', { item: itemLabel(pet.outfit as ItemId) })}</p>
       {/if}
       {#if pet.equipped && pet.equipped in ITEMS}
         <p class="muted">{t('profile.equipped', { item: itemLabel(pet.equipped as ItemId) })}</p>

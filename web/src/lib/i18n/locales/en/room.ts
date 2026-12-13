@@ -7,6 +7,7 @@ export const room: Record<keyof typeof fr, string> = {
   'room.hint':
     'Decoration and accessories are bought in the shop. Decoration shows at home, to visitors and on your profile; the equipped accessory is worn right away.',
   'room.accessories': 'Accessories',
+  'room.clothes': 'Clothes',
   'room.wall': 'Wall',
   'room.floor': 'Floor',
   'room.props': 'Objects ({count}/{max})',

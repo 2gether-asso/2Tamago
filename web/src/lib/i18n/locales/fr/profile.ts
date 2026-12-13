@@ -20,6 +20,7 @@ export const profile = {
   'profile.egg': 'Son œuf n’a pas encore éclos…',
   'profile.tricks': 'Tours appris',
   'profile.equipped': 'Accessoire : {item}',
+  'profile.outfit': 'Tenue : {item}',
   'profile.visit': 'Rendre visite',
   'profile.follow': '☆ Ajouter aux favoris',
   'profile.unfollow': '★ Retirer des favoris',

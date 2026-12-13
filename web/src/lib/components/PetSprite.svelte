@@ -11,6 +11,7 @@
     traits?: PetTraits | null;
     mood: Mood;
     equipped?: string | null;
+    outfit?: string | null;
     size?: number;
     /** Called when the player strokes the pet long enough (pointer moves on it). */
     oncaress?: () => void;
@@ -24,6 +25,7 @@
     traits = null,
     mood,
     equipped = null,
+    outfit = null,
     size = 220,
     oncaress,
   }: Props = $props();
@@ -432,6 +434,47 @@
             d="M 150 64 l 4 10 l 10 4 l -10 4 l -4 10 l -4 -10 l -10 -4 l 10 -4 z"
             fill="hsl(48 95% 60%)"
           />
+        {/if}
+
+        <!-- Clothes, over the body and under the accessory -->
+        {#if outfit === 'tshirt'}
+          <path
+            d="M 66 156 Q 100 166 134 156 L 138 182 Q 100 190 62 182 Z"
+            fill="hsl(200 75% 60%)"
+            stroke={line}
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 88 172 l 6 -6 l 6 6 l 6 -6 l 6 6"
+            fill="none"
+            stroke="white"
+            stroke-width="3"
+          />
+        {:else if outfit === 'overalls'}
+          <g fill="hsl(215 60% 48%)" stroke={line} stroke-width="3" stroke-linejoin="round">
+            <path d="M 70 162 h 60 l 6 20 Q 100 190 64 182 Z" />
+            <path d="M 78 162 l -2 -14 h 8 l 4 14 z M 122 162 l 2 -14 h -8 l -4 14 z" />
+          </g>
+          <circle cx="100" cy="174" r="3" fill="hsl(48 95% 62%)" />
+        {:else if outfit === 'cape'}
+          <path
+            d="M 66 150 Q 100 160 134 150 L 152 190 Q 100 176 48 190 Z"
+            fill="hsl(350 70% 50%)"
+            stroke={line}
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+          <circle cx="100" cy="156" r="5" fill="hsl(48 95% 60%)" stroke={line} stroke-width="2" />
+        {:else if outfit === 'kimono'}
+          <g stroke={line} stroke-width="3" stroke-linejoin="round">
+            <path
+              d="M 64 154 Q 100 166 136 154 L 142 188 Q 100 196 58 188 Z"
+              fill="hsl(280 50% 55%)"
+            />
+            <path d="M 92 160 L 112 190 L 120 188 L 104 160 Z" fill="hsl(280 50% 70%)" />
+            <rect x="62" y="170" width="76" height="9" fill="hsl(48 90% 58%)" />
+          </g>
         {/if}
 
         <!-- Accessories -->
