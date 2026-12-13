@@ -126,6 +126,11 @@ export interface PetState {
   diet?: FoodGroup[];
   /** Hours of exposure to sickness factors, see `sicknessThresholdHours`. */
   sicknessPressure: number;
+  /**
+   * Hidden neglect meter (game hours, see `neglectLeaveHours`): grows while a need has been left
+   * unattended past the grace period, shrinks once the pet is looked after. Absent = 0.
+   */
+  neglect?: number;
 
   careMistakes: number;
   /** Care mistakes made during the current stage, used to pick the next form. */

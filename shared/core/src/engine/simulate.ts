@@ -134,6 +134,8 @@ function tick(state: PetState, t: number, rules: GameRules, events: PetEvent[]):
   health(state, t, dtH, rules, events);
   if (state.status !== 'alive') return;
   careMistakes(state, t, rules, events);
+  neglect(state, t, dtH, rules, events);
+  if (state.status !== 'alive') return;
   tantrum(state, t, rules, events);
   wishTick(state, t, rules, events);
   mischiefTick(state, t, rules, events);
@@ -317,7 +319,7 @@ function health(
       state.status = 'gone';
       state.endedAt = t;
       state.asleep = false;
-      events.push({ type: 'departed', at: t });
+      events.push({ type: 'departed', at: t, data: { cause: 'health' } });
     } else {
       s.health = 1;
     }
@@ -346,6 +348,31 @@ function careMistakes(state: PetState, t: number, rules: GameRules, events: PetE
       events.push({ type: 'care_mistake', at: t, data: { need } });
     }
   }
+}
+
+/**
+ * The hidden neglect meter: every need left unattended past the grace period feeds it, care
+ * drains it. Full, the pet gives up and leaves, whatever its health.
+ */
+function neglect(
+  state: PetState,
+  t: number,
+  dtH: number,
+  rules: GameRules,
+  events: PetEvent[],
+): void {
+  if (rules.neglectLeaveHours <= 0) return;
+  const ignored = Object.values(state.needs).filter((tracker) => tracker?.counted).length;
+  const before = state.neglect ?? 0;
+  state.neglect =
+    ignored > 0
+      ? before + ignored * dtH
+      : Math.max(0, before - rules.neglectRecoveryPerHour * dtH);
+  if (state.neglect < rules.neglectLeaveHours || !rules.departureEnabled) return;
+  state.status = 'gone';
+  state.endedAt = t;
+  state.asleep = false;
+  events.push({ type: 'departed', at: t, data: { cause: 'neglect' } });
 }
 
 function tantrum(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
