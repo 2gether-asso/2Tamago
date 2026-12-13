@@ -20,6 +20,7 @@ import { and, eq, gt, gte, sql } from 'drizzle-orm';
 import { AnnouncementService } from '../announcements/announcement.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { EventsService } from '../events/events.service.js';
+import { GameRulesService } from '../game/game-rules.service.js';
 import { Clock, dayOf } from '../common/clock.js';
 import { AppConfig } from '../config/app-config.js';
 import type { Database, Executor } from '../database/database.js';
@@ -45,6 +46,7 @@ export class PlayersService {
     private readonly activity: ActivityService,
     private readonly announcements: AnnouncementService,
     private readonly events: EventsService,
+    private readonly rules: GameRulesService,
   ) {}
 
   async upsertFromLogin(input: {
@@ -195,13 +197,13 @@ export class PlayersService {
   async room(executor: Executor, playerId: string): Promise<Room> {
     const player = await this.get(executor, playerId);
     const owned = await this.inventory(executor, playerId);
-    return visibleRoom(player.room, (id) => (owned[id] ?? 0) > 0);
+    return visibleRoom(player.room, (id) => (owned[id] ?? 0) > 0, this.rules.current);
   }
 
   /** Replaces the whole room: it can only hold decoration of the right place the player owns. */
   async setRoom(playerId: string, room: RoomBody): Promise<Room> {
     const owned = await this.inventory(this.db, playerId);
-    const problem = roomProblem(room, (id: DecorId) => (owned[id] ?? 0) > 0);
+    const problem = roomProblem(room, (id: DecorId) => (owned[id] ?? 0) > 0, this.rules.current);
     if (problem === 'not_owned') {
       throw new ConflictException({ statusCode: 409, code: 'room_not_owned' });
     }
