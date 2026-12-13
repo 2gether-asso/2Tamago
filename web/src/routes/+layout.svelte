@@ -6,6 +6,7 @@
   import FeedbackModal from '#lib/components/FeedbackModal.svelte';
   import EventsBanner from '#lib/components/EventsBanner.svelte';
   import SearchModal from '#lib/components/SearchModal.svelte';
+  import PlacesNav from '#lib/components/PlacesNav.svelte';
   import InstallPrompt from '#lib/components/InstallPrompt.svelte';
   import { events } from '#lib/events.svelte.ts';
   import Toasts from '#lib/components/Toasts.svelte';
@@ -58,13 +59,19 @@
   let section = $derived(sectionOf(page.url.pathname));
   /** Sections with their own navigation: the menu entry is one tap away, no extra link back. */
   const OWN_NAV = new Set(['/admin']);
+  /** Pages with the places tabs (village, residence, airport, album): they replace the back link. */
+  const PLACES_PAGES = new Set(['/village', '/village/retired', '/airport', '/album']);
   /** Sub-pages get a way back to the page of their menu entry. */
   let back = $derived(
     page.url.pathname !== section &&
+      !PLACES_PAGES.has(page.url.pathname) &&
       !OWN_NAV.has(section) &&
       nav.find((item) => item.href === section)
       ? section
       : null,
+  );
+  let places = $derived(
+    PLACES_PAGES.has(page.url.pathname) || page.url.pathname.startsWith('/album/'),
   );
   let backItem = $derived(nav.find((item) => item.href === back));
 
@@ -210,6 +217,7 @@
       </div>
     {:else if game.loaded}
       <EventsBanner />
+      {#if places}<PlacesNav />{/if}
       {#if back && backItem}
         <a class="back" href={back}>← {t(backItem.label)}</a>
       {/if}

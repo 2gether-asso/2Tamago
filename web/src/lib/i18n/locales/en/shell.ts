@@ -12,6 +12,9 @@ export const shell: Record<keyof typeof fr, string> = {
   'nav.sheet': 'Sheet',
   'nav.album': 'Album',
   'nav.admin': 'Admin',
+  'nav.places': 'Village places',
+  'nav.residence': 'Senior Residence',
+  'nav.airport': 'Airport',
 
   'theme.system': 'Automatic theme',
   'theme.light': 'Day theme',

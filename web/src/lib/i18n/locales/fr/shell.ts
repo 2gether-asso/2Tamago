@@ -10,6 +10,9 @@ export const shell = {
   'nav.sheet': 'Fiche',
   'nav.album': 'Album',
   'nav.admin': 'Admin',
+  'nav.places': 'Lieux du village',
+  'nav.residence': 'Résidence Senior',
+  'nav.airport': 'Aéroport',
 
   'theme.system': 'Thème automatique',
   'theme.light': 'Thème jour',
