@@ -199,6 +199,14 @@ export interface GameRules {
   stayBonusHappiness: number;
   stayBonusDiscipline: number;
   stayBonusBond: number;
+  /**
+   * A companion is frozen as it is when it retires. If it was neglected then (sick, a need left
+   * unattended, or satiety / happiness / hygiene / health under `retireWellbeingMin`), its
+   * happiness, health, discipline, bond and longevity are multiplied by `retireNeglectFactor`,
+   * and it passes on that share of what it would have (heirloom, stay bonus).
+   */
+  retireWellbeingMin: number;
+  retireNeglectFactor: number;
   /** After a vacation, this long (game hours) before the next one can start. */
   vacationCooldownHours: number;
   /** Minimum real seconds between two effective caresses. */
@@ -331,6 +339,8 @@ export const DEFAULT_RULES: GameRules = {
   stayBonusHappiness: 25,
   stayBonusDiscipline: 8,
   stayBonusBond: 3,
+  retireWellbeingMin: 40,
+  retireNeglectFactor: 0.5,
   vacationCooldownHours: 24 * 7,
   caressCooldownSeconds: 15,
   playMaxCharges: 3,

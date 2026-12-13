@@ -186,6 +186,10 @@ export interface PetState {
    * vacation (`stayMaxHours`). The API checks the host; the engine only keeps it. Absent = none.
    */
   vacationHost?: string | null;
+  /** Whether the host of the current stay retired neglected (see `retireNeglectFactor`). */
+  vacationHostNeglected?: boolean;
+  /** Retired while neglected: its stats and traits took the malus, and it passes on less. */
+  retiredNeglected?: boolean;
 
   /** What the pet wishes for right now (see `wishes.ts`). Absent (or null) = nothing. */
   wish?: Wish | null;

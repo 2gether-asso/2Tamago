@@ -75,13 +75,16 @@ export function endVacation(
   // A long enough stay with a retired companion does the pet good (a plain vacation does not).
   const stayBonus = !!state.vacationHost && away >= gameHours(rules, rules.stayBonusMinHours);
   if (stayBonus) {
-    state.stats.happiness = clamp(state.stats.happiness + rules.stayBonusHappiness);
-    state.stats.discipline = clamp(state.stats.discipline + rules.stayBonusDiscipline);
-    state.bond = clamp(state.bond + rules.stayBonusBond);
+    // A host that retired neglected passes on less.
+    const share = state.vacationHostNeglected ? rules.retireNeglectFactor : 1;
+    state.stats.happiness = clamp(state.stats.happiness + rules.stayBonusHappiness * share);
+    state.stats.discipline = clamp(state.stats.discipline + rules.stayBonusDiscipline * share);
+    state.bond = clamp(state.bond + rules.stayBonusBond * share);
   }
   state.simulatedAt = Math.max(state.simulatedAt, alignToGrid(rules, at));
   state.vacationSince = null;
   state.vacationHost = null;
+  state.vacationHostNeglected = undefined;
   state.vacationEndedAt = at;
   events.push({
     type: 'vacation_ended',
