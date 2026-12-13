@@ -14,6 +14,7 @@ import {
   type GameRules,
   type Heirloom,
   type MissionSignal,
+  type PetAction,
   type PetEvent,
   type PetState,
 } from '@2tamago/core';
@@ -179,16 +180,19 @@ export class PetsService {
     const notices: Notice[] = [];
     const result = await this.mutate(eq(pets.ownerId, playerId), async (state, now, tx, row) => {
       // A stay is hosted by one of the owner's own retired companions.
+      let engineAction: PetAction = action;
       if (action.type === 'startStay') {
         const [host] = await tx
-          .select({ id: pets.id })
+          .select({ id: pets.id, state: pets.state })
           .from(pets)
           .where(
             and(eq(pets.id, action.host), eq(pets.ownerId, playerId), eq(pets.status, 'retired')),
           );
         if (!host) throw new ConflictException({ statusCode: 409, code: 'invalid_host' });
+        // A host that retired neglected passes on less (the client does not say it).
+        engineAction = { ...action, hostNeglected: !!host.state.retiredNeglected };
       }
-      const change = applyAction(state, action, now, this.rules);
+      const change = applyAction(state, engineAction, now, this.rules);
       // Simple rations are not free: the owner pays (and the engine refused first if the pet
       // was not hungry, so a refused action costs nothing).
       const price = actionCoinCost(state, action, this.rules);
