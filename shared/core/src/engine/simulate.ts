@@ -134,6 +134,7 @@ function tick(state: PetState, t: number, rules: GameRules, events: PetEvent[]):
   health(state, t, dtH, rules, events);
   if (state.status !== 'alive') return;
   careMistakes(state, t, rules, events);
+  sickReminder(state, t, rules, events);
   neglect(state, t, dtH, rules, events);
   if (state.status !== 'alive') return;
   tantrum(state, t, rules, events);
@@ -287,6 +288,7 @@ function sickness(
     state.illness = illnessFor(filth, hunger, excess);
     state.medicineDoses = 0;
     state.sicknessPressure = 0;
+    state.sickReminded = false;
     events.push({ type: 'fell_ill', at: t, data: { illness: state.illness } });
   }
 }
@@ -348,6 +350,14 @@ function careMistakes(state: PetState, t: number, rules: GameRules, events: PetE
       events.push({ type: 'care_mistake', at: t, data: { need } });
     }
   }
+}
+
+/** Once per illness, when it lasts: the owner may have forgotten (see `sickReminderHours`). */
+function sickReminder(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
+  if (state.sickSince === null || state.sickReminded || rules.sickReminderHours <= 0) return;
+  if (t - state.sickSince < gameHours(rules, rules.sickReminderHours)) return;
+  state.sickReminded = true;
+  events.push({ type: 'sick_long', at: t, data: { illness: state.illness ?? null } });
 }
 
 /**

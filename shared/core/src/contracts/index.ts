@@ -137,6 +137,7 @@ export const rulesOverridesBody = z
     wrongMedicineDose: nonNegative,
     mistakeGraceHours: nonNegative,
     neglectLeaveHours: nonNegative,
+    sickReminderHours: nonNegative,
     neglectRecoveryPerHour: nonNegative,
     tantrumIntervalHours: positive,
     tantrumWindowHours: nonNegative,

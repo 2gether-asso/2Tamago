@@ -131,6 +131,8 @@ export interface PetState {
    * unattended past the grace period, shrinks once the pet is looked after. Absent = 0.
    */
   neglect?: number;
+  /** The long-sickness reminder (`sick_long`) was already sent for the current illness. */
+  sickReminded?: boolean;
 
   careMistakes: number;
   /** Care mistakes made during the current stage, used to pick the next form. */
@@ -215,6 +217,7 @@ export type PetEventType =
   | 'evolved'
   | 'pooped'
   | 'fell_ill'
+  | 'sick_long'
   | 'cured'
   | 'care_mistake'
   | 'fell_asleep'

@@ -141,6 +141,11 @@ export interface GameRules {
    * 0 turns the meter off: only health 0 makes the pet leave.
    */
   neglectLeaveHours: number;
+  /**
+   * A pet still sick this long (game hours) after falling ill is a good moment to remind its owner:
+   * the engine emits one `sick_long` event per illness. 0 turns it off.
+   */
+  sickReminderHours: number;
   neglectRecoveryPerHour: number;
 
   tantrumIntervalHours: number;
@@ -282,6 +287,7 @@ export const DEFAULT_RULES: GameRules = {
 
   mistakeGraceHours: 1,
   neglectLeaveHours: 72,
+  sickReminderHours: 6,
   neglectRecoveryPerHour: 2,
 
   tantrumIntervalHours: 10,
