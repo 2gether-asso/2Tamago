@@ -7,6 +7,7 @@ import type { App } from 'supertest/types.js';
 import { AnnouncementSender } from '../src/announcements/announcement-sender.js';
 import { AppModule } from '../src/app.module.js';
 import { Clock } from '../src/common/clock.js';
+import { DepartureSweeper } from '../src/pets/departure-sweeper.service.js';
 import { AppConfig } from '../src/config/app-config.js';
 import { setupApp } from '../src/setup-app.js';
 
@@ -70,6 +71,22 @@ describe('Discord announcements (e2e)', () => {
       '👋 **Ada** vient de rejoindre 2Tamago ! Bienvenue !',
       '👋 **Bob** vient de rejoindre 2Tamago ! Bienvenue !',
     ]);
+  });
+
+  it('announces a neglected companion that leaves, without its owner coming back', async () => {
+    const ada = await signIn('Ada');
+    await ada.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 10 }).expect(201);
+    clock.advance(hours(0.5));
+    await ada.get('/api/me').expect(200);
+
+    clock.advance(hours(24 * 10));
+    const sweeper = app.get(DepartureSweeper);
+    expect(await sweeper.sweep()).toBe(1);
+    expect(say('est parti')).toEqual(['🌙 **Pompon**, le compagnon de **Ada**, est parti…']);
+    // Nothing left to save: the departure is announced once.
+    expect(await sweeper.sweep()).toBe(0);
+    await ada.get('/api/me').expect(200);
+    expect(say('est parti')).toHaveLength(1);
   });
 
   it('announces a hatching and growth once each, when they are saved', async () => {
