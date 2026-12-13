@@ -52,6 +52,16 @@ export const catalog: Record<keyof typeof fr, string> = {
   'item.teddy': 'Teddy bear',
   'item.globe': 'Globe',
 
+  'pattern.plain': 'Plain',
+  'pattern.spots': 'Spots',
+  'pattern.stripes': 'Stripes',
+  'pattern.gradient': 'Gradient',
+  'hair.none': 'None',
+  'hair.tuft': 'Tuft',
+  'hair.spiky': 'Spiky',
+  'hair.bob': 'Bob',
+  'hair.long': 'Long',
+
   'stage.egg': 'Egg',
   'stage.baby': 'Baby',
   'stage.child': 'Child',

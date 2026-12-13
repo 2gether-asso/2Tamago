@@ -50,6 +50,16 @@ export const catalog = {
   'item.teddy': 'Ours en peluche',
   'item.globe': 'Globe terrestre',
 
+  'pattern.plain': 'Uni',
+  'pattern.spots': 'Taches',
+  'pattern.stripes': 'Rayures',
+  'pattern.gradient': 'Dégradé',
+  'hair.none': 'Aucun',
+  'hair.tuft': 'Mèche',
+  'hair.spiky': 'Hérissés',
+  'hair.bob': 'Carré',
+  'hair.long': 'Longs',
+
   'stage.egg': 'Œuf',
   'stage.baby': 'Bébé',
   'stage.child': 'Enfant',

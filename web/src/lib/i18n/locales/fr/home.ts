@@ -88,6 +88,9 @@ export const home = {
   'skill.result_2': 'Bien : un bon entraînement.',
   'skill.result_3': 'Parfait : il a tout compris !',
   'home.retire_confirm': '{name} partira à la retraite. Continuer ?',
+  'home.look': 'Apparence',
+  'home.look.pattern': 'Motif du corps',
+  'home.look.hair': 'Cheveux',
 
   'walk.title': 'De retour de promenade !',
   'walk.zone': '{zone}',

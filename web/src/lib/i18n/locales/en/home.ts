@@ -90,6 +90,9 @@ export const home: Record<keyof typeof fr, string> = {
   'skill.result_2': 'Good: a solid session.',
   'skill.result_3': 'Perfect: it got it all!',
   'home.retire_confirm': '{name} will retire. Continue?',
+  'home.look': 'Look',
+  'home.look.pattern': 'Body pattern',
+  'home.look.hair': 'Hair',
 
   'walk.zone': '{zone}',
   'walk.title': 'Back from the walk!',

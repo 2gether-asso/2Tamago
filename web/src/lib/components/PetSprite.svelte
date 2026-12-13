@@ -50,6 +50,8 @@
   let scale = $derived(look.size);
   let pattern = $derived(traits?.pattern ?? 'plain');
   let eyes = $derived(traits?.eyes ?? 'round');
+  let hair = $derived(traits?.hair ?? 'none');
+  let hairColor = $derived(`hsl(${color} 40% 28%)`);
   let sat = $derived(stage === 'elder' ? 35 : mood === 'sick' ? 25 : 70);
   let body = $derived(`hsl(${color} ${sat}% 78%)`);
   let shade = $derived(`hsl(${color} ${sat}% 66%)`);
@@ -433,6 +435,41 @@
             class="sparkle"
             d="M 150 64 l 4 10 l 10 4 l -10 4 l -4 10 l -4 -10 l -10 -4 l 10 -4 z"
             fill="hsl(48 95% 60%)"
+          />
+        {/if}
+
+        <!-- Hair, under the accessories -->
+        {#if hair === 'tuft'}
+          <path
+            d="M 100 74 C 86 54 106 46 112 34 C 118 48 122 58 100 74 Z"
+            fill={hairColor}
+            stroke={line}
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+        {:else if hair === 'spiky'}
+          <path
+            d="M 66 78 L 72 48 L 84 66 L 92 38 L 102 64 L 114 40 L 120 66 L 132 50 L 136 78 Z"
+            fill={hairColor}
+            stroke={line}
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+        {:else if hair === 'bob'}
+          <path
+            d="M 58 118 C 50 60 150 60 142 118 L 132 118 C 132 86 68 86 68 118 Z"
+            fill={hairColor}
+            stroke={line}
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+        {:else if hair === 'long'}
+          <path
+            d="M 58 168 C 40 60 160 60 142 168 L 130 168 C 136 96 64 96 70 168 Z"
+            fill={hairColor}
+            stroke={line}
+            stroke-width="3"
+            stroke-linejoin="round"
           />
         {/if}
 

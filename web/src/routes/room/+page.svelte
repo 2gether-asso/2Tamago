@@ -9,6 +9,7 @@
     type DecorSlot,
     type Room,
   } from '@2tamago/core';
+  import LookPicker from '#lib/components/LookPicker.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import RoomScene from '#lib/components/RoomScene.svelte';
   import { DECOR_ICON } from '#lib/decor.ts';
@@ -160,6 +161,10 @@
           </button>
         {/each}
       </div>
+    {/if}
+
+    {#if pet && pet.stage !== 'egg'}
+      <LookPicker {pet} />
     {/if}
 
     {#if pet && clothes.length > 0}
