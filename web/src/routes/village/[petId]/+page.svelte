@@ -1,6 +1,7 @@
 <script lang="ts">
   import { characterSheet, isCritical, isMedicine, isSnack, type ItemId } from '@2tamago/core';
   import type { CareActionBody, VisitResponse } from '@2tamago/core/contracts';
+  import AdminInspect from '#lib/components/AdminInspect.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import RoomScene from '#lib/components/RoomScene.svelte';
   import SheetHistory from '#lib/components/SheetHistory.svelte';
@@ -211,6 +212,10 @@
       <h2>{t('rpg.history')}</h2>
       <SheetHistory {sheet} name={pet.name} limit={5} />
     </section>
+
+    {#if game.player?.isAdmin}
+      <AdminInspect {pet} />
+    {/if}
   {/if}
 {:else}
   <p class="muted">{t('common.loading')}</p>

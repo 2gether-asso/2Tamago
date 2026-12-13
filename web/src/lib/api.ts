@@ -231,6 +231,8 @@ export const api = {
   workPet: () => call<PetWorkResponse>('POST', '/work/pet'),
   adminStats: () => call<AdminStats>('GET', '/admin/stats'),
   adminBalance: () => call<AdminBalance>('GET', '/admin/balance'),
+  adminRefreshTricks: (playerId: string, week: 'current' | 'last' = 'current') =>
+    call<void>('POST', '/admin/contests/tricks/refresh', { playerId, week }),
   adminRules: () => call<AdminRulesResponse>('GET', '/admin/rules'),
   saveAdminRules: (overrides: unknown) =>
     call<AdminRulesResponse>('PUT', '/admin/rules', overrides),
