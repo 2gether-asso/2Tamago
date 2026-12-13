@@ -8,6 +8,7 @@ import {
   manners,
   rankEntries,
   simulate,
+  trickEntry,
   trickScore,
   withRules,
   type PetState,
@@ -31,6 +32,16 @@ describe('trickScore', () => {
     expect(
       trickScore(pet('child', { tricks: { sit: 100, spin: 100, jump: 100, highfive: 100 } })),
     ).toBe(400);
+  });
+});
+
+describe('trickEntry', () => {
+  it('pairs the trick score with the manners that break ties', () => {
+    const learned = pet('adult', {
+      tricks: { sit: 100, spin: 100, jump: 0, highfive: 0 },
+      bond: 40,
+    });
+    expect(trickEntry(learned)).toEqual({ score: 200, tiebreak: manners(learned) });
   });
 });
 
