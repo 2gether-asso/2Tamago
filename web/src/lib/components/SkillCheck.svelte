@@ -41,6 +41,7 @@
     return () => cancelAnimationFrame(frame);
   });
 
+  /** The marker is stopped at the touch itself, not at the click that follows the release. */
   function stop() {
     if (result !== null) return;
     result = checkScore(position, half);
@@ -66,7 +67,16 @@
       <div class="marker" style="left: {position * 100}%"></div>
     </div>
     {#if result === null}
-      <button class="primary big" onclick={stop}>{t('skill.now')}</button>
+      <button
+        class="primary big"
+        onpointerdown={(event) => {
+          event.preventDefault();
+          stop();
+        }}
+        onclick={stop}
+      >
+        {t('skill.now')}
+      </button>
       <button class="link" onclick={oncancel}>{t('minigame.stop')}</button>
     {:else}
       <p class="result" aria-live="polite">{t(RESULTS[result]!)}</p>
