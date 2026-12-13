@@ -104,6 +104,21 @@
       radial-gradient(ellipse at 25% 40%, #fff 0 30%, transparent 31%),
       radial-gradient(ellipse at 70% 60%, #fff 0 28%, transparent 29%), #b9d8ff;
   }
+  .wall[data-decor='wall_sunset'] {
+    background:
+      radial-gradient(circle at 50% 100%, #ffe27a 0 22%, transparent 23%),
+      linear-gradient(#5b4b9a, #ff8a5c 70%, #ffc27a);
+  }
+  .wall[data-decor='wall_candy'] {
+    background: repeating-linear-gradient(90deg, #ffd1e3 0 24px, #fff3f8 24px 48px);
+  }
+  .floor[data-decor='floor_grass'] {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 9px, rgb(40 110 50 / 0.3) 9px 11px), #78c46a;
+  }
+  .floor[data-decor='floor_checker'] {
+    background: repeating-conic-gradient(#f4f4f4 0 25%, #3a3a46 0 50%) 0 0 / 48px 48px;
+  }
 
   .prop {
     position: absolute;

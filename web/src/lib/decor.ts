@@ -12,4 +12,11 @@ export const DECOR_ICON: Record<DecorId, string> = {
   lamp: '💡',
   cushion: '🛋️',
   fishbowl: '🐠',
+  wall_sunset: '🌇',
+  wall_candy: '🍬',
+  floor_grass: '🌱',
+  floor_checker: '🏁',
+  bookshelf: '📚',
+  teddy: '🧸',
+  globe: '🌍',
 };
