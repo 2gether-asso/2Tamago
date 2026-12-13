@@ -519,6 +519,9 @@ export function applyAction(
       // The weather of the day costs more or less energy (see `weather.ts`).
       const cost = walkEnergyCost(zone, weatherAt(rules, at, zone.id));
       if (s.energy < cost + 5) throw new GameError('too_tired');
+      // The energy is spent now, when it sets off: collecting the walk later is a player-side action
+      // and must not drain the pet (it would undo a night of sleep and could hit an exhausted pet).
+      add('energy', -cost);
       state.outing = {
         startedAt: at,
         endsAt: at + gameHours(rules, rules.outingHours * zone.durationFactor),
@@ -531,11 +534,8 @@ export function applyAction(
       if (at < state.outing.endsAt) throw new GameError('outing_not_finished');
       const zone = WALK_ZONES[state.outing.zone ?? DEFAULT_ZONE];
       const seed = action.seed ?? walkSeed(state);
-      // The weather of the day it set off, the one the walk was priced with.
-      const weather = weatherAt(rules, state.outing.startedAt, zone.id);
       state.outing = null;
       add('happiness', 15);
-      add('energy', -walkEnergyCost(zone, weather));
       add('satiety', -zone.satietyCost);
       state.weight = Math.max(MIN_WEIGHT, state.weight - 2);
       state.bond = clamp(state.bond + zone.bondGain);

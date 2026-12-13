@@ -127,7 +127,8 @@ describe('weather', () => {
     expect(refused()).toBe('too_tired');
     expect(go(rain + 5)).not.toThrow();
 
-    // Charged what was announced, at the end of the walk (the day it set off).
+    // Charged what was announced, when it sets off (the day it sets off).
+    const start = adultAt(at);
     const out = go(100)().state;
     const back = applyAction(out, { type: 'endOuting' }, out.outing!.endsAt, rules).state;
     const cloudyDay = T0 + dayWith('beach', 'cloudy') * DAY + gameHours(rules, 10);
@@ -140,7 +141,10 @@ describe('weather', () => {
     const back2 = applyAction(out2, { type: 'endOuting' }, out2.outing!.endsAt, rules).state;
     const spent = (before: PetState, after: PetState) => before.stats.energy - after.stats.energy;
     // The same walk, five energy dearer in the rain (the pet is a little rested by the clock).
-    expect(spent(out, back) - spent(out2, back2)).toBeCloseTo(WEATHER_EFFECTS.rain.energyExtra, 0);
+    expect(spent(start, back) - spent(adultAt(cloudyDay), back2)).toBeCloseTo(
+      WEATHER_EFFECTS.rain.energyExtra,
+      0,
+    );
   });
 
   it('prices a walk with the weather it sets off in, even if it ends on another day', () => {

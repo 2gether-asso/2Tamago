@@ -78,6 +78,23 @@ describe('walk zones', () => {
       expect(energy, zone).toBeGreaterThanOrEqual(WALK_ZONES[zone].energyCost - 1);
   });
 
+  it('spends the energy when it sets off, and collecting the walk leaves it alone', () => {
+    const at = pet('adult').simulatedAt;
+    const cost = WALK_ZONES.meadow.energyCost;
+    const out = applyAction(pet('adult'), { type: 'startOuting', zone: 'meadow' }, at, rules).state;
+    expect(out.stats.energy).toBeLessThanOrEqual(100 - cost);
+    // Back and rested by a long absence: collecting must not undo the recovery.
+    const late = out.outing!.endsAt + h(12);
+    const rested = simulate(out, late, rules).state;
+    const back = applyAction(rested, { type: 'endOuting' }, late, rules).state;
+    expect(back.stats.energy).toBe(rested.stats.energy);
+    // An exhausted pet that already walked can still collect it.
+    const drained = { ...out, stats: { ...out.stats, energy: 0 } };
+    const end = out.outing!.endsAt;
+    const collected = applyAction(drained, { type: 'endOuting' }, end, rules).state;
+    expect(collected.stats.energy).toBe(0);
+  });
+
   it('is opened by growing up', () => {
     const at = pet('child').simulatedAt;
     const go = (stage: Stage, zone: 'meadow' | 'forest' | 'beach') => () =>
@@ -121,7 +138,10 @@ describe('walk zones', () => {
   it('brings back the old walks, begun before zones, as meadow walks', () => {
     const at = pet('child').simulatedAt;
     const end = at + h(rules.outingHours);
-    const old = { ...pet('child'), outing: { startedAt: at, endsAt: end } };
+    const child = pet('child');
+    // The energy is paid at departure now, so the old walk's pet is charged by hand.
+    const paid = { ...child.stats, energy: child.stats.energy - WALK_ZONES.meadow.energyCost };
+    const old = { ...child, stats: paid, outing: { startedAt: at, endsAt: end } };
     const modern = applyAction(pet('child'), { type: 'startOuting', zone: 'meadow' }, at, rules);
     expect(applyAction(old, { type: 'endOuting' }, end, rules).state).toEqual(
       applyAction(modern.state, { type: 'endOuting' }, end, rules).state,
