@@ -5,7 +5,13 @@
    * `train` action as its `check`.
    */
   import type { TrickId } from '@2tamago/core';
-  import { checkScore, markerAt, SWEEP_MS, TARGET_HALF_WIDTH } from '#lib/skillcheck.ts';
+  import {
+    checkScore,
+    markerAt,
+    sweepMs,
+    targetHalfWidth,
+    type Intensity,
+  } from '#lib/skillcheck.ts';
   import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
   import { trickLabel } from '#lib/texts.ts';
 
@@ -13,10 +19,12 @@
     trick: TrickId;
     /** The current level of the trick (0 to 3): the higher, the harder. */
     level: 0 | 1 | 2 | 3;
+    /** The effort chosen for the session: it sets the speed and the size of the target. */
+    intensity: Intensity;
     ondone: (check: number) => void;
     oncancel: () => void;
   }
-  let { trick, level, ondone, oncancel }: Props = $props();
+  let { trick, level, intensity, ondone, oncancel }: Props = $props();
 
   const RESULTS: MessageKey[] = [
     'skill.result_0',
@@ -24,7 +32,7 @@
     'skill.result_2',
     'skill.result_3',
   ];
-  const half = $derived(TARGET_HALF_WIDTH[level]);
+  const half = $derived(targetHalfWidth(level, intensity));
   let position = $state(0);
   let result = $state<number | null>(null);
 
@@ -32,7 +40,7 @@
     if (result !== null) return;
     const started = performance.now();
     let frame = 0;
-    const sweep = SWEEP_MS[level];
+    const sweep = sweepMs(level, intensity);
     function tick(now: number) {
       position = markerAt(now - started, sweep);
       frame = requestAnimationFrame(tick);

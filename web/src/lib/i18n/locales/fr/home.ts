@@ -66,13 +66,18 @@ export const home = {
   'home.scold_tip':
     '{name} fait un caprice : c’est le moment de le gronder (discipline +). Le féliciter ou le gronder sans raison fait perdre en discipline ou en lien.',
   'action.scold': '☝️ Gronder',
-  'action.train': '🎓 Entraîner',
   'action.collect_walk': '🎁 Récupérer les gains de la promenade',
   'action.retire': '🌅 Retraite',
 
   'home.treats': 'Friandises',
   'home.training': 'Dressage et sorties',
   'home.trick_to_learn': 'Tour à apprendre',
+  'skill.effort_gentle': '🎓 Douce',
+  'skill.effort_normal': '🎓 Normale',
+  'skill.effort_intense': '🎓 Intense',
+  'skill.effort_gentle_hint': 'Lente et indulgente : fatigue moins le compagnon, apprend moins.',
+  'skill.effort_normal_hint': 'Une séance équilibrée.',
+  'skill.effort_intense_hint': 'Rapide et exigeante : fatigue plus le compagnon, apprend plus.',
   'skill.title': 'Dressage : {trick}',
   'skill.hint':
     'Arrête le curseur dans la zone ! Plus le tour est maîtrisé, plus elle est étroite et rapide.',
@@ -82,11 +87,6 @@ export const home = {
   'skill.result_1': 'Pas mal : un petit progrès.',
   'skill.result_2': 'Bien : un bon entraînement.',
   'skill.result_3': 'Parfait : il a tout compris !',
-  'home.pad_label': 'Zone de dressage au geste',
-  'home.pad_hint': 'Dessine un geste ici pour donner un ordre',
-  'home.pad_gestures': 'Gestes des tours',
-  'home.pad_recognized': '{trick} !',
-  'home.pad_unknown': 'Je n’ai pas compris : essaie ↓ ○ ↑ →',
   'home.retire_confirm': '{name} partira à la retraite. Continuer ?',
   'home.accessories': 'Accessoires',
 

@@ -40,13 +40,13 @@
   import PetSprite from '#lib/components/PetSprite.svelte';
   import { view3d } from '#lib/view3d.svelte.ts';
   import RoomScene from '#lib/components/RoomScene.svelte';
+  import { INTENSITIES, type Intensity } from '#lib/skillcheck.ts';
   import SkillCheck from '#lib/components/SkillCheck.svelte';
-  import TrickPad from '#lib/components/TrickPad.svelte';
   import RetiredStay from '#lib/components/RetiredStay.svelte';
   import PlayGame from '#lib/components/PlayGame.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
   import { game } from '#lib/game.svelte.ts';
-  import { intlTag, t } from '#lib/i18n/index.svelte.ts';
+  import { intlTag, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
   import {
     alertLabel,
     formLabel,
@@ -113,8 +113,14 @@
   }
   let walkResult = $state<WalkResponse | null>(null);
   let trick = $state<TrickId>('sit');
+  /** The texts of the training efforts (literal keys, so unused ones are caught). */
+  const EFFORT_TEXTS = {
+    gentle: { label: 'skill.effort_gentle', hint: 'skill.effort_gentle_hint' },
+    normal: { label: 'skill.effort_normal', hint: 'skill.effort_normal_hint' },
+    intense: { label: 'skill.effort_intense', hint: 'skill.effort_intense_hint' },
+  } as const satisfies Record<Intensity, { label: MessageKey; hint: MessageKey }>;
   /** The trick whose skill check is on screen (see `SkillCheck`), if any. */
-  let checking = $state<TrickId | null>(null);
+  let checking = $state<{ trick: TrickId; intensity: Intensity } | null>(null);
   let lastCaress = 0;
 
   let pet = $derived(game.pet);
@@ -686,9 +692,15 @@
                   </option>
                 {/each}
               </select>
-              <button disabled={!awake || game.busy} onclick={() => (checking = trick)}>
-                {t('action.train')}
-              </button>
+              {#each INTENSITIES as intensity (intensity)}
+                <button
+                  disabled={!awake || game.busy}
+                  title={t(EFFORT_TEXTS[intensity].hint)}
+                  onclick={() => (checking = { trick, intensity })}
+                >
+                  {t(EFFORT_TEXTS[intensity].label)}
+                </button>
+              {/each}
               {#if walkToCollect}
                 <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
                   {t('action.collect_walk')}
@@ -705,13 +717,6 @@
                 </button>
               {/if}
             </div>
-            <TrickPad
-              disabled={!awake || game.busy}
-              ontrick={(id) => {
-                trick = id;
-                checking = id;
-              }}
-            />
             {#if accessories.length > 0}
               <h4>{t('home.accessories')}</h4>
               <div class="actions">
@@ -736,13 +741,14 @@
 
 {#if checking && pet}
   <SkillCheck
-    trick={checking}
-    level={trickLevel(pet.tricks[checking])}
+    trick={checking.trick}
+    level={trickLevel(pet.tricks[checking.trick])}
+    intensity={checking.intensity}
     oncancel={() => (checking = null)}
     ondone={(check) => {
-      const id = checking!;
+      const { trick: id, intensity } = checking!;
       checking = null;
-      void game.act({ type: 'train', trick: id, check });
+      void game.act({ type: 'train', trick: id, check, intensity });
     }}
   />
 {/if}
