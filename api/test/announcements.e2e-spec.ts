@@ -7,7 +7,7 @@ import type { App } from 'supertest/types.js';
 import { AnnouncementSender } from '../src/announcements/announcement-sender.js';
 import { AppModule } from '../src/app.module.js';
 import { Clock } from '../src/common/clock.js';
-import { DepartureSweeper } from '../src/pets/departure-sweeper.service.js';
+import { PetSweeper } from '../src/pets/pet-sweeper.service.js';
 import { AppConfig } from '../src/config/app-config.js';
 import { setupApp } from '../src/setup-app.js';
 
@@ -80,13 +80,31 @@ describe('Discord announcements (e2e)', () => {
     await ada.get('/api/me').expect(200);
 
     clock.advance(hours(24 * 10));
-    const sweeper = app.get(DepartureSweeper);
+    const sweeper = app.get(PetSweeper);
     expect(await sweeper.sweep()).toBe(1);
     expect(say('est parti')).toEqual(['🌙 **Pompon**, le compagnon de **Ada**, est parti…']);
     // Nothing left to save: the departure is announced once.
     expect(await sweeper.sweep()).toBe(0);
     await ada.get('/api/me').expect(200);
     expect(say('est parti')).toHaveLength(1);
+  });
+
+  it('reminds the community of a companion that stays sick, once', async () => {
+    const ada = await signIn('Ada');
+    await ada.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 10 }).expect(201);
+    clock.advance(hours(0.5));
+    await ada.get('/api/me').expect(200);
+
+    const sweeper = app.get(PetSweeper);
+    for (let i = 0; i < 40 && say('malade depuis').length === 0; i++) {
+      clock.advance(hours(1));
+      await sweeper.sweep();
+    }
+    expect(say('malade depuis')).toEqual([
+      '🤒 **Pompon**, le compagnon de **Ada**, est malade depuis un moment… Un peu de soin lui ferait du bien !',
+    ]);
+    await sweeper.sweep();
+    expect(say('malade depuis')).toHaveLength(1);
   });
 
   it('announces a hatching and growth once each, when they are saved', async () => {

@@ -8,17 +8,20 @@ import { pets } from '../database/schema.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import { PetsService } from './pets.service.js';
 
-/** How often the living pets are looked at for a departure. */
+/** How often the living pets are looked at for news worth announcing. */
 export const SWEEP_INTERVAL_MS = 60_000;
 
+/** What is announced to the community, and so must not wait for the owner's next visit. */
+const ANNOUNCED = ['departed', 'sick_long'];
+
 /**
- * A pet that nobody opens would only leave (and be announced) on its owner's next visit, if ever.
- * This looks at the living pets and saves the ones that left in the meantime, through
- * `PetsService.sync`, so the departure is recorded and announced when it happens.
+ * A pet that nobody opens would only leave, or have its long sickness noticed, on its owner's next
+ * visit, if ever. This looks at the living pets and saves the ones where that happened in the
+ * meantime, through `PetsService.sync`, so it is recorded and announced when it happens.
  */
 @Injectable()
-export class DepartureSweeper implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(DepartureSweeper.name);
+export class PetSweeper implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(PetSweeper.name);
   private timer?: NodeJS.Timeout;
   private running = false;
 
@@ -38,7 +41,7 @@ export class DepartureSweeper implements OnModuleInit, OnModuleDestroy {
     clearInterval(this.timer);
   }
 
-  /** One pass. Public for tests; never throws. Returns how many pets were saved as gone. */
+  /** One pass. Public for tests; never throws. Returns how many pets were saved. */
   async sweep(): Promise<number> {
     if (this.running) return 0;
     this.running = true;
@@ -53,15 +56,15 @@ export class DepartureSweeper implements OnModuleInit, OnModuleDestroy {
       for (const { id, state } of rows) {
         try {
           const { events } = simulate(state, now, rules);
-          if (!events.some((event) => event.type === 'departed')) continue;
+          if (!events.some((event) => ANNOUNCED.includes(event.type))) continue;
           await this.petsService.sync(eq(pets.id, id));
           left++;
         } catch (error) {
-          this.logger.warn(`Departure sweep for a pet failed: ${(error as Error).message}`);
+          this.logger.warn(`Pet sweep for a pet failed: ${(error as Error).message}`);
         }
       }
     } catch (error) {
-      this.logger.warn(`Departure sweep failed: ${(error as Error).message}`);
+      this.logger.warn(`Pet sweep failed: ${(error as Error).message}`);
     } finally {
       this.running = false;
     }
