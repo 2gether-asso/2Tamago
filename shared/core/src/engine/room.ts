@@ -1,3 +1,4 @@
+import type { GameRules } from './rules.js';
 import { getItem, isDecor, type DecorId, type DecorSlot } from './catalog.js';
 
 /** The player's room: where the companion lives, shown at home and to visitors. */
@@ -7,11 +8,6 @@ export interface Room {
   /** Things standing in the room, in display order. */
   props: DecorId[];
 }
-
-export const ROOM_LIMITS = {
-  /** Props in the room at once. */
-  maxProps: 3,
-} as const;
 
 export const EMPTY_ROOM: Room = { wall: null, floor: null, props: [] };
 
@@ -35,7 +31,11 @@ const slotOf = (id: string): DecorSlot | undefined => {
  * Why `room` cannot be set, or `null` when it can. `owns` tells what the player has: a room only
  * holds what its owner owns.
  */
-export function roomProblem(room: Room, owns: (id: DecorId) => boolean): RoomProblem | null {
+export function roomProblem(
+  room: Room,
+  owns: (id: DecorId) => boolean,
+  rules: Pick<GameRules, 'maxRoomProps'>,
+): RoomProblem | null {
   const placed: [DecorId, DecorSlot][] = [];
   if (room.wall) placed.push([room.wall, 'wall']);
   if (room.floor) placed.push([room.floor, 'floor']);
@@ -45,7 +45,7 @@ export function roomProblem(room: Room, owns: (id: DecorId) => boolean): RoomPro
     if (slot === undefined) return 'unknown_item';
     if (slot !== expected) return 'wrong_slot';
   }
-  if (room.props.length > ROOM_LIMITS.maxProps) return 'too_many_props';
+  if (room.props.length > rules.maxRoomProps) return 'too_many_props';
   if (new Set(room.props).size !== room.props.length) return 'duplicate';
   if (placed.some(([id]) => !owns(id))) return 'not_owned';
   return null;
@@ -58,6 +58,7 @@ export function roomProblem(room: Room, owns: (id: DecorId) => boolean): RoomPro
 export function visibleRoom(
   stored: Partial<Room> | null | undefined,
   owns: (id: DecorId) => boolean,
+  rules: Pick<GameRules, 'maxRoomProps'>,
 ): Room {
   const keep = (id: unknown, slot: DecorSlot): id is DecorId =>
     typeof id === 'string' && isDecor(id) && slotOf(id) === slot && owns(id);
@@ -65,6 +66,6 @@ export function visibleRoom(
   return {
     wall: keep(stored?.wall, 'wall') ? stored.wall! : null,
     floor: keep(stored?.floor, 'floor') ? stored.floor! : null,
-    props: [...new Set(props)].slice(0, ROOM_LIMITS.maxProps),
+    props: [...new Set(props)].slice(0, rules.maxRoomProps),
   };
 }
