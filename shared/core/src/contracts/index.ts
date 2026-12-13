@@ -21,6 +21,8 @@ import type { GameErrorCode } from '../engine/errors.js';
 import type { Alert, Mood } from '../engine/view.js';
 import type { GameRules, RulesOverrides } from '../engine/rules.js';
 import {
+  HAIRS,
+  PATTERNS,
   SPECIES,
   TEMPERAMENTS,
   TRICKS,
@@ -323,6 +325,7 @@ export const ownerActionBody = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('equip'), item: itemId.nullable() }),
   z.object({ type: z.literal('dress'), item: itemId.nullable() }),
+  z.object({ type: z.literal('style'), pattern: z.enum(PATTERNS), hair: z.enum(HAIRS) }),
   z.object({ type: z.literal('retire') }),
   z.object({ type: z.literal('startVacation') }),
   z.object({ type: z.literal('startStay'), host: z.uuid() }),
