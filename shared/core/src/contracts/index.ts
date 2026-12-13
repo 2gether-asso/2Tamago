@@ -12,6 +12,7 @@ import type { QuestId, WalkEventId, WalkEventKind } from '../engine/rpg.js';
 import { WALK_ZONE_IDS, type WalkZoneId } from '../engine/zones.js';
 import { TRADE_LIMITS, tradeProblem } from '../engine/trade.js';
 import { CONTEST_KINDS, type ContestKind, type ContestProblem } from '../engine/contests.js';
+import { TRAIN_INTENSITIES } from '../engine/actions.js';
 import { EVENT_KINDS, EVENT_LIMITS, maxPercent, type EventKind } from '../engine/events.js';
 import { WORK } from '../engine/work.js';
 import type { MissionId } from '../engine/missions.js';
@@ -140,6 +141,8 @@ export const rulesOverridesBody = z
     tantrumWindowHours: nonNegative,
     tantrumIgnoredDiscipline: z.number().min(0).max(100),
     trainDiscipline: z.number().min(0).max(100),
+    trainEnergy: z.tuple([nonNegative, nonNegative, nonNegative]),
+    trainGain: z.tuple([nonNegative, nonNegative, nonNegative]),
     caressBondPerDay: z.number().int().min(0).max(1000),
     outingHours: nonNegative,
     caffeineHours: positive,
@@ -310,6 +313,7 @@ export const ownerActionBody = z.discriminatedUnion('type', [
     type: z.literal('train'),
     trick: z.enum(TRICKS),
     check: z.number().min(0).max(3).optional(),
+    intensity: z.enum(TRAIN_INTENSITIES).optional(),
   }),
   z.object({ type: z.literal('equip'), item: itemId.nullable() }),
   z.object({ type: z.literal('retire') }),

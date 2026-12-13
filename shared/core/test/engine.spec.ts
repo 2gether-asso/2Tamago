@@ -260,6 +260,23 @@ describe('applyAction', () => {
     expect(after(1).rpg?.xp.wit).toBe(3);
   });
 
+  it('lets the owner pick the effort of a session: gentle spares energy, intense teaches more', () => {
+    const base: PetState = {
+      ...hatched(),
+      stage: 'child',
+      stats: { ...hatched().stats, energy: 100, satiety: 100, happiness: 80 },
+    };
+    const train = (intensity?: 'gentle' | 'normal' | 'intense') =>
+      applyAction(base, { type: 'train', trick: 'sit', intensity }, base.simulatedAt, rules).state;
+    const [gentle, normal, intense] = [train('gentle'), train('normal'), train('intense')];
+    expect(gentle.tricks.sit).toBeLessThan(normal.tricks.sit);
+    expect(normal.tricks.sit).toBeLessThan(intense.tricks.sit);
+    expect(gentle.stats.energy).toBeGreaterThan(normal.stats.energy);
+    expect(normal.stats.energy).toBeGreaterThan(intense.stats.energy);
+    // No choice reported: a normal session, as before.
+    expect(train(undefined)).toEqual(normal);
+  });
+
   it('lets a sharper pet learn a little faster', () => {
     const base: PetState = {
       ...hatched(),

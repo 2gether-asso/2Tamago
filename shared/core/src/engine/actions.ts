@@ -101,9 +101,10 @@ export type OwnerAction =
   | { type: 'engage' }
   /**
    * `check` (0 to 3) is how well the owner did the skill check of the session (see
-   * `TRAIN_CHECK_GAIN`); absent means a plain, average session (2).
+   * `TRAIN_CHECK_GAIN`); absent means a plain, average session (2). `intensity` is the owner's
+   * choice of effort (see `TRAIN_INTENSITIES`); absent means normal.
    */
-  | { type: 'train'; trick: TrickId; check?: number }
+  | { type: 'train'; trick: TrickId; check?: number; intensity?: TrainIntensity }
   /** A job: the server pays it (see `petWage`) and keeps the cooldown; not sent by clients. */
   | { type: 'work' }
   | { type: 'equip'; item: ItemId | null }
@@ -411,7 +412,8 @@ export function applyAction(
       if (state.stage === 'baby') throw new GameError('too_young');
       if (s.energy < 15) throw new GameError('too_tired');
       if (s.satiety < 20) throw new GameError('too_hungry');
-      add('energy', -8);
+      const effort = Math.max(0, TRAIN_INTENSITIES.indexOf(action.intensity ?? 'normal'));
+      add('energy', -rules.trainEnergy[effort]!);
       add('satiety', -3);
       // A botched check (0) leaves the pet distracted: little progress, and no lesson learned.
       const check = clamp(Math.round(action.check ?? DEFAULT_TRAIN_CHECK), 0, 3);
@@ -423,7 +425,14 @@ export function applyAction(
       // A defiant pet only half listens.
       const obedience = isDefiant(state, rules) ? rules.defiantTrainFactor : 1;
       const gain =
-        8 * (1 + s.discipline / 100) * focus * boost * sharp * obedience * TRAIN_CHECK_GAIN[check]!;
+        8 *
+        (1 + s.discipline / 100) *
+        focus *
+        boost *
+        sharp *
+        obedience *
+        TRAIN_CHECK_GAIN[check]! *
+        rules.trainGain[effort]!;
       state.tricks[action.trick] = clamp(state.tricks[action.trick] + gain);
       state.bond = clamp(state.bond + 1);
       if (check > 0) {
@@ -598,6 +607,9 @@ export function praiseReady(state: PetState, now: number, rules: GameRules): boo
 /** 0 = unknown, 1 = learning, 2 = known, 3 = mastered. */
 /** Progress multiplier of a training session by the result of its skill check (0 to 3). */
 export const TRAIN_CHECK_GAIN = [0.25, 0.7, 1, 1.4] as const;
+/** The efforts of a training session, from the gentlest (`rules.trainEnergy`, `rules.trainGain`). */
+export const TRAIN_INTENSITIES = ['gentle', 'normal', 'intense'] as const;
+export type TrainIntensity = (typeof TRAIN_INTENSITIES)[number];
 /** The check of a session where none was reported (a plain session). */
 export const DEFAULT_TRAIN_CHECK = 2;
 /** Extra training progress per point of wit above the first. */
