@@ -483,6 +483,48 @@
             stroke={line}
             stroke-width="3"
           />
+        {:else if equipped === 'party_hat'}
+          <g stroke={line} stroke-width="3" stroke-linejoin="round">
+            <path d="M 100 20 L 76 72 L 124 72 Z" fill="hsl(290 70% 65%)" />
+            <circle cx="100" cy="18" r="6" fill="hsl(48 95% 62%)" />
+          </g>
+          <path
+            d="M 88 48 l 14 -8 M 82 62 l 22 -12"
+            stroke="hsl(48 95% 70%)"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        {:else if equipped === 'cat_ears'}
+          <g fill="hsl(30 25% 35%)" stroke={line} stroke-width="3" stroke-linejoin="round">
+            <path d="M 62 78 L 66 36 L 96 62 Z" />
+            <path d="M 138 78 L 134 36 L 104 62 Z" />
+          </g>
+          <g fill="hsl(350 80% 80%)">
+            <path d="M 69 66 L 70 48 L 84 61 Z" />
+            <path d="M 131 66 L 130 48 L 116 61 Z" />
+          </g>
+        {:else if equipped === 'headphones'}
+          <path
+            d="M 56 112 C 52 50 148 50 144 112"
+            fill="none"
+            stroke="hsl(220 20% 25%)"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <g fill="hsl(0 70% 55%)" stroke={line} stroke-width="3">
+            <rect x="46" y="98" width="16" height="30" rx="6" />
+            <rect x="138" y="98" width="16" height="30" rx="6" />
+          </g>
+        {:else if equipped === 'scarf'}
+          <g fill="hsl(5 75% 55%)" stroke={line} stroke-width="3" stroke-linejoin="round">
+            <path d="M 58 150 Q 100 170 142 150 L 142 164 Q 100 184 58 164 Z" />
+            <path d="M 120 168 l 12 30 l 16 -6 l -8 -26 z" />
+          </g>
+          <path
+            d="M 80 160 l 4 16 M 100 164 l 0 16 M 120 160 l -4 16"
+            stroke="hsl(5 60% 40%)"
+            stroke-width="3"
+          />
         {/if}
       </g>
     {/if}
