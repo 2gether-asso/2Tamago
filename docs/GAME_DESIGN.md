@@ -43,6 +43,7 @@ Un compagnon bien soigné vit donc environ 24 jours avant de devenir ancien.
 - **Malade** : −1 santé/h, guéri par des médicaments (voir « Maladies et soins »).
 - **Affamé** (satiété à 0) : −1,5 santé/h.
 - **Bien portant** (pas malade, satiété > 40, bonheur > 30) : +2 santé/h (×1,5 avec une alimentation équilibrée).
+- **Négligence cachée** (`neglect`, jamais affichée) : chaque besoin laissé sans réponse au-delà du délai de grâce (faim, tristesse, saleté, maladie, soit une erreur de soin en cours) ajoute 1 par heure ; sans besoin ignoré, la jauge redescend de 2 par heure (`neglectRecoveryPerHour`). À 72 (`neglectLeaveHours`), le compagnon part même s'il lui reste de la santé : c'est ce qui fait qu'un compagnon triste ou sale mais jamais affamé finit aussi par partir, et qu'une série de petits oublis se rattrape par des soins réguliers. `neglectLeaveHours: 0` désactive la jauge. L'événement `departed` porte `cause` (`neglect` ou `health`).
 - **Santé à 0** : le compagnon part (statut `gone`), ou reste à 1 PV si `GAME_DEPARTURE=false`. Un bébé totalement délaissé tient environ deux jours (vérifié par les tests).
 
 ## Équilibrage : des visites courtes et régulières
