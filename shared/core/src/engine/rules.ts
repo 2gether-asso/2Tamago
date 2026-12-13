@@ -146,6 +146,14 @@ export interface GameRules {
    * the engine emits one `sick_long` event per illness. 0 turns it off.
    */
   sickReminderHours: number;
+  /**
+   * What another player's care (a caress, a treat or a medicine given to someone else's pet)
+   * takes off the neglect meter, in hours, and the most that can be taken off per game day
+   * overall. Help slows neglect but never stops it: keep the daily cap below what one ignored
+   * need adds in a day (24). 0 turns the help off.
+   */
+  neglectHelpHours: number;
+  neglectHelpMaxPerDay: number;
   neglectRecoveryPerHour: number;
 
   tantrumIntervalHours: number;
@@ -288,6 +296,8 @@ export const DEFAULT_RULES: GameRules = {
   mistakeGraceHours: 1,
   neglectLeaveHours: 72,
   sickReminderHours: 6,
+  neglectHelpHours: 2,
+  neglectHelpMaxPerDay: 8,
   neglectRecoveryPerHour: 2,
 
   tantrumIntervalHours: 10,

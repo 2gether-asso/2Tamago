@@ -361,6 +361,30 @@ function sickReminder(state: PetState, t: number, rules: GameRules, events: PetE
 }
 
 /**
+ * Another player cared for the pet: its neglect goes down by `neglectHelpHours`, within a daily
+ * budget (`neglectHelpMaxPerDay`, per window of 24 game hours). Returns what was taken off.
+ * Pure bookkeeping on `state`; a pet that is not neglected has nothing to relieve.
+ */
+export function relieveNeglect(state: PetState, at: number, rules: GameRules): number {
+  const meter = state.neglect ?? 0;
+  if (meter <= 0 || rules.neglectHelpHours <= 0) return 0;
+  const day = gameHours(rules, 24);
+  const window =
+    state.neglectHelped && at - state.neglectHelped.since < day
+      ? state.neglectHelped
+      : { since: at, hours: 0 };
+  const relief = Math.min(
+    rules.neglectHelpHours,
+    meter,
+    Math.max(0, rules.neglectHelpMaxPerDay - window.hours),
+  );
+  if (relief <= 0) return 0;
+  state.neglect = meter - relief;
+  state.neglectHelped = { since: window.since, hours: window.hours + relief };
+  return relief;
+}
+
+/**
  * The hidden neglect meter: every need left unattended past the grace period feeds it, care
  * drains it. Full, the pet gives up and leaves, whatever its health.
  */

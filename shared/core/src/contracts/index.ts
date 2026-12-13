@@ -138,6 +138,8 @@ export const rulesOverridesBody = z
     mistakeGraceHours: nonNegative,
     neglectLeaveHours: nonNegative,
     sickReminderHours: nonNegative,
+    neglectHelpHours: nonNegative,
+    neglectHelpMaxPerDay: nonNegative,
     neglectRecoveryPerHour: nonNegative,
     tantrumIntervalHours: positive,
     tantrumWindowHours: nonNegative,

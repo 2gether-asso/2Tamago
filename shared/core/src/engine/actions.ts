@@ -4,7 +4,7 @@ import { drinkCaffeine } from './effects.js';
 import { isDefiant, reconcileReady, tantrumDelay } from './maturity.js';
 import { GameError } from './errors.js';
 import { alignToGrid, gameHours, type GameRules } from './rules.js';
-import { clamp, endVacation, MIN_WEIGHT, simulate } from './simulate.js';
+import { clamp, endVacation, MIN_WEIGHT, relieveNeglect, simulate } from './simulate.js';
 import { isAway } from './outing.js';
 import { isBedtime } from './night.js';
 import { applyHeirloom, type Heirloom } from './heirloom.js';
@@ -257,6 +257,7 @@ export function applyAction(
       recordMeal(state, item.group ?? 'sweet', rules);
       if (item.caffeine) drinkCaffeine(state, item.caffeine, at, rules);
       if (action.type === 'treat') state.bond = clamp(state.bond + 1);
+      else relieveNeglect(state, at, rules);
       break;
     }
     case 'play': {
@@ -305,6 +306,7 @@ export function applyAction(
         else dose = rules.wrongMedicineDose;
       }
       state.medicineDoses += dose;
+      if (action.type === 'visitorMedicine') relieveNeglect(state, at, rules);
       add('happiness', action.item === undefined ? -5 : -2);
       if (cure || state.medicineDoses >= rules.medicineDoses) {
         const illness = state.illness ?? null;
@@ -404,6 +406,7 @@ export function applyAction(
     case 'visitorCaress': {
       requireHome();
       add('happiness', 8);
+      relieveNeglect(state, at, rules);
       break;
     }
     case 'train': {

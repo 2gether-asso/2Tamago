@@ -133,6 +133,8 @@ export interface PetState {
   neglect?: number;
   /** The long-sickness reminder (`sick_long`) was already sent for the current illness. */
   sickReminded?: boolean;
+  /** Neglect already relieved by other players in the current game day (see `neglectHelp*`). */
+  neglectHelped?: { since: number; hours: number };
 
   careMistakes: number;
   /** Care mistakes made during the current stage, used to pick the next form. */

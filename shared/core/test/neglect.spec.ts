@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createPet, gameHours, simulate, withRules, type PetState } from '../src/index.js';
+import {
+  applyAction,
+  createPet,
+  gameHours,
+  simulate,
+  withRules,
+  type PetState,
+} from '../src/index.js';
 
 const rules = withRules();
 const T0 = Date.UTC(2026, 0, 1);
@@ -62,5 +69,60 @@ describe('neglect meter', () => {
     let step = pet;
     for (let i = 1; i <= 6; i++) step = simulate(step, pet.simulatedAt + h(i), rules).state;
     expect(step.neglect).toBeCloseTo(once.neglect ?? 0, 6);
+  });
+});
+
+describe('help from other players', () => {
+  const neglected = (neglect: number): PetState => ({ ...ignored(T0 + h(1)), neglect });
+
+  it('takes a little off the neglect meter, without going below zero', () => {
+    const pet = neglected(10);
+    const caressed = applyAction(pet, { type: 'visitorCaress' }, pet.simulatedAt, rules).state;
+    expect(caressed.neglect).toBeCloseTo(10 - rules.neglectHelpHours, 6);
+    const calm = neglected(0.5);
+    const after = applyAction(calm, { type: 'visitorCaress' }, calm.simulatedAt, rules).state;
+    expect(after.neglect).toBe(0);
+  });
+
+  it('is capped per game day, then starts over the next day', () => {
+    let pet = neglected(40);
+    const at = pet.simulatedAt;
+    for (let i = 0; i < 10; i++) {
+      pet = applyAction(pet, { type: 'visitorCaress' }, at, rules).state;
+    }
+    expect(40 - (pet.neglect ?? 0)).toBeCloseTo(rules.neglectHelpMaxPerDay, 6);
+    // Looked after in the meantime, so only the help is measured.
+    const next = {
+      ...pet,
+      neglect: 40,
+      stats: { ...pet.stats, satiety: 100 },
+      needs: { ...pet.needs, hunger: null },
+    };
+    const tomorrow = applyAction(next, { type: 'visitorCaress' }, at + h(25), rules).state;
+    expect(tomorrow.neglectHelped?.since).toBeGreaterThan(at);
+  });
+
+  it('only slows neglect: constant help never keeps an abandoned pet from leaving', () => {
+    let pet = ignored(T0 + h(1));
+    // Visitors do all they are allowed to, every hour, for as long as the pet is ignored.
+    for (let i = 1; i <= 24 * 10 && pet.status === 'alive'; i++) {
+      pet = { ...pet, stats: { ...pet.stats, health: 100 } };
+      pet = simulate(pet, pet.simulatedAt + h(1), rules).state;
+      if (pet.status !== 'alive') break;
+      try {
+        pet = applyAction(pet, { type: 'visitorCaress' }, pet.simulatedAt, rules).state;
+      } catch {
+        // the pet may be away or asleep: no help this hour
+      }
+    }
+    expect(pet.status).toBe('gone');
+  });
+
+  it('leaves the meter alone when switched off', () => {
+    const off = withRules({ neglectHelpHours: 0 });
+    const pet = neglected(10);
+    expect(applyAction(pet, { type: 'visitorCaress' }, pet.simulatedAt, off).state.neglect).toBe(
+      10,
+    );
   });
 });
