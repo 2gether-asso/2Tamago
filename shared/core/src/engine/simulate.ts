@@ -365,9 +365,7 @@ function neglect(
   const ignored = Object.values(state.needs).filter((tracker) => tracker?.counted).length;
   const before = state.neglect ?? 0;
   state.neglect =
-    ignored > 0
-      ? before + ignored * dtH
-      : Math.max(0, before - rules.neglectRecoveryPerHour * dtH);
+    ignored > 0 ? before + ignored * dtH : Math.max(0, before - rules.neglectRecoveryPerHour * dtH);
   if (state.neglect < rules.neglectLeaveHours || !rules.departureEnabled) return;
   state.status = 'gone';
   state.endedAt = t;
