@@ -114,13 +114,16 @@ switch (task) {
     break;
   }
   case 'test': {
+    // `api` and `web` import the built engine (`shared/core/dist`): a clean checkout has none.
     if (all) run('pnpm', ['test']);
     else if (plan.size === 0) console.log('No package affected: no tests to run.');
-    else
+    else {
+      run('pnpm', ['--filter', '@2tamago/core', 'build']);
       for (const [dir, whole] of plan) {
         vitest(dir, whole);
         if (dir === 'api') vitest(dir, whole, ['--config', './vitest.config.e2e.ts']);
       }
+    }
     break;
   }
   case 'test-e2e': {

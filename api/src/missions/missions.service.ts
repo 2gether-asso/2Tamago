@@ -3,15 +3,17 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   allMissionsDone,
   countMission,
+  isSocial,
   MISSION_REWARD,
   MISSIONS,
   missionPresent,
   pickMissions,
+  replaceSocialMissions,
   type MissionSignal,
   type Stage,
 } from '@2tamago/core';
 import type { DailyMissionsDto, MissionsClaimResponse, Notice } from '@2tamago/core/contracts';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import type { Database, Executor } from '../database/database.js';
 import { dailyMissions, pets } from '../database/schema.js';
 import { PlayersService } from '../players/players.service.js';
@@ -105,7 +107,7 @@ export class MissionsService {
       return row;
     };
     const found = await find();
-    if (found) return found;
+    if (found) return this.withoutStuckSocial(executor, found);
     const [pet] = await executor
       .select({ state: pets.state })
       .from(pets)
@@ -113,9 +115,50 @@ export class MissionsService {
       .orderBy(desc(pets.createdAt))
       .limit(1);
     const stage: Stage = pet?.state.status === 'alive' ? pet.state.stage : 'baby';
-    const missions = pickMissions(`${playerId}:${day}`, stage).map((id) => ({ id, progress: 0 }));
+    const social = await this.hasSomeoneToVisit(executor, playerId);
+    const missions = pickMissions(`${playerId}:${day}`, stage, social).map((id) => ({
+      id,
+      progress: 0,
+    }));
     await executor.insert(dailyMissions).values({ playerId, day, missions }).onConflictDoNothing();
     return (await find())!;
+  }
+
+  /** Whether another player has a living pet to visit or give to. */
+  private async hasSomeoneToVisit(executor: Executor, playerId: string): Promise<boolean> {
+    const [other] = await executor
+      .select({ id: pets.id })
+      .from(pets)
+      .where(and(ne(pets.ownerId, playerId), eq(pets.status, 'alive')))
+      .limit(1);
+    return other !== undefined;
+  }
+
+  /**
+   * A visit or gift picked earlier in the day may have become impossible (the other pets are
+   * gone): swap it for a mission the player can do alone, so the present stays within reach.
+   */
+  private async withoutStuckSocial(executor: Executor, row: MissionsRow): Promise<MissionsRow> {
+    const stuck = row.missions.some((m) => {
+      const def = MISSIONS[m.id];
+      return def && isSocial(def.signal) && m.progress < def.target;
+    });
+    if (!stuck || row.claimedAt !== null) return row;
+    if (await this.hasSomeoneToVisit(executor, row.playerId)) return row;
+    const [pet] = await executor
+      .select({ state: pets.state })
+      .from(pets)
+      .where(eq(pets.ownerId, row.playerId))
+      .orderBy(desc(pets.createdAt))
+      .limit(1);
+    const stage: Stage = pet?.state.status === 'alive' ? pet.state.stage : 'baby';
+    const missions = replaceSocialMissions(row.missions, `${row.playerId}:${row.day}`, stage);
+    const [updated] = await executor
+      .update(dailyMissions)
+      .set({ missions })
+      .where(and(eq(dailyMissions.playerId, row.playerId), eq(dailyMissions.day, row.day)))
+      .returning();
+    return updated ?? row;
   }
 }
 

@@ -35,11 +35,22 @@ function tryAct(pet: PetState, action: OwnerAction, at: number): PetState {
 function casualLife(
   hours: number[],
   days: number,
-  { fillBowl = false, discipline = true, trainings = 1 } = {},
+  {
+    fillBowl = false,
+    discipline = true,
+    trainings = 1,
+    skipDay = (): boolean => false,
+  }: {
+    fillBowl?: boolean;
+    discipline?: boolean;
+    trainings?: number;
+    skipDay?: (day: number) => boolean;
+  } = {},
 ): PetState {
   let pet = hatched();
   const day0 = Math.floor(T0 / h(24)) * h(24);
   for (let d = 0; d < days; d++) {
+    if (skipDay(d)) continue;
     for (const hour of hours) {
       const t = day0 + h(24 * d + hour);
       pet = simulate(pet, t, rules).state;
@@ -80,6 +91,41 @@ describe('balance for short, regular visits', () => {
     const pet = casualLife([8, 12.5, 19, 21.5], 11, { discipline: false });
     expect(pet.stage).toBe('adult');
     expect(pet.form).toBe('rascal');
+  });
+});
+
+/**
+ * Measurements of the current numbers for owners who are not regular (same routine per visit as
+ * above). They pin what the game does today so that a change of numbers shows up here; they are
+ * not a statement of what it should do. Findings that call for a design decision: a pet seen once
+ * a day does not outlast its first week or two, and two days away are fatal.
+ */
+describe('survival on irregular schedules (measured, not a target)', () => {
+  it('survives one missed day, but not two in a row', () => {
+    const away = (n: number) =>
+      casualLife([8, 19], 6 + n, { fillBowl: true, skipDay: (d) => d >= 3 && d < 3 + n });
+    expect(away(1).status).toBe('alive');
+    expect(away(2).status).toBe('gone');
+  });
+
+  it('survives a missed day in four with four visits on the others', () => {
+    const pet = casualLife([8, 12.5, 19, 21.5], 14, { skipDay: (d) => d % 4 === 3 });
+    expect(pet.status).toBe('alive');
+  });
+
+  it('survives two visits a day, with or without the bowl', () => {
+    for (const fillBowl of [false, true]) {
+      expect(casualLife([8, 19], 12, { fillBowl }).status).toBe('alive');
+    }
+  });
+
+  it('loses a pet seen once a day: after about a week in the evening, twelve days in the morning', () => {
+    expect(casualLife([19], 6, { fillBowl: true }).status).toBe('alive');
+    expect(casualLife([19], 9, { fillBowl: true }).status).toBe('gone');
+    expect(casualLife([8], 9, { fillBowl: true }).status).toBe('alive');
+    expect(casualLife([8], 12, { fillBowl: true }).status).toBe('gone');
+    // The bowl matters most for them: without it, six days are already too many.
+    expect(casualLife([19], 6).status).toBe('gone');
   });
 });
 

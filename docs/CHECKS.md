@@ -33,3 +33,5 @@ BASE=origin/main make test-e2e
 Ces cibles **ne garantissent pas l'exhaustivité** : elles servent à relire et à itérer vite. Une dépendance que le graphe d'imports ne voit pas (fichier lu à l'exécution, configuration, schéma de base) peut échapper à `--changed`. La CI, `make ci` et tout `make <cible>` sans `BASE` restent exhaustifs : c'est eux qui font foi avant de fusionner.
 
 `BASE=… make ci` n'est pas exhaustif non plus, puisque `BASE` s'applique aux cibles qu'il enchaîne.
+
+`make test`, `pnpm test` et `pnpm test:unit` (à la racine) construisent d'abord `@2tamago/core` : l'API et le web importent son `dist`, absent d'un clone neuf. Pour lancer les tests d'un seul paquet à la main, faire `pnpm --filter @2tamago/core build` avant.

@@ -18,8 +18,12 @@ import { setupApp } from '../src/setup-app.js';
 // The day's missions depend on the (random) player id: pin them.
 vi.mock('@2tamago/core', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@2tamago/core')>()),
-  pickMissions: () => ['play_games', 'cuddles', 'sweet_treat'],
+  pickMissions: (...args: Parameters<typeof import('@2tamago/core').pickMissions>) => {
+    social.asked.push(args[2]);
+    return ['play_games', 'cuddles', 'sweet_treat'];
+  },
 }));
+const social = vi.hoisted(() => ({ asked: [] as (boolean | undefined)[] }));
 
 class FakeClock extends Clock {
   time = Date.UTC(2026, 10, 9, 9);
@@ -38,6 +42,7 @@ describe('Daily missions (e2e)', () => {
   let clock: FakeClock;
 
   beforeEach(async () => {
+    social.asked.length = 0;
     clock = new FakeClock();
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(AppConfig)
@@ -98,5 +103,19 @@ describe('Daily missions (e2e)', () => {
     expect(after.inventory[opened.item]).toBeGreaterThanOrEqual(1);
     const again = await alice.post('/api/missions/claim').expect(409);
     expect(again.body.code).toBe('already_opened');
+  });
+
+  it('asks for no social missions while nobody else has a living pet', async () => {
+    const alice = await signIn('Alice');
+    await alice.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 1 }).expect(201);
+    await alice.get('/api/missions').expect(200);
+    expect(social.asked).toEqual([false]);
+
+    // The next day, someone else has a pet: visits and gifts are back in the pool.
+    const bob = await signIn('Bob');
+    await bob.post('/api/pet').send({ name: 'Mochi', species: 'mochi', color: 2 }).expect(201);
+    clock.advance(24 * 3600 * 1000);
+    await alice.get('/api/missions').expect(200);
+    expect(social.asked).toEqual([false, true]);
   });
 });
