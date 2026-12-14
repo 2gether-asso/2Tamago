@@ -152,7 +152,8 @@ export function replaceSocialMissions(
   const pool = MISSION_IDS.filter((id) => {
     const def = MISSIONS[id] as MissionDef;
     return (
-      !isSocial(def.signal) && (def.minStage === undefined || reached >= STAGES.indexOf(def.minStage))
+      !isSocial(def.signal) &&
+      (def.minStage === undefined || reached >= STAGES.indexOf(def.minStage))
     );
   });
   const taken = new Set(kept.map((m) => MISSIONS[m.id]?.signal));
