@@ -67,14 +67,17 @@ export const MISSIONS_PER_DAY = 3;
 
 /**
  * The missions of a day, from a seed (the player and the day): three of them, about three
- * different things, and only what the pet can do at its stage. Pure.
+ * different things, and only what the pet can do at its stage. `social` is false when the player
+ * has no other pet to visit or give to: visits and gifts are then left out, so the present of the
+ * day stays within reach. Pure.
  */
-export function pickMissions(seed: string, stage: Stage): MissionId[] {
+export function pickMissions(seed: string, stage: Stage, social = true): MissionId[] {
   const next = prng(hashSeed(`missions:${seed}`));
   const reached = STAGES.indexOf(stage);
   const pool = MISSION_IDS.filter((id) => {
-    const min = (MISSIONS[id] as MissionDef).minStage;
-    return min === undefined || reached >= STAGES.indexOf(min);
+    const def = MISSIONS[id] as MissionDef;
+    if (!social && isSocial(def.signal)) return false;
+    return def.minStage === undefined || reached >= STAGES.indexOf(def.minStage);
   });
   const picked: MissionId[] = [];
   while (picked.length < MISSIONS_PER_DAY && pool.length > 0) {
@@ -83,6 +86,13 @@ export function pickMissions(seed: string, stage: Stage): MissionId[] {
     picked.push(id);
   }
   return picked;
+}
+
+/** Visits and gifts need another player's pet. */
+const SOCIAL_SIGNALS: readonly MissionSignal[] = ['visit', 'gift'];
+
+export function isSocial(signal: MissionSignal): boolean {
+  return SOCIAL_SIGNALS.includes(signal);
 }
 
 export interface MissionProgress {
@@ -118,4 +128,41 @@ export function allMissionsDone(missions: readonly MissionProgress[]): boolean {
 export function missionPresent(random: number): ItemId {
   const { presents } = MISSION_REWARD;
   return presents[Math.min(presents.length - 1, Math.floor(random * presents.length))]!;
+}
+
+/**
+ * Swaps the visit and gift missions that are not done yet for missions the player can do alone,
+ * for when the other pets they could visit are gone. Done missions stay (they were paid), the
+ * others keep their order, and the replacements are about other things than the missions left.
+ * Pure and deterministic; returns the same array when nothing needs to change.
+ */
+export function replaceSocialMissions(
+  missions: readonly MissionProgress[],
+  seed: string,
+  stage: Stage,
+): MissionProgress[] {
+  const stuck = (m: MissionProgress) => {
+    const def = MISSIONS[m.id] as MissionDef | undefined;
+    return def !== undefined && isSocial(def.signal) && m.progress < def.target;
+  };
+  if (!missions.some(stuck)) return missions as MissionProgress[];
+  const next = prng(hashSeed(`missions-replace:${seed}`));
+  const reached = STAGES.indexOf(stage);
+  const kept = missions.filter((m) => !stuck(m));
+  const pool = MISSION_IDS.filter((id) => {
+    const def = MISSIONS[id] as MissionDef;
+    return (
+      !isSocial(def.signal) && (def.minStage === undefined || reached >= STAGES.indexOf(def.minStage))
+    );
+  });
+  const taken = new Set(kept.map((m) => MISSIONS[m.id]?.signal));
+  return missions.map((m) => {
+    if (!stuck(m)) return m;
+    const options = pool.filter((id) => !taken.has(MISSIONS[id].signal));
+    // Every solo signal used already (cannot happen with three missions): keep the mission.
+    if (options.length === 0) return m;
+    const id = options[Math.floor(next() * options.length)]!;
+    taken.add(MISSIONS[id].signal);
+    return { id, progress: 0 };
+  });
 }
