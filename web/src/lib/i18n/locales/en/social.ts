@@ -19,7 +19,6 @@ export const social: Record<keyof typeof fr, string> = {
   'retired.search': 'Search by companion or member name',
   'retired.no_match': 'No resident matches this search.',
   'retired.owner_link': 'View {ownerName}’s profile',
-  'retired.link': '🌅 Senior Residence',
   'retired.chat': '💬 Chat',
   'retired.chatted': 'Already chatted today',
   'retired.tale_title': '{name} tells…',
@@ -141,7 +140,6 @@ export const social: Record<keyof typeof fr, string> = {
   'contest.claimed_toast_other': 'Contest prize: +{count} coins!',
 
   'album.title': 'Album',
-  'album.residence': '🌅 Senior Residence: find the retirees of the whole village',
   'album.intro': 'Every companion who shared your life, including the current one.',
   'album.empty': 'Your album is empty for now.',
   'album.alive': '🌱 With you',
@@ -174,7 +172,6 @@ export const social: Record<keyof typeof fr, string> = {
   'airport.title': 'The airport',
   'airport.intro':
     'Companions who left their owner are gone, but their plane ticket stays, for the village’s history.',
-  'airport.link': '✈️ Airport',
   'airport.search': 'Search by companion or member name',
   'airport.mine': 'My tickets',
   'airport.others': 'Other departures',

@@ -18,7 +18,6 @@ export const social = {
   'retired.search': 'Chercher par nom de compagnon ou de membre',
   'retired.no_match': 'Aucun résident ne correspond à cette recherche.',
   'retired.owner_link': 'Voir le profil de {ownerName}',
-  'retired.link': '🌅 Résidence Senior',
   'retired.chat': '💬 Discuter',
   'retired.chatted': 'Déjà discuté aujourd’hui',
   'retired.tale_title': '{name} raconte…',
@@ -142,7 +141,6 @@ export const social = {
   'contest.claimed_toast_other': 'Récompense du concours : +{count} pièces !',
 
   'album.title': 'Album',
-  'album.residence': '🌅 Résidence Senior : retrouve les retraités de tout le village',
   'album.intro': 'Tous les compagnons qui ont partagé ta vie, y compris l’actuel.',
   'album.empty': 'Ton album est vide pour l’instant.',
   'album.alive': '🌱 Avec toi',
@@ -176,7 +174,6 @@ export const social = {
   'airport.title': 'L’aéroport',
   'airport.intro':
     'Les compagnons qui ont quitté leur maître ne sont plus là, mais leur billet d’avion reste, pour l’histoire du village.',
-  'airport.link': '✈️ Aéroport',
   'airport.search': 'Chercher par nom de compagnon ou de membre',
   'airport.mine': 'Mes billets',
   'airport.others': 'Les autres départs',
