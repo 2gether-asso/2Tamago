@@ -7,7 +7,7 @@
 # by a reverse proxy on the same host): the proxy terminates HTTPS. When the proxy runs on
 # another host, set API_BIND to a private interface address and firewall the port: a client that
 # reaches the API directly can forge the forwarded IP headers (TRUST_PROXY, CLIENT_IP_HEADER).
-# proxy runs on the same host. The web app is static (GitHub Pages); the web image is
+# The web app is static (GitHub Pages); the web image is
 # optional (profile `web`).
 name: 2tamago-prod
 
