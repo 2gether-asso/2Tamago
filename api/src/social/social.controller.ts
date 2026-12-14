@@ -52,13 +52,13 @@ export class SocialController {
 
   @Get('village/:petId')
   visit(@CurrentSession() session: Session, @Param('petId', { schema: uuidParam }) petId: string) {
-    return this.village.visit(session.playerId, petId);
+    return this.village.visit(session.playerId, petId, session.isAdmin);
   }
 
   @Post('village/:petId/caress')
   @HttpCode(200)
   caress(@CurrentSession() session: Session, @Param('petId', { schema: uuidParam }) petId: string) {
-    return this.village.caress(session.playerId, petId);
+    return this.village.caress(session.playerId, petId, session.isAdmin);
   }
 
   @Post('village/:petId/chat')
@@ -74,7 +74,7 @@ export class SocialController {
     @Param('petId', { schema: uuidParam }) petId: string,
     @Body({ schema: giftBody }) body: GiftBody,
   ) {
-    return this.village.gift(session.playerId, petId, body.item);
+    return this.village.gift(session.playerId, petId, body.item, session.isAdmin);
   }
 
   @Post('village/:petId/rescue')
@@ -84,7 +84,7 @@ export class SocialController {
     @Param('petId', { schema: uuidParam }) petId: string,
     @Body({ schema: giftBody }) body: GiftBody,
   ) {
-    return this.village.rescue(session.playerId, petId, body.item);
+    return this.village.rescue(session.playerId, petId, body.item, session.isAdmin);
   }
 
   @Put('players/:playerId/favorite')

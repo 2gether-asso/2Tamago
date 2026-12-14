@@ -10,6 +10,24 @@ export function concealUnhatched(state: PetState): PetState {
   return copy;
 }
 
+/**
+ * What a visitor may see of someone else's companion: the hidden metrics (energy, hygiene,
+ * discipline, bond, care mistakes, lifespan) are blanked. The owner, the caretaker of a daycare
+ * stay and admins get the whole state.
+ */
+export function redactForVisitor(state: PetState): PetState {
+  const copy = structuredClone(state);
+  copy.stats.energy = 0;
+  copy.stats.hygiene = 0;
+  copy.stats.discipline = 0;
+  copy.bond = 0;
+  copy.careMistakes = 0;
+  copy.stageCareMistakes = 0;
+  copy.sicknessPressure = 0;
+  if (copy.traits) delete copy.traits.longevity;
+  return copy;
+}
+
 export function toPetDto(row: PetRow, ownerName: string): PetDto {
   return {
     id: row.id,

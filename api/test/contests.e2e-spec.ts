@@ -135,6 +135,41 @@ describe('Weekly contests (e2e)', () => {
     expect(board.entries).toHaveLength(3);
   });
 
+  it('follows what the pet learns this week, and keeps it for the results', async () => {
+    const [alice, bob] = await grownUp('Alice', 'Bob');
+    await train(alice, 2);
+    await enter(alice, 'tricks').expect(200);
+    await enter(bob, 'tricks').expect(200);
+    const entered = (await overview(bob)).tricks.entries.find((e) => e.playerName === 'Alice')!;
+
+    // No new registration: viewing the ranking is enough.
+    await train(alice, 3);
+    const live = (await overview(bob)).tricks.entries.find((e) => e.playerName === 'Alice')!;
+    expect(live.score).toBeGreaterThan(entered.score);
+    expect(live.score).toBe(trickScore((await me(alice)).pet!.state));
+
+    // Once the week has ended, the last score stands.
+    clock.advance(WEEK);
+    const frozen = (await overview(bob)).last!.results[0]!.podium.find(
+      (e) => e.playerName === 'Alice',
+    )!;
+    expect(frozen.score).toBe(live.score);
+  });
+
+  it('lets an admin, and only an admin, bring a tricks score up to date', async () => {
+    const [alice] = await grownUp('Alice');
+    const root = await signIn('Root');
+    await enter(alice, 'tricks').expect(200);
+    const playerId = await idOf(alice);
+    await alice.post('/api/admin/contests/tricks/refresh').send({ playerId }).expect(403);
+    await root.post('/api/admin/contests/tricks/refresh').send({ playerId: 'nope' }).expect(400);
+    await root
+      .post('/api/admin/contests/tricks/refresh')
+      .send({ playerId, week: 'last' })
+      .expect(404);
+    await root.post('/api/admin/contests/tricks/refresh').send({ playerId }).expect(204);
+  });
+
   it('breaks a tie of tricks with the pet’s behaviour, before who entered first', async () => {
     const [alice, bob] = await grownUp('Alice', 'Bob');
     // Same score (nothing learned), but Alice is closer to her companion.

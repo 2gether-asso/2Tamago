@@ -1,5 +1,6 @@
 <script lang="ts">
   import { characterSheet } from '@2tamago/core';
+  import AdminInspect from '#lib/components/AdminInspect.svelte';
   import SheetHistory from '#lib/components/SheetHistory.svelte';
   import SheetStats from '#lib/components/SheetStats.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
@@ -63,6 +64,10 @@
       <SheetHistory {sheet} name={pet.name} limit={5} />
       <p><a href="/walks">{t('rpg.walks.open')}</a></p>
     </section>
+
+    {#if game.player?.isAdmin}
+      <AdminInspect {pet} />
+    {/if}
   {/if}
 {/if}
 

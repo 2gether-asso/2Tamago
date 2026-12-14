@@ -223,4 +223,18 @@ export const admin: Record<keyof typeof fr, string> = {
   'admin.balance.no_missions': 'No missions offered in this period.',
   'admin.balance.missions_hint':
     'Highlighted: a mission done half as often as the others, probably worth revisiting.',
+
+  'admin.inspect.toggle': 'Admin mode: hidden metrics',
+  'admin.inspect.title': 'Hidden metrics (admin)',
+  'admin.inspect.hint': 'Visible to administrators only, for debugging and supervision.',
+  'admin.inspect.temperament': 'Temperament',
+  'admin.inspect.longevity': 'Longevity',
+  'admin.inspect.form': 'Form',
+  'admin.inspect.weight': 'Weight',
+  'admin.inspect.care_mistakes': 'Care mistakes (total / stage)',
+  'admin.inspect.sickness_pressure': 'Sickness pressure',
+  'admin.inspect.tricks': 'Tricks',
+  'admin.contests.refresh': 'Update the score',
+  'admin.contests.refresh_last': 'Update (last week)',
+  'admin.contests.refreshed': 'Score updated.',
 };

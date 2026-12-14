@@ -12,6 +12,6 @@ export class ProfileController {
     @CurrentSession() session: Session,
     @Param('playerId', { schema: uuidParam }) playerId: string,
   ) {
-    return this.profiles.get(session.playerId, playerId);
+    return this.profiles.get(session.playerId, playerId, session.isAdmin);
   }
 }

@@ -8,5 +8,6 @@ import { ContestsService } from './contests.service.js';
   imports: [PlayersModule, PetsModule],
   controllers: [ContestsController],
   providers: [ContestsService],
+  exports: [ContestsService],
 })
 export class ContestsModule {}

@@ -222,4 +222,19 @@ export const admin = {
   'admin.balance.no_missions': 'Aucune mission proposée sur la période.',
   'admin.balance.missions_hint':
     'En couleur : une mission faite deux fois moins que les autres, sans doute à revoir.',
+
+  'admin.inspect.toggle': 'Mode admin : métriques cachées',
+  'admin.inspect.title': 'Métriques cachées (admin)',
+  'admin.inspect.hint':
+    'Visible par les administrateurs seulement, pour le débogage et la supervision.',
+  'admin.inspect.temperament': 'Tempérament',
+  'admin.inspect.longevity': 'Longévité',
+  'admin.inspect.form': 'Forme',
+  'admin.inspect.weight': 'Poids',
+  'admin.inspect.care_mistakes': 'Erreurs de soin (total / stade)',
+  'admin.inspect.sickness_pressure': 'Pression de maladie',
+  'admin.inspect.tricks': 'Tours',
+  'admin.contests.refresh': 'Mettre à jour le score',
+  'admin.contests.refresh_last': 'Mettre à jour (semaine passée)',
+  'admin.contests.refreshed': 'Score mis à jour.',
 } as const;

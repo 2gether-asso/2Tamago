@@ -11,10 +11,9 @@ import {
   contestProblem,
   moodOf,
   prizeFor,
-  manners,
   rankEntries,
   simulate,
-  trickScore,
+  trickEntry,
   traitsOf,
   type ContestKind,
   type GameRules,
@@ -25,6 +24,7 @@ import type {
   ContestClaimResponse,
   ContestEntryDto,
   ContestResults,
+  ContestWeek,
   ContestsOverview,
 } from '@2tamago/core/contracts';
 import { and, count, eq, isNull } from 'drizzle-orm';
@@ -99,8 +99,8 @@ export class ContestsService {
     if (!pet) throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
     const problem = contestProblem(kind, pet.state);
     if (problem) throw new ConflictException({ statusCode: 409, code: problem });
-    const score = kind === 'tricks' ? trickScore(pet.state) : 0;
-    const tiebreak = kind === 'tricks' ? manners(pet.state) : 0;
+    const { score, tiebreak } =
+      kind === 'tricks' ? trickEntry(pet.state) : { score: 0, tiebreak: 0 };
     await this.db
       .insert(contestEntries)
       .values({ week: week.id, kind, playerId, petId: pet.id, score, tiebreak })
@@ -109,6 +109,38 @@ export class ContestsService {
         set: { petId: pet.id, score, tiebreak },
       });
     return this.board(week.id, kind, playerId, pet, await this.voteOf(week.id, playerId));
+  }
+
+  /**
+   * Admin: brings the tricks entry of a member up to what their companion has learned, for the
+   * current week or the last one (the contest is over but its prizes may not be claimed yet).
+   */
+  async refreshTricks(playerId: string, week: ContestWeek): Promise<void> {
+    const current = this.week();
+    const target = week === 'current' ? current : this.lastWeek(current);
+    const [entry] = await this.db
+      .select({ petId: contestEntries.petId })
+      .from(contestEntries)
+      .where(
+        and(
+          eq(contestEntries.week, target.id),
+          eq(contestEntries.kind, 'tricks'),
+          eq(contestEntries.playerId, playerId),
+        ),
+      );
+    if (!entry) throw new NotFoundException({ statusCode: 404, code: 'no_entry' });
+    const found = await this.pets.sync(eq(pets.id, entry.petId));
+    if (!found) throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
+    await this.db
+      .update(contestEntries)
+      .set(trickEntry(found.row.state))
+      .where(
+        and(
+          eq(contestEntries.week, target.id),
+          eq(contestEntries.kind, 'tricks'),
+          eq(contestEntries.playerId, playerId),
+        ),
+      );
   }
 
   /** One vote a week, for another member's entry; voting again moves it. */
@@ -214,6 +246,8 @@ export class ContestsService {
       .innerJoin(players, eq(players.id, contestEntries.playerId))
       .innerJoin(pets, eq(pets.id, contestEntries.petId))
       .where(and(eq(contestEntries.week, weekId), eq(contestEntries.kind, kind)));
+    const live = kind === 'tricks' && weekId === this.week().id;
+    const refreshed = new Map<string, { score: number; tiebreak: number }>();
     const votes = new Map<string, number>();
     if (kind === 'beauty') {
       const counted = await this.db
@@ -223,15 +257,40 @@ export class ContestsService {
         .groupBy(contestVotes.candidateId);
       for (const { candidateId, n } of counted) votes.set(candidateId, n);
     }
+    // A preview, as in the village: the stored state may be older than what the pet is now.
+    const states = rows.map(
+      ({ petState }) => simulate(petState, this.clock.now(), this.rules).state,
+    );
+    if (live) {
+      // This week the tricks score follows the pet (it only ever learns); once the week is over
+      // the stored score is final, whatever the pet does next.
+      for (const [index, { entry }] of rows.entries()) {
+        const now = trickEntry(states[index]!);
+        if (now.score === entry.score && now.tiebreak === entry.tiebreak) continue;
+        refreshed.set(entry.playerId, now);
+        await this.db
+          .update(contestEntries)
+          .set(now)
+          .where(
+            and(
+              eq(contestEntries.week, weekId),
+              eq(contestEntries.kind, kind),
+              eq(contestEntries.playerId, entry.playerId),
+            ),
+          );
+      }
+    }
     return rankEntries(
-      rows.map(({ entry, playerName, petState }) => ({
+      rows.map(({ entry, playerName }, index) => ({
         playerId: entry.playerId,
         playerName,
         petId: entry.petId,
-        // A preview, as in the village: the stored state may be older than what the pet is now.
-        petState: simulate(petState, this.clock.now(), this.rules).state,
-        score: kind === 'beauty' ? (votes.get(entry.playerId) ?? 0) : entry.score,
-        tiebreak: entry.tiebreak,
+        petState: states[index]!,
+        score:
+          kind === 'beauty'
+            ? (votes.get(entry.playerId) ?? 0)
+            : (refreshed.get(entry.playerId)?.score ?? entry.score),
+        tiebreak: refreshed.get(entry.playerId)?.tiebreak ?? entry.tiebreak,
         enteredAt: entry.createdAt.getTime(),
         claimed: entry.claimedAt !== null,
       })),

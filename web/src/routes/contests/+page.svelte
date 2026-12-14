@@ -79,6 +79,18 @@
         <small class="muted">{t('contest.manners', { count: entry.tiebreak })}</small>
       {/if}
     </span>
+    {#if kind === 'tricks' && game.player?.isAdmin}
+      <button
+        disabled={busy}
+        onclick={() =>
+          act(
+            () => api.adminRefreshTricks(entry.playerId, canVote ? 'current' : 'last'),
+            t('admin.contests.refreshed'),
+          )}
+      >
+        {canVote ? t('admin.contests.refresh') : t('admin.contests.refresh_last')}
+      </button>
+    {/if}
     {#if canVote && kind === 'beauty' && !entry.isMine}
       <button
         disabled={busy}

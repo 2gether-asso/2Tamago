@@ -7,7 +7,7 @@ import { Clock } from '../common/clock.js';
 import type { Database } from '../database/database.js';
 import { encounters, favorites, interactions, pets, players, walks } from '../database/schema.js';
 import { GameRulesService } from '../game/game-rules.service.js';
-import { toPetDto } from '../pets/pet-mapper.js';
+import { redactForVisitor, toPetDto } from '../pets/pet-mapper.js';
 import { PetsService } from '../pets/pets.service.js';
 import { PlayersService } from '../players/players.service.js';
 
@@ -26,7 +26,7 @@ export class ProfileService {
     return this.gameRules.current;
   }
 
-  async get(viewerId: string, playerId: string): Promise<PlayerProfile> {
+  async get(viewerId: string, playerId: string, isAdmin = false): Promise<PlayerProfile> {
     const [player] = await this.db.select().from(players).where(eq(players.id, playerId));
     if (!player) {
       throw new NotFoundException({
@@ -49,9 +49,21 @@ export class ProfileService {
         favorite: followed !== undefined,
       },
       stats: await this.stats(playerId),
-      pet: living ? toPetDto(living.row, living.ownerName) : null,
+      pet: living ? this.petDto(living, viewerId, isAdmin) : null,
       room: await this.players.room(this.db, playerId),
     };
+  }
+
+  /** The hidden metrics of a companion are for its owner and for admins. */
+  private petDto(
+    living: NonNullable<Awaited<ReturnType<PetsService['sync']>>>,
+    viewerId: string,
+    isAdmin: boolean,
+  ) {
+    const dto = toPetDto(living.row, living.ownerName);
+    return isAdmin || living.row.ownerId === viewerId
+      ? dto
+      : { ...dto, state: redactForVisitor(dto.state) };
   }
 
   private async stats(playerId: string): Promise<PlayerStats> {

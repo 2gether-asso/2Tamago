@@ -26,6 +26,11 @@ export function manners(state: PetState): number {
   return Math.round(state.stats.discipline + state.bond);
 }
 
+/** What a pet scores in the tricks contest right now: the score and its tiebreak (`manners`). */
+export function trickEntry(state: PetState): { score: number; tiebreak: number } {
+  return { score: trickScore(state), tiebreak: manners(state) };
+}
+
 export type ContestProblem = 'pet_gone' | 'still_an_egg' | 'too_young' | 'on_vacation';
 
 /** Why this pet cannot enter a contest right now (null: it can). */

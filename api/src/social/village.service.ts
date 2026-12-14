@@ -20,6 +20,7 @@ import { SEARCH_LIMITS } from '@2tamago/core/contracts';
 import type {
   ActionResponse,
   Notice,
+  PetDto,
   RetiredChatResponse,
   RetiredPet,
   SearchResults,
@@ -33,8 +34,8 @@ import { EventsService } from '../events/events.service.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import { normalizeSearch } from '../common/search.js';
 import type { Database, Executor } from '../database/database.js';
-import { interactions, pets, players } from '../database/schema.js';
-import { toPetDto } from '../pets/pet-mapper.js';
+import { interactions, pets, players, type PetRow } from '../database/schema.js';
+import { redactForVisitor, toPetDto } from '../pets/pet-mapper.js';
 import { PetsService } from '../pets/pets.service.js';
 import { MissionsService } from '../missions/missions.service.js';
 import { PlayersService } from '../players/players.service.js';
@@ -196,19 +197,23 @@ export class VillageService {
     };
   }
 
-  async visit(viewerId: string, petId: string): Promise<VisitResponse> {
+  async visit(viewerId: string, petId: string, isAdmin = false): Promise<VisitResponse> {
     const pet = await this.pets.sync(eq(pets.id, petId));
     if (!pet) throw notFound();
     const caressed = await this.caressedToday(this.db, viewerId);
+    const daycareId = await this.daycare.activeFor(viewerId, petId);
+    const dto = toPetDto(pet.row, pet.ownerName);
+    // Hidden metrics stay hidden from visitors; only the owner, a caretaker and admins see them.
+    const privileged = isAdmin || pet.row.ownerId === viewerId || daycareId !== null;
     return {
-      pet: toPetDto(pet.row, pet.ownerName),
+      pet: privileged ? dto : { ...dto, state: redactForVisitor(dto.state) },
       caressedToday: caressed.has(petId),
-      daycareId: await this.daycare.activeFor(viewerId, petId),
+      daycareId,
       room: await this.players.room(this.db, pet.row.ownerId),
     };
   }
 
-  async caress(viewerId: string, petId: string): Promise<ActionResponse> {
+  async caress(viewerId: string, petId: string, isAdmin = false): Promise<ActionResponse> {
     const visitor = await this.players.get(this.db, viewerId);
     // Asked before the transaction: it uses the pool, which the transaction must not.
     const reward = await this.events.boost('caress_reward', CARESS_REWARD);
@@ -237,7 +242,7 @@ export class VillageService {
       return change;
     });
     return {
-      pet: toPetDto(result.row, result.ownerName),
+      pet: visitorDto(result.row, result.ownerName, isAdmin),
       events: [],
       coins: await this.players.coinsOf(viewerId),
       notices: [
@@ -289,7 +294,12 @@ export class VillageService {
     };
   }
 
-  async gift(viewerId: string, petId: string, item: ItemId): Promise<ActionResponse> {
+  async gift(
+    viewerId: string,
+    petId: string,
+    item: ItemId,
+    isAdmin = false,
+  ): Promise<ActionResponse> {
     if (!isSnack(item)) {
       throw new ConflictException({
         statusCode: 409,
@@ -323,7 +333,7 @@ export class VillageService {
       return change;
     });
     return {
-      pet: toPetDto(result.row, result.ownerName),
+      pet: visitorDto(result.row, result.ownerName, isAdmin),
       events: [],
       coins: await this.players.coinsOf(viewerId),
       notices: [{ code: 'gift_given', item, petName: result.row.state.name }, ...missionNotices],
@@ -331,7 +341,12 @@ export class VillageService {
   }
 
   /** Medicine from a visitor for a sick pet in danger (the owner is told in their feed). */
-  async rescue(viewerId: string, petId: string, item: ItemId): Promise<ActionResponse> {
+  async rescue(
+    viewerId: string,
+    petId: string,
+    item: ItemId,
+    isAdmin = false,
+  ): Promise<ActionResponse> {
     const visitor = await this.players.get(this.db, viewerId);
     const result = await this.pets.mutate(eq(pets.id, petId), async (state, now, tx, row) => {
       this.assertVisitable(row.ownerId, viewerId, row.status);
@@ -350,7 +365,7 @@ export class VillageService {
       return change;
     });
     return {
-      pet: toPetDto(result.row, result.ownerName),
+      pet: visitorDto(result.row, result.ownerName, isAdmin),
       events: [],
       coins: await this.players.coinsOf(viewerId),
       notices: [{ code: 'pet_rescued', item, petName: result.row.state.name }],
@@ -401,4 +416,10 @@ function notFound() {
     statusCode: 404,
     code: 'no_pet',
   });
+}
+
+/** A companion as a visitor gets it back after an action: hidden metrics only for admins. */
+function visitorDto(row: PetRow, ownerName: string, isAdmin: boolean): PetDto {
+  const dto = toPetDto(row, ownerName);
+  return isAdmin ? dto : { ...dto, state: redactForVisitor(dto.state) };
 }
