@@ -56,8 +56,8 @@
 
   /** What the question says (the calculation, or the sentence for the others). */
   function prompt(q: WorkQuestion): string {
-    if (q.kind === 'sum') return `${q.a} + ${q.b}`;
-    if (q.kind === 'change') return t('work.change_prompt', { price: q.price, given: q.given });
+    if (q.kind === 'sum') return `${q.a} ${q.op === '+' ? '+' : '−'} ${q.b}`;
+    if (q.kind === 'basket') return t('work.basket_prompt');
     return t('work.count_prompt', { target: q.target });
   }
   let playing = $state(false);
@@ -126,6 +126,16 @@
   {:else if round < WORK.rounds}
     <p>{t('work.question', { round: round + 1, total: WORK.rounds, score })}</p>
     <p class="sum">{prompt(current)}</p>
+    {#if current.kind === 'basket'}
+      <ul class="basket">
+        {#each current.lines as line (line.item)}
+          <li>
+            <span class="items">{line.item.repeat(line.qty)}</span>
+            <span>{t('work.basket_line', { qty: line.qty, price: line.price })}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
     {#if current.kind === 'count'}<p class="shelf">{current.shelf.join(' ')}</p>{/if}
     <div class="row">
       {#each current.choices as choice (choice)}
@@ -187,6 +197,22 @@
     font-size: 1.6rem;
     text-align: center;
     overflow-wrap: anywhere;
+  }
+  .basket {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem auto;
+    max-width: 22rem;
+  }
+  .basket li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.2rem 0;
+  }
+  .items {
+    font-size: 1.6rem;
   }
   .sum {
     font-size: 1.6rem;

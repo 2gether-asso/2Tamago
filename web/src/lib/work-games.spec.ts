@@ -11,8 +11,8 @@ function seeded(seed: number): () => number {
 
 /** The answer worked out again from what the question shows. */
 function solve(q: WorkQuestion): number {
-  if (q.kind === 'sum') return q.a + q.b;
-  if (q.kind === 'change') return q.given - q.price;
+  if (q.kind === 'sum') return q.op === '+' ? q.a + q.b : q.a - q.b;
+  if (q.kind === 'basket') return q.lines.reduce((t, l) => t + l.qty * l.price, 0);
   return q.shelf.filter((item) => item === q.target).length;
 }
 
@@ -30,12 +30,24 @@ describe('work games', () => {
     }
   });
 
-  it('gives change from a note that covers the price', () => {
+  it('mixes additions and subtractions, never below zero', () => {
+    const ops = new Set<string>();
     for (let seed = 1; seed <= 100; seed++) {
-      const q = question('change', seeded(seed));
-      if (q.kind !== 'change') throw new Error('wrong kind');
-      expect(q.given).toBeGreaterThan(q.price);
-      expect([10, 20]).toContain(q.given);
+      const q = question('sum', seeded(seed * 9973331));
+      if (q.kind !== 'sum') throw new Error('wrong kind');
+      ops.add(q.op);
+      if (q.op === '-') expect(q.a).toBeGreaterThanOrEqual(q.b);
+    }
+    expect([...ops].sort()).toEqual(['+', '-']);
+  });
+
+  it('prices a basket of two or three different items', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = question('basket', seeded(seed));
+      if (q.kind !== 'basket') throw new Error('wrong kind');
+      expect(q.lines.length).toBeGreaterThanOrEqual(2);
+      expect(q.lines.length).toBeLessThanOrEqual(3);
+      expect(new Set(q.lines.map((l) => l.item)).size).toBe(q.lines.length);
     }
   });
 
