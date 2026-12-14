@@ -59,6 +59,14 @@ describe('AnnouncementService', () => {
     ]);
   });
 
+  it('reminds the community of a companion that stays sick', () => {
+    const { sender, service } = setup();
+    service.petEvents(pet, [event('fell_ill'), event('sick_long')]);
+    expect(sender.messages).toEqual([
+      '🤒 **Pompon**, le compagnon de **Ada**, est malade depuis un moment… Un peu de soin lui ferait du bien !',
+    ]);
+  });
+
   it('keeps everything else out of the channel', () => {
     const { sender, service } = setup();
     service.petEvents(pet, [

@@ -126,6 +126,15 @@ export interface PetState {
   diet?: FoodGroup[];
   /** Hours of exposure to sickness factors, see `sicknessThresholdHours`. */
   sicknessPressure: number;
+  /**
+   * Hidden neglect meter (game hours, see `neglectLeaveHours`): grows while a need has been left
+   * unattended past the grace period, shrinks once the pet is looked after. Absent = 0.
+   */
+  neglect?: number;
+  /** The long-sickness reminder (`sick_long`) was already sent for the current illness. */
+  sickReminded?: boolean;
+  /** Neglect already relieved by other players in the current game day (see `neglectHelp*`). */
+  neglectHelped?: { since: number; hours: number };
 
   careMistakes: number;
   /** Care mistakes made during the current stage, used to pick the next form. */
@@ -210,6 +219,7 @@ export type PetEventType =
   | 'evolved'
   | 'pooped'
   | 'fell_ill'
+  | 'sick_long'
   | 'cured'
   | 'care_mistake'
   | 'fell_asleep'

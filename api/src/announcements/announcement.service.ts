@@ -14,7 +14,7 @@ export interface PetRef {
 }
 
 /**
- * What the community channel hears about: new players, hatchings, growth, companions leaving (departure or retirement), and the first walk
+ * What the community channel hears about: new players, hatchings, growth, long sicknesses, companions leaving (departure or retirement), and the first walk
  * two players share. Everything else stays in the game, to keep the channel readable.
  * Calls are fire-and-forget and safe to make without a webhook configured.
  */
@@ -45,6 +45,8 @@ export class AnnouncementService {
         this.post(texts.evolved(pet.petName, pet.ownerName, event.data?.to as Stage, pet.form));
       } else if (event.type === 'departed') {
         this.post(texts.departed(pet.petName, pet.ownerName));
+      } else if (event.type === 'sick_long') {
+        this.post(texts.sickForLong(pet.petName, pet.ownerName));
       } else if (event.type === 'retired') {
         this.post(texts.retired(pet.petName, pet.ownerName));
       }

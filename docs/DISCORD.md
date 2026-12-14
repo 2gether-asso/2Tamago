@@ -47,14 +47,17 @@ Une panne ou une limite de débit de Discord n'est jamais prise pour « pas memb
 
 Avec `DISCORD_WEBHOOK_URL`, l'API publie dans un salon, sans bot :
 
-| Événement                                              | Message (en français)                                                                         |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Premier passage d'un joueur                            | 👋 **Ada** vient de rejoindre 2Tamago ! Bienvenue !                                           |
-| Éclosion                                               | 🥚 **Pompon**, le compagnon de **Ada**, vient d'éclore ! (Mochi)                              |
-| Changement de stade                                    | ✨ **Pompon**, le compagnon de **Ada**, a grandi : adulte, rayonnant.                         |
-| Départ d'un compagnon                                  | 🌙 **Pompon**, le compagnon de **Ada**, est parti…                                            |
-| Retraite d'un compagnon                                | 🏡 **Pompon**, le compagnon de **Ada**, part à la retraite après une belle vie.               |
-| **Première** rencontre en promenade entre deux joueurs | 🤝 **Pompon** (Ada) et **Caillou** (Bob) se sont croisés en promenade pour la première fois ! |
+| Événement                                              | Message (en français)                                                                                    |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Premier passage d'un joueur                            | 👋 **Ada** vient de rejoindre 2Tamago ! Bienvenue !                                                      |
+| Éclosion                                               | 🥚 **Pompon**, le compagnon de **Ada**, vient d'éclore ! (Mochi)                                         |
+| Changement de stade                                    | ✨ **Pompon**, le compagnon de **Ada**, a grandi : adulte, rayonnant.                                    |
+| Départ d'un compagnon                                  | 🌙 **Pompon**, le compagnon de **Ada**, est parti…                                                       |
+| Malade depuis longtemps (une fois par maladie)         | 🤒 **Pompon**, le compagnon de **Ada**, est malade depuis un moment… Un peu de soin lui ferait du bien ! |
+| Retraite d'un compagnon                                | 🏡 **Pompon**, le compagnon de **Ada**, part à la retraite après une belle vie.                          |
+| **Première** rencontre en promenade entre deux joueurs | 🤝 **Pompon** (Ada) et **Caillou** (Bob) se sont croisés en promenade pour la première fois !            |
+
+Un compagnon délaissé que personne n'ouvre plus n'attend pas la prochaine visite de son propriétaire pour partir : un balayage en arrière-plan (`PetSweeper`, une fois par minute) enregistre son départ, qui est alors annoncé.
 
 Ce qui n'est **pas** annoncé, pour que le salon reste lisible : les rencontres suivantes entre les mêmes joueurs, et tout le reste de la vie des compagnons.
 

@@ -49,6 +49,9 @@ export const texts = {
   departed: (pet: string, owner: string) =>
     `🌙 ${bold(pet)}, le compagnon de ${bold(owner)}, est parti…`,
 
+  sickForLong: (pet: string, owner: string) =>
+    `🤒 ${bold(pet)}, le compagnon de ${bold(owner)}, est malade depuis un moment… Un peu de soin lui ferait du bien !`,
+
   retired: (pet: string, owner: string) =>
     `🏡 ${bold(pet)}, le compagnon de ${bold(owner)}, part à la retraite après une belle vie.`,
 

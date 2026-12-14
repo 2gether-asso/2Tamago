@@ -134,6 +134,27 @@ export interface GameRules {
 
   /** A need left unattended for this long becomes a care mistake. */
   mistakeGraceHours: number;
+  /**
+   * Hidden neglect meter: each need left unattended past `mistakeGraceHours` (hunger, sadness,
+   * mess, sickness) adds 1 per hour; with none, it falls by `neglectRecoveryPerHour`. At
+   * `neglectLeaveHours` the pet leaves (when departure is enabled), even with health left.
+   * 0 turns the meter off: only health 0 makes the pet leave.
+   */
+  neglectLeaveHours: number;
+  /**
+   * A pet still sick this long (game hours) after falling ill is a good moment to remind its owner:
+   * the engine emits one `sick_long` event per illness. 0 turns it off.
+   */
+  sickReminderHours: number;
+  /**
+   * What another player's care (a caress, a treat or a medicine given to someone else's pet)
+   * takes off the neglect meter, in hours, and the most that can be taken off per game day
+   * overall. Help slows neglect but never stops it: keep the daily cap below what one ignored
+   * need adds in a day (24). 0 turns the help off.
+   */
+  neglectHelpHours: number;
+  neglectHelpMaxPerDay: number;
+  neglectRecoveryPerHour: number;
 
   tantrumIntervalHours: number;
   /** How long a tantrum waits for an answer before it counts as ignored. */
@@ -273,6 +294,11 @@ export const DEFAULT_RULES: GameRules = {
   balancedRegenFactor: 1.5,
 
   mistakeGraceHours: 1,
+  neglectLeaveHours: 72,
+  sickReminderHours: 6,
+  neglectHelpHours: 2,
+  neglectHelpMaxPerDay: 8,
+  neglectRecoveryPerHour: 2,
 
   tantrumIntervalHours: 10,
   tantrumWindowHours: 3,
