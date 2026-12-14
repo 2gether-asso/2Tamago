@@ -630,9 +630,30 @@ export type GiftBody = z.infer<typeof giftBody>;
 export const PUSH_LOCALES = ['fr', 'en'] as const;
 export type PushLocale = (typeof PUSH_LOCALES)[number];
 
+/** Push services run by the browser vendors: the only hosts the API will ever call. */
+const PUSH_HOST_SUFFIXES = [
+  'fcm.googleapis.com',
+  'push.services.mozilla.com',
+  'notify.windows.com',
+  'push.apple.com',
+] as const;
+
+/** Whether `endpoint` is an HTTPS URL on a known browser push service (no credentials, no custom port). */
+export function isAllowedPushEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:' || url.port !== '' || url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  return PUSH_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+}
+
 /** A browser's push subscription (`PushSubscription.toJSON()`), with the language to write in. */
 export const pushSubscriptionBody = z.object({
-  endpoint: z.url().max(2048),
+  endpoint: z.url().max(2048).refine(isAllowedPushEndpoint),
   keys: z.object({ p256dh: z.string().min(1).max(256), auth: z.string().min(1).max(256) }),
   locale: z.enum(PUSH_LOCALES),
 });
