@@ -164,6 +164,8 @@ export const rulesOverridesBody = z
     stayBonusHappiness: z.number().min(0).max(100),
     stayBonusDiscipline: z.number().min(0).max(100),
     stayBonusBond: z.number().min(0).max(100),
+    retireWellbeingMin: z.number().min(0).max(100),
+    retireNeglectFactor: z.number().min(0).max(1),
     vacationCooldownHours: nonNegative,
     caressCooldownSeconds: nonNegative,
     playMaxCharges: nonNegative,

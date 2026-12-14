@@ -161,6 +161,15 @@ Chaque maladie a une cause (celle qui pèse le plus au moment de tomber malade, 
 - Les **soins de base** (« Soigner » sans objet, gratuits) comptent pour 0,5 dose (`freeMedicineDose`), soit 4 soins, bonheur −5 chacun, contre −2 avec un remède. C'est le chemin des joueurs sans pièces, et celui des gardiens.
 - Un animal tombé malade avant cette mise à jour n'a pas de maladie connue : seuls le sirop et les soins de base le soignent.
 
+## Retraite d'un compagnon négligé
+
+Ticket #206. Un compagnon est **figé tel quel** à sa retraite. Il est « négligé » à ce moment s'il est malade, si un besoin est resté sans réponse au-delà du délai de grâce, ou si sa satiété, son bonheur, sa propreté ou sa santé est sous 40 (`retireWellbeingMin`) : `isNeglected()` (`shared/core/src/engine/retirement.ts`). Le site web le sait avant de confirmer et affiche alors un avertissement plus ferme (`home.retire_neglected`).
+
+- **Malus** (`applyRetirement()`, `retireNeglectFactor`, 0,5 par défaut) : bonheur, santé, discipline, lien et longévité sont multipliés par ce facteur, et la maladie est effacée : il n'est pas éternellement malade, il garde seulement ces points en moins. L'état `retiredNeglected` le mémorise.
+- **Héritage** : l'œuf suivant reçoit seulement ce même facteur du bonus (lien, progrès des tours, chance), et une longévité réduite d'autant (`Heirloom.neglected`).
+- **Séjour** : le bonus de bonheur, discipline et lien d'un séjour chez ce retraité est réduit du même facteur. L'API lit `retiredNeglected` de l'hôte et le transmet au moteur (`hostNeglected`, jamais fourni par le client).
+- `retireWellbeingMin` et `retireNeglectFactor` sont réglables par l'admin ; 1 pour le facteur supprime le malus.
+
 ## Séjour chez un retraité
 
 Confier son compagnon à l'un de ses compagnons retraités (page d'accueil) met le temps en pause comme des vacances, mais pour 24 h au plus (`stayMaxHours`). À la différence des vacances, ce n'est pas une pause vide : si le séjour dure au moins 6 h (`stayBonusMinHours`), l'ancien transmet son calme et le compagnon revient avec bonheur +25, discipline +8 et lien +3 (`stayBonusHappiness`, `stayBonusDiscipline`, `stayBonusBond`, réglables par l'admin). Le journal le dit (`vacation_ended` avec `stay`). Un séjour plus court, ou des vacances, ne donnent rien.

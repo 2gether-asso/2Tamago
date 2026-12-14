@@ -1,4 +1,5 @@
 import { gainXp } from './rpg.js';
+import { DEFAULT_RULES, type GameRules } from './rules.js';
 import { TRICKS, type Form, type PetState, type Species } from './types.js';
 
 /** What a retired companion hands down to the next egg. */
@@ -35,6 +36,8 @@ export interface Heirloom {
   species: Species;
   form: Form;
   bonus: HeirloomBonus;
+  /** It retired neglected: it hands down less, and a worse life expectancy. */
+  neglected?: boolean;
 }
 
 /**
@@ -48,22 +51,31 @@ export function heirloomOf(state: PetState): Heirloom | null {
     species: state.species,
     form: state.form,
     bonus: HEIRLOOM_BONUS[state.form],
+    ...(state.retiredNeglected ? { neglected: true } : {}),
   };
 }
 
 /** Gives a fresh egg what the heirloom hands down. */
-export function applyHeirloom(state: PetState, heirloom: Heirloom): void {
+export function applyHeirloom(
+  state: PetState,
+  heirloom: Heirloom,
+  rules: GameRules = DEFAULT_RULES,
+): void {
+  const share = heirloom.neglected ? rules.retireNeglectFactor : 1;
+  if (heirloom.neglected && state.traits) {
+    state.traits = { ...state.traits, longevity: (state.traits.longevity ?? 0.5) * share };
+  }
   switch (heirloom.bonus) {
     case 'bond':
-      state.bond = Math.min(100, state.bond + HEIRLOOM.bond);
+      state.bond = Math.min(100, state.bond + HEIRLOOM.bond * share);
       break;
     case 'tricks':
       for (const trick of TRICKS) {
-        state.tricks[trick] = Math.min(100, state.tricks[trick] + HEIRLOOM.trickProgress);
+        state.tricks[trick] = Math.min(100, state.tricks[trick] + HEIRLOOM.trickProgress * share);
       }
       break;
     case 'luck':
-      gainXp(state, 'luck', HEIRLOOM.luckXp, state.bornAt, []);
+      gainXp(state, 'luck', Math.round(HEIRLOOM.luckXp * share), state.bornAt, []);
       break;
   }
 }

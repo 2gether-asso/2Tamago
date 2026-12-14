@@ -89,7 +89,10 @@ export const home: Record<keyof typeof fr, string> = {
   'skill.result_1': 'Not bad: a little progress.',
   'skill.result_2': 'Good: a solid session.',
   'skill.result_3': 'Perfect: it got it all!',
-  'home.retire_confirm': '{name} will retire. Continue?',
+  'home.retire_confirm':
+    '{name} will retire and stay frozen as it is now: make it happy and healthy first. Continue?',
+  'home.retire_neglected':
+    '{name} is not in good shape (sick, hungry, sad or dirty). Retiring now means a malus on its stats and traits, less passed on to its heirs and less help at the daycare. Look after it first. Retire anyway?',
   'home.look': 'Look',
   'home.look.pattern': 'Body pattern',
   'home.look.hair': 'Hair',

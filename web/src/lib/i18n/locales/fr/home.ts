@@ -87,7 +87,10 @@ export const home = {
   'skill.result_1': 'Pas mal : un petit progrès.',
   'skill.result_2': 'Bien : un bon entraînement.',
   'skill.result_3': 'Parfait : il a tout compris !',
-  'home.retire_confirm': '{name} partira à la retraite. Continuer ?',
+  'home.retire_confirm':
+    "{name} partira à la retraite et restera figé tel qu'il est : pense à le rendre heureux et en bonne santé avant. Continuer ?",
+  'home.retire_neglected':
+    "{name} n'est pas au mieux (malade, affamé, triste ou sale). S'il part ainsi, ses stats et ses traits subiront un malus, il transmettra moins à ses descendants et sera moins efficace à la garderie. Prends soin de lui d'abord. Partir quand même à la retraite ?",
   'home.look': 'Apparence',
   'home.look.pattern': 'Motif du corps',
   'home.look.hair': 'Cheveux',

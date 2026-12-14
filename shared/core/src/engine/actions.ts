@@ -7,6 +7,7 @@ import { alignToGrid, gameHours, type GameRules } from './rules.js';
 import { clamp, endVacation, MIN_WEIGHT, relieveNeglect, simulate } from './simulate.js';
 import { isAway } from './outing.js';
 import { isBedtime } from './night.js';
+import { applyRetirement } from './retirement.js';
 import { applyHeirloom, type Heirloom } from './heirloom.js';
 import { gainXp, resolveWalkEvent, statOf, walkSeed } from './rpg.js';
 import { gameDay, walkEnergyCost, weatherAt } from './weather.js';
@@ -48,7 +49,7 @@ export interface NewPetInput {
 /** A fresh egg. */
 export function createPet(input: NewPetInput, rules: GameRules): PetState {
   const state = newEgg(input, rules);
-  if (input.heirloom) applyHeirloom(state, input.heirloom);
+  if (input.heirloom) applyHeirloom(state, input.heirloom, rules);
   return state;
 }
 
@@ -125,7 +126,7 @@ export type OwnerAction =
   | { type: 'retire' }
   | { type: 'startVacation' }
   /** A vacation with a retired companion of the owner (the server checks `host`). */
-  | { type: 'startStay'; host: string }
+  | { type: 'startStay'; host: string; hostNeglected?: boolean }
   | { type: 'endVacation' }
   /** Throws its birthday party (the server adds the cake). */
   | { type: 'celebrate' }
@@ -493,6 +494,7 @@ export function applyAction(
     case 'retire': {
       if (state.stage !== 'elder') throw new GameError('not_elder');
       state.status = 'retired';
+      applyRetirement(state, rules);
       state.endedAt = at;
       events.push({ type: 'retired', at });
       break;
@@ -506,6 +508,7 @@ export function applyAction(
       if (coolingDown) throw new GameError('vacation_cooldown');
       state.vacationSince = at;
       state.vacationHost = action.type === 'startStay' ? action.host : null;
+      state.vacationHostNeglected = action.type === 'startStay' && !!action.hostNeglected;
       events.push({ type: 'vacation_started', at });
       break;
     }

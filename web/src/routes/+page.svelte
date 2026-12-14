@@ -24,6 +24,7 @@
     weatherAt,
     zoneOpenTo,
     isDefiant,
+    isNeglected,
     needsDisciplineHelp,
     trickLevel,
     type ItemId,
@@ -704,8 +705,16 @@
                 <button
                   disabled={game.busy}
                   onclick={() =>
-                    confirm(t('home.retire_confirm', { name: pet.name })) &&
-                    game.act({ type: 'retire' })}
+                    confirm(
+                      t(
+                        game.rules && isNeglected(pet, game.rules)
+                          ? 'home.retire_neglected'
+                          : 'home.retire_confirm',
+                        {
+                          name: pet.name,
+                        },
+                      ),
+                    ) && game.act({ type: 'retire' })}
                 >
                   {t('action.retire')}
                 </button>
