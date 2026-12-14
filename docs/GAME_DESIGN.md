@@ -228,7 +228,8 @@ Chaque zone a la météo du jour, la même pour tous les joueurs (`weatherAt()`,
 | Vent       | +10 % de pièces, mais ×0,7 de chance de trouver un objet      |
 
 - **Probabilités** (`ZONE_WEATHER`) : la forêt est la plus pluvieuse (40 % de pluie), la plage la plus ensoleillée (45 %) et la plus venteuse (30 %), la prairie entre les deux.
-- **La météo qui compte est celle du jour du départ** : elle sert à l'énergie demandée au départ (`walkEnergyCost()`), à l'énergie prélevée au retour et aux trouvailles (`rollFinds(zone, random, weather)`), même si la promenade finit le lendemain. `WalkResponse.weather` la rappelle au retour.
+- **La météo qui compte est celle du jour du départ** : elle sert à l'énergie demandée et prélevée au départ (`walkEnergyCost()`) et aux trouvailles (`rollFinds(zone, random, weather)`), même si la promenade finit le lendemain. `WalkResponse.weather` la rappelle au retour.
+- **L'énergie est dépensée au départ**, jamais à la récupération de la promenade : récupérer les gains est une action du joueur et ne doit pas vider un tamago qui a dormi ou qui est déjà épuisé.
 - Les pièces de la météo s'ajoutent avant le bonus d'un événement programmé (`walk_coins`), qui les multiplie ensuite.
 - **Retour automatique** : quand la page d'accueil est ouverte et que la promenade se termine, l'appli appelle d'elle-même `POST /pet/walk/return` (une seule tentative par promenade) et affiche le récit. Le bouton « Rentrer » reste le recours si la page était fermée ou si l'appel échoue.
 
@@ -370,7 +371,7 @@ Les valeurs sont la règle `temperaments` de `GameRules` : un admin peut les mod
 | Caresser               | Bonheur +3, au plus une fois toutes les 15 s ; lien +1 pour les 10 premières caresses du jour de jeu (`caressBondPerDay`)                                                                      |
 | Dresser                | Énergie −5 / −8 / −12 (douce / normale / intense), satiété −3, discipline +4, progrès de 8 × (1 + discipline/100), divisé par deux si bonheur < 50 Progrès ×0,7 / ×1 / ×1,3 selon l'intensité. |
 | Vacances / Retour      | Pause complète du compagnon, voir « Vacances ». Refusé pour un œuf ou pendant une promenade                                                                                                    |
-| Promenade              | Selon la zone (voir « Promenades »). Au retour : bonheur +15, énergie, satiété et lien selon la zone, pièces et objets trouvés                                                                 |
+| Promenade              | Selon la zone (voir « Promenades »). Au départ : énergie selon la zone et la météo. Au retour : bonheur +15, satiété et lien selon la zone, pièces et objets trouvés                           |
 
 ## Chambre
 
