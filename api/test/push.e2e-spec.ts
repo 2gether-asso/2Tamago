@@ -38,7 +38,7 @@ const rules = withRules();
 const hours = (h: number) => gameHours(rules, h);
 
 const subscription = (name: string, locale: 'fr' | 'en' = 'fr') => ({
-  endpoint: `https://push.example.test/${name}`,
+  endpoint: `https://fcm.googleapis.com/fcm/send/${name}`,
   keys: { p256dh: 'p256dh-key', auth: 'auth-secret' },
   locale,
 });
@@ -102,7 +102,7 @@ describe('Web Push notifications (e2e)', () => {
     }
     expect(sender.sent).toEqual([
       {
-        endpoint: 'https://push.example.test/alice',
+        endpoint: 'https://fcm.googleapis.com/fcm/send/alice',
         payload: { kind: 'hungry', petName: 'Pompon', locale: 'en' },
       },
     ]);
@@ -141,11 +141,17 @@ describe('Web Push notifications (e2e)', () => {
     const first = (await alice.post('/api/push/test').expect(200)).body;
     expect(first).toEqual({ sent: 2 });
     expect(sender.sent.map((message) => [message.endpoint, message.payload])).toEqual([
-      ['https://push.example.test/phone', { kind: 'test', petName: 'Pompon', locale: 'fr' }],
-      ['https://push.example.test/laptop', { kind: 'test', petName: 'Pompon', locale: 'fr' }],
+      [
+        'https://fcm.googleapis.com/fcm/send/phone',
+        { kind: 'test', petName: 'Pompon', locale: 'fr' },
+      ],
+      [
+        'https://fcm.googleapis.com/fcm/send/laptop',
+        { kind: 'test', petName: 'Pompon', locale: 'fr' },
+      ],
     ]);
 
-    sender.gone.add('https://push.example.test/phone');
+    sender.gone.add('https://fcm.googleapis.com/fcm/send/phone');
     expect((await alice.post('/api/push/test').expect(200)).body).toEqual({ sent: 1 });
     sender.gone.clear();
     expect((await alice.post('/api/push/test').expect(200)).body).toEqual({ sent: 1 });
@@ -181,6 +187,10 @@ describe('Web Push notifications (e2e)', () => {
     await alice.put('/api/push/subscription').send({ endpoint: 'nope' }).expect(400);
     await alice
       .put('/api/push/subscription')
+      .send({ ...subscription('x'), endpoint: 'https://169.254.169.254/latest' })
+      .expect(400);
+    await alice
+      .put('/api/push/subscription')
       .send({ ...subscription('x'), locale: 'de' })
       .expect(400);
     await request(app.getHttpServer())
@@ -209,7 +219,7 @@ describe('Web Push notifications (e2e)', () => {
     await alice.post('/api/daycare').send({ caretakerId: bobId }).expect(201);
     await vi.waitFor(() => expect(sender.sent).toHaveLength(1));
     expect(sender.sent[0]).toEqual({
-      endpoint: 'https://push.example.test/bob',
+      endpoint: 'https://fcm.googleapis.com/fcm/send/bob',
       payload: { kind: 'daycare_invite', petName: 'Pompon', playerName: 'Alice', locale: 'en' },
     });
 

@@ -408,7 +408,7 @@ describe('Trades (e2e)', () => {
     await bob
       .put('/api/push/subscription')
       .send({
-        endpoint: 'https://push.example.test/bob',
+        endpoint: 'https://fcm.googleapis.com/fcm/send/bob',
         keys: { p256dh: 'p256dh-key', auth: 'auth-secret' },
         locale: 'fr',
       })
@@ -417,7 +417,7 @@ describe('Trades (e2e)', () => {
     await offer(alice, (await me(bob)).player.id, { cookie: 1 }).expect(201);
     await vi.waitFor(() => expect(sender.sent).toHaveLength(1));
     expect(sender.sent[0]).toEqual({
-      endpoint: 'https://push.example.test/bob',
+      endpoint: 'https://fcm.googleapis.com/fcm/send/bob',
       payload: { kind: 'trade_offer', petName: '', playerName: 'Alice', locale: 'fr' },
     });
   });

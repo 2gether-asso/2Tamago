@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { PushPayload } from '@2tamago/core/contracts';
+import { isAllowedPushEndpoint, type PushPayload } from '@2tamago/core/contracts';
 import * as webpush from 'web-push';
 import { AppConfig } from '../config/app-config.js';
 
@@ -38,6 +38,8 @@ export class WebPushSender extends PushSender {
   override async send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
     const push = this.config.push;
     if (!push) return 'failed';
+    // Subscriptions stored before the policy existed must not turn the server into a proxy.
+    if (!isAllowedPushEndpoint(target.endpoint)) return 'gone';
     try {
       await webpush.sendNotification(
         { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },
