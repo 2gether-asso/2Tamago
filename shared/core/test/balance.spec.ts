@@ -35,7 +35,17 @@ function tryAct(pet: PetState, action: OwnerAction, at: number): PetState {
 function casualLife(
   hours: number[],
   days: number,
-  { fillBowl = false, discipline = true, trainings = 1, skipDay = (_day: number) => false } = {},
+  {
+    fillBowl = false,
+    discipline = true,
+    trainings = 1,
+    skipDay = (): boolean => false,
+  }: {
+    fillBowl?: boolean;
+    discipline?: boolean;
+    trainings?: number;
+    skipDay?: (day: number) => boolean;
+  } = {},
 ): PetState {
   let pet = hatched();
   const day0 = Math.floor(T0 / h(24)) * h(24);
