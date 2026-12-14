@@ -37,13 +37,13 @@ test('a player decorates the room, and visitors see it', async ({ browser }) => 
   await alice.getByRole('link', { name: /Boutique/ }).click();
   await expect(alice.getByRole('heading', { name: 'Décoration de la chambre' })).toBeVisible();
   await alice.getByRole('link', { name: /Maison/ }).click();
-  await alice.getByRole('link', { name: /Décorer la chambre/ }).click();
-  await expect(alice.getByRole('heading', { name: 'Ma chambre', level: 1 })).toBeVisible();
+  await alice.getByRole('link', { name: /Personnaliser/ }).click();
+  await expect(alice.getByRole('heading', { name: 'Personnalisation', level: 1 })).toBeVisible();
   await alice.getByRole('button', { name: /Papier peint étoilé/ }).click();
   await alice.getByRole('button', { name: /Parquet/ }).click();
   await alice.getByRole('button', { name: /Plante verte/ }).click();
   await alice.getByRole('button', { name: /Lampe/ }).click();
-  await expect(alice.getByRole('heading', { name: 'Objets (2/3)' })).toBeVisible();
+  await expect(alice.getByRole('heading', { name: 'Objets (2/6)' })).toBeVisible();
   await alice.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(alice.getByText('Chambre enregistrée.')).toBeVisible();
 

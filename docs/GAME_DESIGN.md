@@ -377,9 +377,9 @@ Les valeurs sont la règle `temperaments` de `GameRules` : un admin peut les mod
 
 ## Chambre
 
-Chaque joueur a une chambre, où vit son compagnon : on la voit à l'accueil, sur la page de visite et sur le profil. Elle se décore avec des **décorations** achetées à la boutique (objets de type `decor`, gardés une seule fois comme les accessoires).
+Chaque joueur a une chambre, où vit son compagnon : on la voit à l'accueil, sur la page de visite et sur le profil. Elle se décore avec des **décorations** achetées à la boutique (objets de type `decor`, gardés une seule fois comme les accessoires). La page `/room` (lien « Personnaliser » à l'accueil) regroupe toute la personnalisation : décoration et **accessoire équipé** sur le compagnon, avec l'aperçu de la chambre ; l'onglet Dressage de l'accueil ne sert plus qu'à dresser.
 
-- **Trois emplacements** (`DecorSlot`) : un **mur** (papier peint étoilé 60, prairie 60, océan 90), un **sol** (parquet 40, tatami 60, nuages 90) et jusqu'à **3 objets** posés dans la pièce (`ROOM_LIMITS.maxProps`) : plante 45, lampe 70, coussin 50, bocal à poissons 120. Mur et sol sont facultatifs : sans eux, la chambre garde le ciel simple d'avant.
+- **Trois emplacements** (`DecorSlot`) : un **mur** (papier peint étoilé 60, prairie 60, océan 90), un **sol** (parquet 40, tatami 60, nuages 90) et jusqu'à **6 objets** posés dans la pièce (règle `maxRoomProps`, réglable par un admin) : plante 45, lampe 70, coussin 50, bocal à poissons 120. Mur et sol sont facultatifs : sans eux, la chambre garde le ciel simple d'avant.
 - **Règles** (`roomProblem()` dans `shared/core/src/engine/room.ts`, pures) : la décoration doit exister, aller à son emplacement (`wrong_slot`), ne pas être en double, ne pas dépasser 3 objets, et être possédée. L'API les applique à `PUT /room`, qui remplace toute la chambre d'un coup (`room_invalid`, `room_not_owned`).
 - **Ce qu'on voit** (`visibleRoom()`) : la chambre est rangée en base (`players.room`, JSON), mais on n'affiche que ce que le propriétaire possède encore. Donner une lampe dans un échange la retire donc de la chambre, sans rien casser ; la retrouver la remet là où elle était.
 - **La nuit**, une chambre décorée s'assombrit ; sans décoration, le ciel de nuit habituel.

@@ -7,7 +7,7 @@ import { DECOR_IDS, ITEM_IDS, type DecorId, type ItemId } from '../engine/catalo
 import type { Heirloom } from '../engine/heirloom.js';
 import type { RetiredTale } from '../engine/tales.js';
 import type { Weather } from '../engine/weather.js';
-import { ROOM_LIMITS, type Room } from '../engine/room.js';
+import type { Room } from '../engine/room.js';
 import type { QuestId, WalkEventId, WalkEventKind } from '../engine/rpg.js';
 import { WALK_ZONE_IDS, type WalkZoneId } from '../engine/zones.js';
 import { TRADE_LIMITS, tradeProblem } from '../engine/trade.js';
@@ -115,6 +115,7 @@ export const rulesOverridesBody = z
     hygieneLossPerPoopPerHour: nonNegative,
     poopIntervalHours: positive,
     maxPoops: z.number().int().min(0).max(100),
+    maxRoomProps: z.number().int().min(0).max(100),
     sicknessThresholdHours: positive,
     medicineDoses: z.number().int().min(1).max(100),
     sickHealthLossPerHour: nonNegative,
@@ -603,7 +604,7 @@ export type BuyBody = z.infer<typeof buyBody>;
 export const roomBody = z.object({
   wall: decorId.nullable(),
   floor: decorId.nullable(),
-  props: z.array(decorId).max(ROOM_LIMITS.maxProps),
+  props: z.array(decorId).max(100),
 });
 export type RoomBody = z.infer<typeof roomBody>;
 

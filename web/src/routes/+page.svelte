@@ -4,7 +4,6 @@
     dietOf,
     gameHours,
     bedtimeOf,
-    isAccessory,
     isBedtime,
     isNight,
     birthdayToCelebrate,
@@ -155,11 +154,6 @@
   let snacks = $derived(
     (Object.entries(game.inventory) as [ItemId, number][]).filter(
       ([id, n]) => n > 0 && isSnack(id),
-    ),
-  );
-  let accessories = $derived(
-    (Object.entries(game.inventory) as [ItemId, number][]).filter(
-      ([id, n]) => n > 0 && isAccessory(id),
     ),
   );
   let playsLeft = $derived(game.rules && pet ? playChargesLeft(pet, now, game.rules) : 0);
@@ -717,21 +711,6 @@
                 </button>
               {/if}
             </div>
-            {#if accessories.length > 0}
-              <h4>{t('home.accessories')}</h4>
-              <div class="actions">
-                {#each accessories as [id] (id)}
-                  <button
-                    class:primary={pet.equipped === id}
-                    disabled={game.busy}
-                    onclick={() =>
-                      game.act({ type: 'equip', item: pet.equipped === id ? null : id })}
-                  >
-                    {itemLabel(id)}
-                  </button>
-                {/each}
-              </div>
-            {/if}
           </section>
         {/if}
       {/if}

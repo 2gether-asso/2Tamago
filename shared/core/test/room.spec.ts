@@ -1,51 +1,62 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_RULES,
   EMPTY_ROOM,
   isForSale,
   isUnique,
   ITEMS,
-  ROOM_LIMITS,
   roomProblem,
   tradeProblem,
   visibleRoom,
   type DecorId,
   type Room,
 } from '../src/index.js';
+import { rulesOverridesBody } from '../src/contracts/index.js';
 
 const all = () => true;
+const rules = { maxRoomProps: 3 };
 const room = (patch: Partial<Room>): Room => ({ ...EMPTY_ROOM, ...patch });
 
 describe('room', () => {
   it('accepts an empty room and a furnished one', () => {
-    expect(roomProblem(EMPTY_ROOM, () => false)).toBeNull();
+    expect(roomProblem(EMPTY_ROOM, () => false, rules)).toBeNull();
     expect(
       roomProblem(
         room({ wall: 'wall_stars', floor: 'floor_wood', props: ['plant', 'lamp', 'cushion'] }),
         all,
+        rules,
       ),
     ).toBeNull();
   });
 
   it('refuses what is not decoration, or in the wrong place', () => {
-    expect(roomProblem(room({ props: ['cookie' as DecorId] }), all)).toBe('unknown_item');
-    expect(roomProblem(room({ wall: 'nothing' as DecorId }), all)).toBe('unknown_item');
-    expect(roomProblem(room({ wall: 'floor_wood' }), all)).toBe('wrong_slot');
-    expect(roomProblem(room({ floor: 'plant' }), all)).toBe('wrong_slot');
-    expect(roomProblem(room({ props: ['wall_sea'] }), all)).toBe('wrong_slot');
+    expect(roomProblem(room({ props: ['cookie' as DecorId] }), all, rules)).toBe('unknown_item');
+    expect(roomProblem(room({ wall: 'nothing' as DecorId }), all, rules)).toBe('unknown_item');
+    expect(roomProblem(room({ wall: 'floor_wood' }), all, rules)).toBe('wrong_slot');
+    expect(roomProblem(room({ floor: 'plant' }), all, rules)).toBe('wrong_slot');
+    expect(roomProblem(room({ props: ['wall_sea'] }), all, rules)).toBe('wrong_slot');
   });
 
   it('limits the props, with no duplicate', () => {
     const four: DecorId[] = ['plant', 'lamp', 'cushion', 'fishbowl'];
-    expect(four.length).toBeGreaterThan(ROOM_LIMITS.maxProps);
-    expect(roomProblem(room({ props: four }), all)).toBe('too_many_props');
-    expect(roomProblem(room({ props: ['plant', 'plant'] }), all)).toBe('duplicate');
+    expect(roomProblem(room({ props: four }), all, rules)).toBe('too_many_props');
+    expect(roomProblem(room({ props: four }), all, { maxRoomProps: 4 })).toBeNull();
+    expect(roomProblem(room({ props: ['plant', 'plant'] }), all, rules)).toBe('duplicate');
+  });
+
+  it('allows more than three props by default, and the limit is an admin rule', () => {
+    expect(DEFAULT_RULES.maxRoomProps).toBeGreaterThan(3);
+    const four: DecorId[] = ['plant', 'lamp', 'cushion', 'fishbowl'];
+    expect(roomProblem(room({ props: four }), all, DEFAULT_RULES)).toBeNull();
+    expect(rulesOverridesBody.safeParse({ maxRoomProps: 8 }).success).toBe(true);
+    expect(rulesOverridesBody.safeParse({ maxRoomProps: -1 }).success).toBe(false);
   });
 
   it('only holds what the player owns', () => {
     const owns = (id: DecorId) => id === 'plant';
-    expect(roomProblem(room({ props: ['plant'] }), owns)).toBeNull();
-    expect(roomProblem(room({ props: ['plant', 'lamp'] }), owns)).toBe('not_owned');
-    expect(roomProblem(room({ wall: 'wall_sea' }), owns)).toBe('not_owned');
+    expect(roomProblem(room({ props: ['plant'] }), owns, rules)).toBeNull();
+    expect(roomProblem(room({ props: ['plant', 'lamp'] }), owns, rules)).toBe('not_owned');
+    expect(roomProblem(room({ wall: 'wall_sea' }), owns, rules)).toBe('not_owned');
   });
 
   it('shows only what is still valid and owned', () => {
@@ -55,13 +66,13 @@ describe('room', () => {
       props: ['lamp', 'lamp', 'cookie', 'plant', 'fishbowl', 'cushion'],
     } as unknown as Room;
     const owns = (id: DecorId) => id !== 'plant';
-    expect(visibleRoom(stored, owns)).toEqual({
+    expect(visibleRoom(stored, owns, rules)).toEqual({
       wall: 'wall_sea',
       floor: null,
       props: ['lamp', 'fishbowl', 'cushion'],
     });
-    expect(visibleRoom(null, all)).toEqual(EMPTY_ROOM);
-    expect(visibleRoom({ props: 'oops' } as unknown as Room, all)).toEqual(EMPTY_ROOM);
+    expect(visibleRoom(null, all, rules)).toEqual(EMPTY_ROOM);
+    expect(visibleRoom({ props: 'oops' } as unknown as Room, all, rules)).toEqual(EMPTY_ROOM);
   });
 
   it('keeps decoration once, like accessories, and sells it', () => {

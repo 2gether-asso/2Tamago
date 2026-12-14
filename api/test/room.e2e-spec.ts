@@ -75,9 +75,11 @@ describe('Room (e2e)', () => {
     expect(misplaced.body.code).toBe('room_invalid');
     const twice = await setRoom(alice, { ...EMPTY, props: ['plant', 'plant'] }).expect(409);
     expect(twice.body.code).toBe('room_invalid');
-    // Not decoration at all, or too many props: refused before the rules.
+    // More props than the `maxRoomProps` rule allows.
+    const tooMany = await setRoom(alice, { ...EMPTY, props: Array(7).fill('plant') }).expect(409);
+    expect(tooMany.body.code).toBe('room_invalid');
+    // Not decoration at all: refused before the rules.
     await setRoom(alice, { ...EMPTY, props: ['cookie'] }).expect(400);
-    await setRoom(alice, { ...EMPTY, props: ['plant', 'lamp', 'cushion', 'fishbowl'] }).expect(400);
     await setRoom(alice, { floor: null }).expect(400);
     expect((await me(alice)).room).toEqual(EMPTY);
   });

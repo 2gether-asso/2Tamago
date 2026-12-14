@@ -72,6 +72,7 @@ Le jeu s'inspire de trois sources :
 | 💡  | Plus de zones, d'objets à collectionner et de quêtes                                                                                                                                                   |                                                                                                               |
 | ✅  | Concours hebdomadaires : tours (score figé à l'inscription, qu'on peut mettre à jour) et beauté (un vote par semaine) ; classements, et pièces pour le podium de la semaine précédente                 | Voir « Concours » dans [GAME_DESIGN.md](GAME_DESIGN.md)                                                       |
 | ✅  | Décoration de la chambre : papiers peints, sols et objets achetés à la boutique, arrangés depuis `/room` ; la chambre se voit à l'accueil, en visite et sur le profil                                  | Voir « Chambre » dans [GAME_DESIGN.md](GAME_DESIGN.md)                                                        |
+| ✅  | Personnalisation regroupée sur la page de la chambre : décoration, jusqu'à 6 objets (règle `maxRoomProps`) et accessoire équipé (qui ne sont plus dans l'onglet Dressage)                              | Voir « Chambre » dans [GAME_DESIGN.md](GAME_DESIGN.md)                                                        |
 
 ## 3. Multijoueur asynchrone
 

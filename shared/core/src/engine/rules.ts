@@ -84,6 +84,9 @@ export interface GameRules {
   poopIntervalHours: number;
   maxPoops: number;
 
+  /** Props standing in the player's room at once. */
+  maxRoomProps: number;
+
   /** Hours of exposure to sickness factors before the pet falls ill. */
   sicknessThresholdHours: number;
   /**
@@ -273,6 +276,8 @@ export const DEFAULT_RULES: GameRules = {
 
   poopIntervalHours: 4,
   maxPoops: 4,
+
+  maxRoomProps: 6,
 
   sicknessThresholdHours: 4,
   medicineDoses: 2,
