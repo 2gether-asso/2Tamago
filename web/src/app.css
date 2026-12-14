@@ -189,6 +189,8 @@ button {
   color: var(--text);
   border-radius: var(--radius-pill);
   padding: 0.5rem 1rem;
+  /* No double-tap-to-zoom wait on phones: a tap is a click right away. */
+  touch-action: manipulation;
   transition:
     transform 0.12s ease,
     box-shadow 0.12s ease,
