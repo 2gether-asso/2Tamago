@@ -68,13 +68,18 @@ export const home: Record<keyof typeof fr, string> = {
   'home.scold_tip':
     '{name} is throwing a tantrum: now is the time to scold (discipline up). Praising it, or scolding for nothing, costs discipline or bond.',
   'action.scold': '☝️ Scold',
-  'action.train': '🎓 Train',
   'action.collect_walk': '🎁 Collect the walk’s rewards',
   'action.retire': '🌅 Retire',
 
   'home.treats': 'Treats',
   'home.training': 'Training and outings',
   'home.trick_to_learn': 'Trick to learn',
+  'skill.effort_gentle': '🎓 Gentle',
+  'skill.effort_normal': '🎓 Normal',
+  'skill.effort_intense': '🎓 Intense',
+  'skill.effort_gentle_hint': 'Slow and forgiving: tires the pet less, teaches less.',
+  'skill.effort_normal_hint': 'A balanced session.',
+  'skill.effort_intense_hint': 'Fast and demanding: tires the pet more, teaches more.',
   'skill.title': 'Training: {trick}',
   'skill.hint':
     'Stop the marker inside the zone! The better the trick is known, the narrower and faster it gets.',
@@ -84,11 +89,6 @@ export const home: Record<keyof typeof fr, string> = {
   'skill.result_1': 'Not bad: a little progress.',
   'skill.result_2': 'Good: a solid session.',
   'skill.result_3': 'Perfect: it got it all!',
-  'home.pad_label': 'Gesture training area',
-  'home.pad_hint': 'Draw a gesture here to give a command',
-  'home.pad_gestures': 'Trick gestures',
-  'home.pad_recognized': '{trick}!',
-  'home.pad_unknown': 'I did not get that: try ↓ ○ ↑ →',
   'home.retire_confirm': '{name} will retire. Continue?',
   'home.accessories': 'Accessories',
 

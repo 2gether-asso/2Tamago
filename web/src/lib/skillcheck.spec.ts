@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { checkScore, markerAt, SWEEP_MS, TARGET_HALF_WIDTH } from './skillcheck.ts';
+import {
+  checkScore,
+  INTENSITIES,
+  markerAt,
+  SWEEP_MS,
+  sweepMs,
+  TARGET_HALF_WIDTH,
+  targetHalfWidth,
+} from './skillcheck.ts';
 
 describe('skill check', () => {
   it('moves the marker back and forth between 0 and 1', () => {
@@ -25,6 +33,18 @@ describe('skill check', () => {
     for (let level = 1; level < TARGET_HALF_WIDTH.length; level++) {
       expect(TARGET_HALF_WIDTH[level]).toBeLessThan(TARGET_HALF_WIDTH[level - 1]!);
       expect(SWEEP_MS[level]).toBeLessThan(SWEEP_MS[level - 1]!);
+    }
+  });
+
+  it('is slower and more forgiving when the effort is gentler', () => {
+    for (const level of [0, 1, 2, 3] as const) {
+      const [gentle, normal, intense] = INTENSITIES;
+      expect(sweepMs(level, gentle)).toBeGreaterThan(sweepMs(level, normal));
+      expect(sweepMs(level, normal)).toBeGreaterThan(sweepMs(level, intense));
+      expect(targetHalfWidth(level, gentle)).toBeGreaterThan(targetHalfWidth(level, normal));
+      expect(targetHalfWidth(level, normal)).toBeGreaterThan(targetHalfWidth(level, intense));
+      // The hardest effort is the former, unchanged challenge.
+      expect(sweepMs(level, intense)).toBe(SWEEP_MS[level]);
     }
   });
 });

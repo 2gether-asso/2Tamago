@@ -11,6 +11,27 @@ export const TARGET_HALF_WIDTH = [0.2, 0.16, 0.12, 0.09] as const;
 /** One way across the bar takes this long, per trick level (faster as the trick improves). */
 export const SWEEP_MS = [1400, 1200, 1000, 850] as const;
 
+/**
+ * The owner's choice of effort sets the pace: a gentle session is slow and forgiving (and teaches
+ * less, see the engine's `rules.trainGain`), an intense one is the full challenge.
+ */
+export const INTENSITY_SLOWDOWN = { gentle: 1.6, normal: 1.25, intense: 1 } as const;
+export const INTENSITY_WIDENING = { gentle: 1.3, normal: 1.1, intense: 1 } as const;
+
+export type Intensity = keyof typeof INTENSITY_SLOWDOWN;
+/** The efforts offered to the owner, from the gentlest. */
+export const INTENSITIES = ['gentle', 'normal', 'intense'] as const satisfies readonly Intensity[];
+
+/** Half-width of the target for a trick level and an effort. */
+export function targetHalfWidth(level: 0 | 1 | 2 | 3, intensity: Intensity): number {
+  return TARGET_HALF_WIDTH[level] * INTENSITY_WIDENING[intensity];
+}
+
+/** Time of one way across the bar for a trick level and an effort. */
+export function sweepMs(level: 0 | 1 | 2 | 3, intensity: Intensity): number {
+  return SWEEP_MS[level] * INTENSITY_SLOWDOWN[intensity];
+}
+
 /** Marker position in [0, 1] after `elapsedMs`: back and forth, starting from the left. */
 export function markerAt(elapsedMs: number, sweepMs: number): number {
   const phase = (elapsedMs / sweepMs) % 2;

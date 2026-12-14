@@ -163,6 +163,10 @@ export interface GameRules {
   tantrumIgnoredDiscipline: number;
   /** Discipline gained by a training session: a trained pet is a disciplined pet. */
   trainDiscipline: number;
+  /** Energy spent by a gentle / normal / intense training session. */
+  trainEnergy: readonly [number, number, number];
+  /** Progress multiplier of a gentle / normal / intense session (the harder, the more it teaches). */
+  trainGain: readonly [number, number, number];
   /** Caresses of a game day that strengthen the bond; the ones after only cheer the pet up. */
   caressBondPerDay: number;
 
@@ -304,6 +308,8 @@ export const DEFAULT_RULES: GameRules = {
   tantrumWindowHours: 3,
   tantrumIgnoredDiscipline: 5,
   trainDiscipline: 4,
+  trainEnergy: [5, 8, 12],
+  trainGain: [0.7, 1, 1.3],
   caressBondPerDay: 10,
 
   outingHours: 0.5,
