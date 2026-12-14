@@ -70,6 +70,7 @@
       traits={pet.traits}
       mood="happy"
       equipped={pet.equipped}
+      outfit={pet.outfit}
       size={100}
     />
     <strong>{pet.name}</strong>

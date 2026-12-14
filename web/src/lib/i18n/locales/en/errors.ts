@@ -27,6 +27,7 @@ export const errors: Record<keyof typeof fr, string> = {
   'error.too_tired': 'It is too tired.',
   'error.too_hungry': 'It is too hungry for that.',
   'error.unknown_item': 'Unknown item.',
+  'error.unknown_style': 'Unknown look.',
   'error.not_elder': 'Only an elder companion can retire.',
   'error.not_night': 'It is not bedtime yet.',
   'error.on_vacation': 'It is on vacation: bring it back first.',

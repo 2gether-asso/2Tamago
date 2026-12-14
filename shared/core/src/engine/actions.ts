@@ -1,4 +1,4 @@
-import { getItem, isAccessory, isMedicine, isSnack, type ItemId } from './catalog.js';
+import { getItem, isAccessory, isClothing, isMedicine, isSnack, type ItemId } from './catalog.js';
 import { recordMeal } from './diet.js';
 import { drinkCaffeine } from './effects.js';
 import { isDefiant, reconcileReady, tantrumDelay } from './maturity.js';
@@ -20,9 +20,19 @@ import {
   presentReady,
 } from './surprises.js';
 import { ageInDays } from './view.js';
-import { hashSeed, modOf, rollTraits } from './traits.js';
+import { hashSeed, modOf, rollTraits, traitsOf } from './traits.js';
 import { DEFAULT_ZONE, WALK_ZONES, zoneOpenTo, type WalkZoneId } from './zones.js';
-import { type PetEvent, type PetState, type Species, type TrickId, TRICKS } from './types.js';
+import {
+  HAIRS,
+  PATTERNS,
+  type Hair,
+  type Pattern,
+  type PetEvent,
+  type PetState,
+  type Species,
+  type TrickId,
+  TRICKS,
+} from './types.js';
 
 export interface NewPetInput {
   name: string;
@@ -108,6 +118,10 @@ export type OwnerAction =
   /** A job: the server pays it (see `petWage`) and keeps the cooldown; not sent by clients. */
   | { type: 'work' }
   | { type: 'equip'; item: ItemId | null }
+  /** Change the coat pattern and the hair (free, as often as the owner likes). */
+  | { type: 'style'; pattern: Pattern; hair: Hair }
+  /** Put on a piece of clothing, or take it off (`null`). */
+  | { type: 'dress'; item: ItemId | null }
   | { type: 'retire' }
   | { type: 'startVacation' }
   /** A vacation with a retired companion of the owner (the server checks `host`). */
@@ -462,6 +476,18 @@ export function applyAction(
     case 'equip': {
       if (action.item !== null && !isAccessory(action.item)) throw new GameError('unknown_item');
       state.equipped = action.item;
+      break;
+    }
+    case 'style': {
+      if (!PATTERNS.includes(action.pattern) || !HAIRS.includes(action.hair)) {
+        throw new GameError('unknown_style');
+      }
+      state.traits = { ...traitsOf(state), pattern: action.pattern, hair: action.hair };
+      break;
+    }
+    case 'dress': {
+      if (action.item !== null && !isClothing(action.item)) throw new GameError('unknown_item');
+      state.outfit = action.item;
       break;
     }
     case 'retire': {

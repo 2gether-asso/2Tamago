@@ -52,6 +52,27 @@ describe('room', () => {
     expect(rulesOverridesBody.safeParse({ maxRoomProps: -1 }).success).toBe(false);
   });
 
+  it('sells the newer decoration, each in the slot it fits', () => {
+    const slots = {
+      wall_sunset: 'wall',
+      wall_candy: 'wall',
+      floor_grass: 'floor',
+      floor_checker: 'floor',
+      bookshelf: 'prop',
+      teddy: 'prop',
+      globe: 'prop',
+    } as const;
+    for (const [id, slot] of Object.entries(slots)) {
+      expect(isForSale(id), id).toBe(true);
+      expect(isUnique(id), id).toBe(true);
+      const item = ITEMS[id as keyof typeof slots];
+      expect('slot' in item && item.slot, id).toBe(slot);
+    }
+    expect(
+      roomProblem(room({ wall: 'wall_candy', floor: 'floor_grass', props: ['globe'] }), all, rules),
+    ).toBeNull();
+  });
+
   it('only holds what the player owns', () => {
     const owns = (id: DecorId) => id === 'plant';
     expect(roomProblem(room({ props: ['plant'] }), owns, rules)).toBeNull();

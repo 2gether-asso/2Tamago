@@ -22,6 +22,8 @@ const NAMESPACES: Record<string, string[]> = {
     'alert',
     'trick',
     'temperament',
+    'pattern',
+    'hair',
     'item',
     'stat',
     'zone',

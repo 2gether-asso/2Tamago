@@ -86,6 +86,7 @@
           traits={pet.traits}
           mood={visit.pet.mood}
           equipped={pet.equipped}
+          outfit={pet.outfit}
         />
       </RoomScene>
     </div>

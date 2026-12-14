@@ -16,6 +16,7 @@
   const meals = items.filter((item) => item.kind === 'meal');
   const medicines = items.filter((item) => item.kind === 'medicine');
   const accessories = items.filter((item) => item.kind === 'accessory');
+  const clothes = items.filter((item) => item.kind === 'clothing');
   const decor = items.filter((item) => item.kind === 'decor');
 
   let coins = $derived(game.player?.coins ?? 0);
@@ -159,6 +160,39 @@
 <h2>{t('shop.accessories')}</h2>
 <div class="grid">
   {#each accessories as item (item.id)}
+    {@const owned = (game.inventory[item.id as ItemId] ?? 0) > 0}
+    <div class="card item">
+      <strong>{itemLabel(item.id as ItemId)}</strong>
+      <button
+        class="wish"
+        type="button"
+        aria-pressed={wishlist.has(item.id as ItemId)}
+        title={wishTitle(item.id as ItemId)}
+        aria-label={wishTitle(item.id as ItemId)}
+        disabled={wishlist.busy ||
+          (!wishlist.has(item.id as ItemId) && wishlist.items.length >= wishlist.max)}
+        onclick={() => wishlist.toggle(item.id as ItemId)}
+      >
+        {wishlist.has(item.id as ItemId) ? '💖' : '🤍'}
+      </button>
+      {#if owned}
+        <small>{t('shop.owned')}</small>
+      {:else}
+        <button
+          disabled={game.busy || coins < priceOf(item)}
+          onclick={() => game.buy(item.id as ItemId)}
+        >
+          🪙 {priceOf(item)}{#if priceOf(item) < item.price}
+            <s class="was">{item.price}</s>{/if}
+        </button>
+      {/if}
+    </div>
+  {/each}
+</div>
+
+<h2>{t('shop.clothes')}</h2>
+<div class="grid">
+  {#each clothes as item (item.id)}
     {@const owned = (game.inventory[item.id as ItemId] ?? 0) > 0}
     <div class="card item">
       <strong>{itemLabel(item.id as ItemId)}</strong>

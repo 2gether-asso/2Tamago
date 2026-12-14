@@ -2,12 +2,14 @@
   import {
     DECOR_IDS,
     isAccessory,
+    isClothing,
     ITEMS,
     type ItemId,
     type DecorId,
     type DecorSlot,
     type Room,
   } from '@2tamago/core';
+  import LookPicker from '#lib/components/LookPicker.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import RoomScene from '#lib/components/RoomScene.svelte';
   import { DECOR_ICON } from '#lib/decor.ts';
@@ -30,8 +32,15 @@
       ([id, n]) => n > 0 && isAccessory(id),
     ),
   );
+  let clothes = $derived(
+    (Object.entries(game.inventory) as [ItemId, number][]).filter(
+      ([id, n]) => n > 0 && isClothing(id),
+    ),
+  );
   let maxProps = $derived(game.rules?.maxRoomProps ?? 0);
-  let nothing = $derived(walls.length + floors.length + props.length + accessories.length === 0);
+  let nothing = $derived(
+    walls.length + floors.length + props.length + accessories.length + clothes.length === 0,
+  );
 
   let changed = $derived(
     draft.wall !== game.room.wall ||
@@ -79,6 +88,7 @@
         traits={pet.traits}
         mood={game.mood ?? 'ok'}
         equipped={pet.equipped}
+        outfit={pet.outfit}
       />
     {/if}
   </RoomScene>
@@ -146,6 +156,25 @@
             aria-pressed={pet?.equipped === id}
             disabled={game.busy}
             onclick={() => game.act({ type: 'equip', item: pet?.equipped === id ? null : id })}
+          >
+            {itemLabel(id)}
+          </button>
+        {/each}
+      </div>
+    {/if}
+
+    {#if pet && pet.stage !== 'egg'}
+      <LookPicker {pet} />
+    {/if}
+
+    {#if pet && clothes.length > 0}
+      <h2>{t('room.clothes')}</h2>
+      <div class="choices">
+        {#each clothes as [id] (id)}
+          <button
+            aria-pressed={pet?.outfit === id}
+            disabled={game.busy}
+            onclick={() => game.act({ type: 'dress', item: pet?.outfit === id ? null : id })}
           >
             {itemLabel(id)}
           </button>

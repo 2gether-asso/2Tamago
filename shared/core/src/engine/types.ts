@@ -22,10 +22,16 @@ export type Pattern = (typeof PATTERNS)[number];
 export const EYES = ['round', 'sleepy', 'sparkle', 'sly'] as const;
 export type Eyes = (typeof EYES)[number];
 
+/** Hair on top of the head, chosen by the owner (see the `style` action). */
+export const HAIRS = ['none', 'tuft', 'spiky', 'bob', 'long'] as const;
+export type Hair = (typeof HAIRS)[number];
+
 export interface PetTraits {
   temperament: Temperament;
   pattern: Pattern;
   eyes: Eyes;
+  /** Absent = none. Not rolled: only the owner picks it. */
+  hair?: Hair;
   /**
    * How long it lives, rolled once in [0, 1] (0.5 = average): it stretches or shortens the
    * stages after babyhood by up to `GameRules.lifespanSpread`. Absent = average.
@@ -162,6 +168,8 @@ export interface PetState {
   lastPraiseAt?: number | null;
 
   equipped: string | null;
+  /** The clothes worn (see `ClothingItem`). Absent (or null) = none. */
+  outfit?: string | null;
 
   /** The owner switched the lights off for the night. Absent (or false) = lights on. */
   lightsOff?: boolean;

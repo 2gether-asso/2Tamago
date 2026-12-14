@@ -21,6 +21,8 @@ import type { GameErrorCode } from '../engine/errors.js';
 import type { Alert, Mood } from '../engine/view.js';
 import type { GameRules, RulesOverrides } from '../engine/rules.js';
 import {
+  HAIRS,
+  PATTERNS,
   SPECIES,
   TEMPERAMENTS,
   TRICKS,
@@ -322,6 +324,8 @@ export const ownerActionBody = z.discriminatedUnion('type', [
     intensity: z.enum(TRAIN_INTENSITIES).optional(),
   }),
   z.object({ type: z.literal('equip'), item: itemId.nullable() }),
+  z.object({ type: z.literal('dress'), item: itemId.nullable() }),
+  z.object({ type: z.literal('style'), pattern: z.enum(PATTERNS), hair: z.enum(HAIRS) }),
   z.object({ type: z.literal('retire') }),
   z.object({ type: z.literal('startVacation') }),
   z.object({ type: z.literal('startStay'), host: z.uuid() }),
@@ -522,6 +526,7 @@ export interface ContestEntryDto {
   color: number;
   traits: PetTraits | null;
   equipped: string | null;
+  outfit: string | null;
   mood: Mood;
   /** What the pet had learned when it entered (`tricks`), or the votes it got (`beauty`). */
   score: number;
@@ -1003,6 +1008,7 @@ export interface VillagePet {
   /** `null` while the pet is an egg. */
   traits: PetTraits | null;
   equipped: string | null;
+  outfit: string | null;
   mood: Mood;
   ownerId: string;
   ownerName: string;
@@ -1039,6 +1045,7 @@ export interface RetiredPet {
   color: number;
   traits: PetTraits;
   equipped: string | null;
+  outfit: string | null;
   ownerId: string;
   ownerName: string;
   /** Retired with the viewer. */

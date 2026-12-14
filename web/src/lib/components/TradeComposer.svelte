@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isAccessory, ITEM_IDS, TRADE_LIMITS, type ItemId } from '@2tamago/core';
+  import { isUnique, ITEM_IDS, TRADE_LIMITS, type ItemId } from '@2tamago/core';
   import type { TradeItems, TradeOverview, TradeTarget } from '@2tamago/core/contracts';
   import { api } from '#lib/api.ts';
   import { game } from '#lib/game.svelte.ts';
@@ -44,7 +44,7 @@
 
   /** What the viewer can give: what is in the bag. */
   let owned = $derived(ITEM_IDS.filter((id) => (game.inventory[id] ?? 0) > 0));
-  const maxOf = (id: ItemId) => (isAccessory(id) ? 1 : TRADE_LIMITS.maxQuantity);
+  const maxOf = (id: ItemId) => (isUnique(id) ? 1 : TRADE_LIMITS.maxQuantity);
   const kinds = (items: TradeItems) => Object.keys(items).length;
   /** What can be asked for: the other member's bag. */
   let askable = $derived(ITEM_IDS.filter((id) => (target?.inventory[id] ?? 0) > 0));
