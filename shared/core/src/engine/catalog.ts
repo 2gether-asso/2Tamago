@@ -231,6 +231,7 @@ export const ITEMS = {
   fishbowl: { kind: 'decor', id: 'fishbowl', price: 120, slot: 'prop' },
   // Upgrades.
   bigger_bowl: { kind: 'upgrade', id: 'bigger_bowl', price: 200 },
+  vacuum_robot: { kind: 'upgrade', id: 'vacuum_robot', price: 300 },
 } as const satisfies Record<string, Item>;
 
 export type ItemId = keyof typeof ITEMS;

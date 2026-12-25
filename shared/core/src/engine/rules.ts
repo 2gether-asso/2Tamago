@@ -88,6 +88,8 @@ export interface GameRules {
   hygieneLossPerPoopPerHour: number;
 
   poopIntervalHours: number;
+  /** The share of the dirt from poops left with the vacuum robot of the shop. */
+  vacuumRobotDirtFactor: number;
   maxPoops: number;
 
   /** Props standing in the player's room at once. */
@@ -302,6 +304,7 @@ export const DEFAULT_RULES: GameRules = {
   hygieneLossPerPoopPerHour: 1.5,
 
   poopIntervalHours: 8,
+  vacuumRobotDirtFactor: 0.5,
   maxPoops: 4,
 
   maxRoomProps: 6,
