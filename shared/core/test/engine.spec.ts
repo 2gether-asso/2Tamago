@@ -315,7 +315,9 @@ describe('applyAction', () => {
 describe('vacation', () => {
   /** A baby, a few hours after hatching, at a moment aligned on the simulation grid. */
   function child(): PetState {
-    return simulate(hatched(), T0 + h(2), rules).state;
+    const pet = simulate(hatched(), T0 + h(2), rules).state;
+    // Starting a vacation is an interaction: the life it is compared with gets one too.
+    return { ...pet, lastInteractionAt: pet.simulatedAt };
   }
   const start = (pet: PetState, at = pet.simulatedAt) =>
     applyAction(pet, { type: 'startVacation' }, at, rules);

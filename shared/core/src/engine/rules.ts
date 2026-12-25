@@ -51,6 +51,12 @@ export interface GameRules {
   /** Below this energy, an awake pet at home puts itself to bed (without being unhappy about it). */
   drowsyEnergy: number;
   /**
+   * A pet nobody has looked after for this long (game hours) switches its own light off at night
+   * when it is tired (or already napping) and sleeps until morning, so an owner who comes once a day does not find it worn out.
+   * 0 turns it off.
+   */
+  aloneBedtimeHours: number;
+  /**
    * Real seconds after an owner's action (or the start of a mini game) during which the pet does
    * not go to bed by itself, unless it is exhausted.
    */
@@ -273,10 +279,11 @@ export const DEFAULT_RULES: GameRules = {
   lifespanSpread: 0.25,
   stageNeediness: { egg: 0, baby: 1.5, child: 1.2, teen: 1, adult: 0.9, elder: 1.1 },
 
-  awakeDecayPerHour: { satiety: 5.5, happiness: 3.5, energy: 6, hygiene: 3 },
-  asleepDecayPerHour: { satiety: 2, happiness: 1, hygiene: 1 },
+  awakeDecayPerHour: { satiety: 3, happiness: 2, energy: 5, hygiene: 2 },
+  asleepDecayPerHour: { satiety: 1.5, happiness: 0.5, hygiene: 0.5 },
   energyRecoveryPerHour: 12,
   drowsyEnergy: 15,
+  aloneBedtimeHours: 4,
   interactionGraceSeconds: 120,
   disciplineDecayPerHour: 0.3,
   bondDecayPerHour: 0.05,
@@ -290,9 +297,9 @@ export const DEFAULT_RULES: GameRules = {
   reconcileCooldownHours: 4,
   disciplineHelpBelow: 25,
   disciplineHelpHours: 24,
-  hygieneLossPerPoopPerHour: 4,
+  hygieneLossPerPoopPerHour: 1.5,
 
-  poopIntervalHours: 4,
+  poopIntervalHours: 8,
   maxPoops: 4,
 
   maxRoomProps: 6,
@@ -330,7 +337,7 @@ export const DEFAULT_RULES: GameRules = {
 
   tantrumIntervalHours: 10,
   tantrumWindowHours: 3,
-  tantrumIgnoredDiscipline: 5,
+  tantrumIgnoredDiscipline: 4,
   trainDiscipline: 4,
   trainEnergy: [5, 8, 12],
   trainGain: [0.7, 1, 1.3],

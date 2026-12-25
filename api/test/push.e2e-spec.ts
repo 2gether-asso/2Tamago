@@ -95,7 +95,7 @@ describe('Web Push notifications (e2e)', () => {
 
     // Hours later it is hungry: Alice (subscribed) hears about it, Bob (not) does not. (The
     // temperament is random and changes how fast the pet tires: go step by step, waking it.)
-    for (let step = 0; step < 12 && sender.sent.length === 0; step++) {
+    for (let step = 0; step < 30 && sender.sent.length === 0; step++) {
       clock.advance(hours(0.5));
       await alice.post('/api/pet/actions').send({ type: 'wake' });
       await notifier.check();
@@ -119,7 +119,7 @@ describe('Web Push notifications (e2e)', () => {
     await notifier.check();
     const hungry = () => sender.sent.filter((message) => message.payload.kind === 'hungry').length;
     expect(hungry()).toBe(1);
-    for (let step = 0; step < 12 && hungry() < 2; step++) {
+    for (let step = 0; step < 30 && hungry() < 2; step++) {
       clock.advance(hours(0.5));
       await alice.post('/api/pet/actions').send({ type: 'wake' });
       await notifier.check();

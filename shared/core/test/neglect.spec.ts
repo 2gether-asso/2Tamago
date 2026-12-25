@@ -94,7 +94,8 @@ describe('help from other players', () => {
     // Looked after in the meantime, so only the help is measured.
     const next = {
       ...pet,
-      neglect: 40,
+      // High enough that a day of rest (the meter drains by itself) leaves something to help with.
+      neglect: 70,
       stats: { ...pet.stats, satiety: 100 },
       needs: { ...pet.needs, hunger: null },
     };

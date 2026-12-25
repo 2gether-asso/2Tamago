@@ -20,6 +20,7 @@ function child(): PetState {
     ...pet,
     stage: 'child',
     asleep: false,
+    lightsOff: false,
     stats: { ...pet.stats, discipline: 0, energy: 100, satiety: 100, happiness: 80 },
   };
 }

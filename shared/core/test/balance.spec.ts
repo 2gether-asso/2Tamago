@@ -95,17 +95,78 @@ describe('balance for short, regular visits', () => {
 });
 
 /**
- * Measurements of the current numbers for owners who are not regular (same routine per visit as
- * above). They pin what the game does today so that a change of numbers shows up here; they are
- * not a statement of what it should do. Findings that call for a design decision: a pet seen once
- * a day does not outlast its first week or two, and two days away are fatal.
+ * An owner who comes once every 24 hours (ticket #240), at the same hour, with the same routine:
+ * it wakes the pet if needed, cares for it, fills the bowl and tucks it in when it may. Returns
+ * what went wrong while it was alone.
+ */
+function onceADay(hour: number, seed: number, days: number) {
+  const day0 = Math.floor(T0 / h(24)) * h(24);
+  const start = day0 + h(hour);
+  const egg = createPet({ name: 'Pompon', species: 'mochi', color: 120, now: start, seed }, rules);
+  const care = (pet: PetState, t: number): PetState => {
+    if (pet.asleep) pet = tryAct(pet, { type: 'wake' }, t);
+    if (pet.tantrumSince !== null) pet = tryAct(pet, { type: 'scold' }, t);
+    for (let i = 0; i < 4 && pet.sickSince !== null; i++) {
+      pet = tryAct(pet, { type: 'medicine' }, t);
+    }
+    pet = tryAct(pet, { type: 'clean' }, t);
+    for (let i = 0; i < 4; i++) pet = tryAct(pet, { type: 'feed' }, t);
+    pet = tryAct(pet, { type: 'fillBowl' }, t);
+    pet = tryAct(pet, { type: 'play', score: 2 }, t);
+    for (let i = 1; i <= 4; i++) pet = tryAct(pet, { type: 'caress' }, t + i * 20_000);
+    if (isBedtime(rules, t, pet.stage)) pet = tryAct(pet, { type: 'lights', on: false }, t);
+    return pet;
+  };
+  let pet = care(simulate(egg, start + h(0.2), rules).state, start + h(0.2));
+  const found = { starving: 0, collapsed: 0, infected: 0 };
+  for (let d = 1; d <= days && pet.status === 'alive'; d++) {
+    const t = start + h(24 * d);
+    const alone = simulate(pet, t, rules);
+    for (const event of alone.events) {
+      if (event.type === 'fell_asleep' && event.data?.exhausted) found.collapsed++;
+      if (event.type === 'fell_ill' && event.data?.illness === 'infection') found.infected++;
+    }
+    if (alone.state.stats.satiety <= 0) found.starving++;
+    pet = care(alone.state, t);
+  }
+  return { ...found, status: pet.status };
+}
+
+describe('one visit a day', () => {
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  it.each([8, 13, 19])(
+    'leaves no hunger, exhaustion nor infection to find, visiting at %i:00',
+    (hour) => {
+      for (const seed of seeds) {
+        expect({ seed, ...onceADay(hour, seed, 14) }).toEqual({
+          seed,
+          starving: 0,
+          collapsed: 0,
+          infected: 0,
+          status: 'alive',
+        });
+      }
+    },
+  );
+
+  it('keeps the pet alive for a late visitor too, who finds it asleep', () => {
+    for (const seed of seeds) {
+      const late = onceADay(22, seed, 14);
+      expect(late).toMatchObject({ status: 'alive', starving: 0, collapsed: 0 });
+    }
+  });
+});
+
+/**
+ * Measurements of the current numbers for owners who skip days (same routine per visit as the
+ * regular ones). They pin what the game does today so that a change of numbers shows up here;
+ * they are not a statement of what it should do.
  */
 describe('survival on irregular schedules (measured, not a target)', () => {
-  it('survives one missed day, but not two in a row', () => {
-    const away = (n: number) =>
-      casualLife([8, 19], 6 + n, { fillBowl: true, skipDay: (d) => d >= 3 && d < 3 + n });
-    expect(away(1).status).toBe('alive');
-    expect(away(2).status).toBe('gone');
+  it('survives one missed day', () => {
+    const pet = casualLife([8, 19], 7, { fillBowl: true, skipDay: (d) => d === 3 });
+    expect(pet.status).toBe('alive');
   });
 
   it('survives a missed day in four with four visits on the others', () => {
@@ -119,13 +180,10 @@ describe('survival on irregular schedules (measured, not a target)', () => {
     }
   });
 
-  it('loses a pet seen once a day: after about a week in the evening, twelve days in the morning', () => {
-    expect(casualLife([19], 6, { fillBowl: true }).status).toBe('alive');
-    expect(casualLife([19], 9, { fillBowl: true }).status).toBe('gone');
-    expect(casualLife([8], 9, { fillBowl: true }).status).toBe('alive');
-    expect(casualLife([8], 12, { fillBowl: true }).status).toBe('gone');
-    // The bowl matters most for them: without it, six days are already too many.
-    expect(casualLife([19], 6).status).toBe('gone');
+  it('still loses a pet that is left for good', () => {
+    const pet = casualLife([8, 19], 14, { fillBowl: true, skipDay: (d) => d >= 3 });
+    const later = simulate(pet, pet.simulatedAt + h(24 * 10), rules).state;
+    expect(later.status).toBe('gone');
   });
 });
 
@@ -186,7 +244,7 @@ describe('caresses', () => {
 describe('the bowl', () => {
   it('feeds the pet by itself when it gets hungry, one ration at a time', () => {
     let pet = hatched();
-    pet.stats.satiety = 60;
+    pet.stats.satiety = 45;
     pet = applyAction(pet, { type: 'fillBowl' }, pet.simulatedAt, rules).state;
     expect(pet.bowl).toBe(rules.bowlCapacity);
     const later = simulate(pet, pet.simulatedAt + h(3), rules);

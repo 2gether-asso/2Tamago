@@ -103,6 +103,7 @@ function shiftClocks(state: PetState, away: number): void {
   state.stageStartedAt += away;
   if (state.nextMischiefAt !== undefined) state.nextMischiefAt += away;
   if (state.disciplineRaisedAt != null) state.disciplineRaisedAt += away;
+  if (state.lastInteractionAt !== undefined) state.lastInteractionAt += away;
   shiftEffects(state, away);
   state.nextPoopAt = later(state.nextPoopAt);
   state.nextTantrumAt = later(state.nextTantrumAt);
@@ -210,6 +211,17 @@ function eatFromBowl(state: PetState, t: number, rules: GameRules, events: PetEv
   events.push({ type: 'ate_from_bowl', at: t, data: { left: state.bowl } });
 }
 
+/**
+ * Night, nobody has come for `aloneBedtimeHours`, and it is tired (or napping already): it does not
+ * wait to be tucked in.
+ */
+function goesToBedAlone(state: PetState, t: number, rules: GameRules): boolean {
+  if (rules.aloneBedtimeHours <= 0 || !isNight(rules, t, state.stage)) return false;
+  const seen = state.lastInteractionAt;
+  if (!state.asleep && state.stats.energy >= ALONE_BEDTIME_ENERGY) return false;
+  return seen === undefined || t - seen >= gameHours(rules, rules.aloneBedtimeHours);
+}
+
 function sleepCycle(
   state: PetState,
   t: number,
@@ -220,6 +232,8 @@ function sleepCycle(
 ): void {
   // Sunrise: the lights come back on by themselves.
   if (state.lightsOff && !sleepHours) state.lightsOff = false;
+  if (!state.lightsOff && !isAway(state, t) && goesToBedAlone(state, t, rules))
+    state.lightsOff = true;
   const bedtime = sleepHours && state.lightsOff === true;
   if (state.asleep) {
     // With the lights off at night, it sleeps on until morning even with full energy.
@@ -456,6 +470,9 @@ export function pickForm(state: PetState, from: Stage): Form {
   if (mistakes >= 4 || unruly) return 'rascal';
   return 'gentle';
 }
+
+/** Below this energy, an awake pet left alone at night goes to bed (see `aloneBedtimeHours`). */
+const ALONE_BEDTIME_ENERGY = 50;
 
 /** The lightest a pet gets, whatever it does. */
 export const MIN_WEIGHT = 5;
