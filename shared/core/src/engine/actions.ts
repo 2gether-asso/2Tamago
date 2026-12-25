@@ -132,6 +132,12 @@ export type OwnerAction =
   | { type: 'startStay'; host: string; hostNeglected?: boolean }
   /** A paid week-end at the boarding house (the server takes `boardingPrice`). */
   | { type: 'startBoarding' }
+  /**
+   * Has a retired companion of the owner come to help (`host`: its pet id; the server checks it
+   * and says its name and whether it retired neglected). One at a time.
+   */
+  | { type: 'inviteHelper'; host: string; hostName?: string; hostNeglected?: boolean }
+  | { type: 'dismissHelper' }
   | { type: 'endVacation' }
   /** Throws its birthday party (the server adds the cake). */
   | { type: 'celebrate' }
@@ -542,6 +548,22 @@ export function applyAction(
       state.vacationHost = action.type === 'startStay' ? action.host : null;
       state.vacationHostNeglected = action.type === 'startStay' && !!action.hostNeglected;
       events.push({ type: 'vacation_started', at });
+      break;
+    }
+    case 'inviteHelper': {
+      requireHome();
+      if (state.helper) throw new GameError('has_helper');
+      state.helper = {
+        id: action.host,
+        name: action.hostName ?? '',
+        ...(action.hostNeglected && { neglected: true }),
+      };
+      break;
+    }
+    case 'dismissHelper': {
+      requireHome();
+      if (!state.helper) throw new GameError('no_helper');
+      delete state.helper;
       break;
     }
     case 'startBoarding': {

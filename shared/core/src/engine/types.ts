@@ -198,6 +198,11 @@ export interface PetState {
   vacationBoarding?: boolean;
   /** When the last week-end at the boarding house began (real ms), for its cooldown. */
   boardedAt?: number;
+  /**
+   * A retired companion of the owner who came to help: the needs fall more slowly while it is
+   * there (see `helperDecayFactor`). The API checks it; the engine only keeps it. Absent = none.
+   */
+  helper?: { id: string; name: string; neglected?: boolean };
   /** Retired while neglected: its stats and traits took the malus, and it passes on less. */
   retiredNeglected?: boolean;
 
