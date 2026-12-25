@@ -406,13 +406,13 @@ export function applyAction(
       if (caressReady(state, at, rules)) {
         add('happiness', 3);
         state.lastCaressAt = at;
-        // Hearts every time, but the bond grows from the first caresses of the day only.
+        // Hearts every time, but the bond and the charm grow from the first caresses of the day only.
         const day = gameDay(rules, at);
         const count = state.affection?.day === day ? state.affection.count : 0;
         if (count < rules.caressBondPerDay) {
           state.affection = { day, count: count + 1 };
           state.bond = clamp(state.bond + modOf(state, rules, 'caressBond'));
-          gainXp(state, 'charm', 1, at, events);
+          gainXp(state, 'charm', rules.caressCharmXp, at, events);
         }
       } else {
         idle = true;
