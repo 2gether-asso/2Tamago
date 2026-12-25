@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { CONTEST_PRIZES, gameHours, trickScore, withRules } from '@2tamago/core';
+import { CONTEST_PRIZES, gameHours, manners, trickScore, withRules } from '@2tamago/core';
 import type {
   ContestBoard,
   ContestClaimResponse,
@@ -75,6 +75,10 @@ describe('Weekly contests (e2e)', () => {
   const idOf = async (agent: Agent) => (await me(agent)).player.id;
 
   /** Children, which can be trained (admin rules: they stay children for a long while). */
+  const grownUpRules = {
+    stageHours: { baby: 1, child: 1000 },
+    awakeDecayPerHour: { happiness: 0 },
+  };
   async function grownUp(...names: string[]) {
     const root = await signIn('Root');
     const agents: Agent[] = [];
@@ -87,7 +91,7 @@ describe('Weekly contests (e2e)', () => {
       .put('/api/admin/rules')
       // Happy pets learn at full speed: below 50 happiness, a lesson only counts for half, which
       // made the scores depend on the temperament rolled for each pet.
-      .send({ stageHours: { baby: 1, child: 1000 }, awakeDecayPerHour: { happiness: 0 } })
+      .send(grownUpRules)
       .expect(200);
     clock.advance(hours(1.7));
     return agents;
@@ -189,21 +193,37 @@ describe('Weekly contests (e2e)', () => {
       .expect(404);
   });
 
-  it('breaks a tie of tricks with the pet’s behaviour, before who entered first', async () => {
+  it('breaks a tie of tricks with the pet’s behaviour, across steps of the rules', async () => {
     const [alice, bob] = await grownUp('Alice', 'Bob');
-    // Same score (nothing learned), but Alice is closer to her companion.
-    for (let i = 0; i < 3; i++) {
+    const root = await signIn('Root');
+    const withStep = (contestMannersStep: number) =>
+      root
+        .put('/api/admin/rules')
+        .send({ ...grownUpRules, contestMannersStep })
+        .expect(200);
+    // Same score (nothing learned), but not the same closeness to their companions.
+    for (let i = 0; i < 8; i++) {
       await alice.post('/api/pet/actions').send({ type: 'caress' }).expect(201);
       clock.advance(20_000);
     }
-    await enter(bob, 'tricks').expect(200);
-    await enter(alice, 'tricks').expect(200);
-    const board = (await overview(bob)).tricks;
-    expect(board.entries.map((e) => [e.playerName, e.score])).toEqual([
-      ['Alice', 0],
-      ['Bob', 0],
-    ]);
-    expect(board.entries[0]!.tiebreak).toBeGreaterThan(board.entries[1]!.tiebreak);
+    await bob.post('/api/pet/actions').send({ type: 'caress' }).expect(201);
+    // Temperaments make the values vary: the least behaved of the two enters first.
+    const behaved = await Promise.all(
+      [alice, bob].map(async (agent) => ({ agent, value: manners((await me(agent)).pet!.state) })),
+    );
+    const [low, high] = behaved.sort((a, b) => a.value - b.value);
+    expect(low!.value).toBeLessThan(high!.value);
+    await enter(low!.agent, 'tricks').expect(200);
+    await enter(high!.agent, 'tricks').expect(200);
+    const [lowId, highId] = [await idOf(low!.agent), await idOf(high!.agent)];
+    const ranking = async () => (await overview(bob)).tricks.entries.map((e) => e.playerId);
+
+    // On the same step they count as equals: the first to enter keeps the place.
+    await withStep(200);
+    expect(await ranking()).toEqual([lowId, highId]);
+    // With a step of one point, the same difference decides.
+    await withStep(1);
+    expect(await ranking()).toEqual([highId, lowId]);
   });
 
   it('keeps out those who cannot take part', async () => {
