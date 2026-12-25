@@ -47,6 +47,7 @@
   import { INTENSITIES, type Intensity } from '#lib/skillcheck.ts';
   import SkillCheck from '#lib/components/SkillCheck.svelte';
   import BoardingStay from '#lib/components/BoardingStay.svelte';
+  import RetiredHelper from '#lib/components/RetiredHelper.svelte';
   import RetiredStay from '#lib/components/RetiredStay.svelte';
   import PlayGame from '#lib/components/PlayGame.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
@@ -593,6 +594,8 @@
             </div>
           {/if}
         </section>
+
+        <RetiredHelper {pet} available={free} />
       {:else if activeTab === 'missions'}
         <MissionsCard />
       {:else if activeTab === 'away'}

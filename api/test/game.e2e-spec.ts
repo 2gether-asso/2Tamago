@@ -565,6 +565,34 @@ describe('2Tamago API (e2e)', () => {
     await stay('0b0a5b9c-6f0e-4b87-9f55-7a3c0c0d6a11').expect(409);
   });
 
+  it('lets only a retired companion of the player come and help', async () => {
+    const alice = await signIn('Alice');
+    await adopt(alice, 'Pompon');
+    clock.advance(hours(0.5)); // hatched
+    const own = (await alice.get('/api/album').expect(200)).body[0].petId;
+    const invite = (host: string) =>
+      alice.post('/api/pet/actions').send({ type: 'inviteHelper', host });
+    expect((await invite(own).expect(409)).body.code).toBe('invalid_host'); // still alive
+    await invite('0b0a5b9c-6f0e-4b87-9f55-7a3c0c0d6a11').expect(409);
+    const dismiss = await alice
+      .post('/api/pet/actions')
+      .send({ type: 'dismissHelper' })
+      .expect(409);
+    expect(dismiss.body.code).toBe('no_helper');
+
+    const root = await signIn('Root');
+    await root
+      .put('/api/admin/rules')
+      .send({ stageHours: { baby: 0.1, child: 0.1, teen: 0.1, adult: 0.1 } })
+      .expect(200);
+    clock.advance(hours(1));
+    await alice.post('/api/pet/actions').send({ type: 'retire' }).expect(201);
+    await adopt(alice, 'Biscotte');
+    clock.advance(hours(0.2));
+    const helped = (await invite(own).expect(201)).body as ActionResponse;
+    expect(helped.pet.state.helper).toEqual({ id: own, name: 'Pompon' });
+  });
+
   it('brings a companion back from vacation by itself, and says so in the journal', async () => {
     const alice = await signIn('Alice');
     await adopt(alice, 'Pompon');

@@ -214,6 +214,12 @@ export interface GameRules {
   stayBonusDiscipline: number;
   stayBonusBond: number;
   /**
+   * The share of the need decay a retired companion who comes to help takes away: strong for the
+   * young (baby, child, teen), weak for the grown-ups (adult, elder).
+   */
+  helperYoungRelief: number;
+  helperAdultRelief: number;
+  /**
    * A companion is frozen as it is when it retires. If it was neglected then (sick, a need left
    * unattended, or satiety / happiness / hygiene / health under `retireWellbeingMin`), its
    * happiness, health, discipline, bond and longevity are multiplied by `retireNeglectFactor`,
@@ -383,6 +389,8 @@ export const DEFAULT_RULES: GameRules = {
   stayBonusHappiness: 25,
   stayBonusDiscipline: 8,
   stayBonusBond: 3,
+  helperYoungRelief: 0.4,
+  helperAdultRelief: 0.15,
   retireWellbeingMin: 40,
   retireNeglectFactor: 0.5,
   vacationCooldownHours: 24 * 7,

@@ -35,6 +35,8 @@ export const errors = {
   'error.invalid_host': 'Ce compagnon n’est pas l’un de tes retraités.',
   'error.not_on_vacation': 'Il n’est pas en vacances.',
   'error.boarding_cooldown': 'Il est allé à la pension il y a trop peu de temps.',
+  'error.has_helper': 'Un ancien l’aide déjà.',
+  'error.no_helper': 'Aucun ancien ne l’aide en ce moment.',
   'error.vacation_cooldown': 'Il est rentré de vacances il y a trop peu de temps.',
   'error.zone_locked': 'Il est encore trop jeune pour aller là-bas.',
   'error.not_for_sale': 'Cet objet ne se trouve qu’en promenade.',

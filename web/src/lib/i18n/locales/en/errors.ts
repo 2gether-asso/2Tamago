@@ -34,6 +34,8 @@ export const errors: Record<keyof typeof fr, string> = {
   'error.invalid_host': 'That companion is not one of your retired ones.',
   'error.not_on_vacation': 'It is not on vacation.',
   'error.boarding_cooldown': 'It was at the boarding house too recently.',
+  'error.has_helper': 'An old one is already helping.',
+  'error.no_helper': 'No old one is helping right now.',
   'error.vacation_cooldown': 'It came back from vacation too recently.',
   'error.zone_locked': 'It is too young to go there yet.',
   'error.not_for_sale': 'This item can only be found on walks.',

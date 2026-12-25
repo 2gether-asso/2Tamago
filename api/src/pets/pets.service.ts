@@ -189,9 +189,9 @@ export class PetsService {
   async act(playerId: string, action: OwnerActionBody): Promise<ActionResponse> {
     const notices: Notice[] = [];
     const result = await this.mutate(eq(pets.ownerId, playerId), async (state, now, tx, row) => {
-      // A stay is hosted by one of the owner's own retired companions.
+      // A stay is hosted, and help given, by one of the owner's own retired companions.
       let engineAction: PetAction = action;
-      if (action.type === 'startStay') {
+      if (action.type === 'startStay' || action.type === 'inviteHelper') {
         const [host] = await tx
           .select({ id: pets.id, state: pets.state })
           .from(pets)
@@ -200,7 +200,11 @@ export class PetsService {
           );
         if (!host) throw new ConflictException({ statusCode: 409, code: 'invalid_host' });
         // A host that retired neglected passes on less (the client does not say it).
-        engineAction = { ...action, hostNeglected: !!host.state.retiredNeglected };
+        const hostNeglected = !!host.state.retiredNeglected;
+        engineAction =
+          action.type === 'startStay'
+            ? { ...action, hostNeglected }
+            : { ...action, hostName: host.state.name, hostNeglected };
       }
       const change = applyAction(state, engineAction, now, this.rules);
       // Simple rations are not free: the owner pays (and the engine refused first if the pet

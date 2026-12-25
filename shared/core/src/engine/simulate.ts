@@ -3,6 +3,7 @@ import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
 import { applyBoarding } from './boarding.js';
+import { helperDecayFactor } from './helper.js';
 import { poopDirtFactor } from './upgrades.js';
 import { consolidate, frayFactor, mischiefTick, tantrumDelay } from './maturity.js';
 import { energyBurnFactor, shiftEffects, tickEffects } from './effects.js';
@@ -181,9 +182,11 @@ function hatch(state: PetState, t: number, rules: GameRules): void {
 
 function decay(state: PetState, t: number, dtH: number, rules: GameRules, night: boolean): void {
   const s = state.stats;
-  const k = rules.stageNeediness[state.stage] * dtH;
+  // A retired companion who came to help takes a share of every loss of need.
+  const helped = helperDecayFactor(state, rules);
+  const k = rules.stageNeediness[state.stage] * helped * dtH;
   const messLoss =
-    state.poops * rules.hygieneLossPerPoopPerHour * poopDirtFactor(state, rules) * dtH;
+    state.poops * rules.hygieneLossPerPoopPerHour * poopDirtFactor(state, rules) * helped * dtH;
   const satietyK = k * modOf(state, rules, 'satietyDecay');
   // Awake at night with the lights on (and not out for a walk): restless.
   const restless = night && !state.lightsOff && !state.asleep && !isAway(state, t);
