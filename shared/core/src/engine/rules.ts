@@ -118,7 +118,7 @@ export interface GameRules {
   visitorMedicineHealthMax: number;
   /**
    * Wealth tax (a "Zucman tax"): once a day, a player holding more than `wealthTaxThreshold` coins
-   * pays `wealthTaxRate` of the excess. The coins leave the economy. A rate of 0 turns it off.
+   * pays `wealthTaxRate` of the excess, which goes to the common pot. A rate of 0 turns it off.
    */
   wealthTaxThreshold: number;
   wealthTaxRate: number;

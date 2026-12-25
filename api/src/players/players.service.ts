@@ -20,6 +20,7 @@ import { and, eq, gt, gte, sql } from 'drizzle-orm';
 import { AnnouncementService } from '../announcements/announcement.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { EventsService } from '../events/events.service.js';
+import { PotService } from '../pot/pot.service.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import { Clock, dayOf } from '../common/clock.js';
 import { AppConfig } from '../config/app-config.js';
@@ -47,6 +48,7 @@ export class PlayersService {
     private readonly announcements: AnnouncementService,
     private readonly events: EventsService,
     private readonly rules: GameRulesService,
+    private readonly pot: PotService,
   ) {}
 
   async upsertFromLogin(input: {
@@ -126,6 +128,7 @@ export class PlayersService {
           .update(players)
           .set({ coins: sql`${players.coins} - ${tax}` })
           .where(eq(players.id, playerId));
+        await this.pot.add(tx, tax);
         await this.activity.record(tx, playerId, 'wealth_tax', {
           coins: tax,
           threshold: rules.wealthTaxThreshold,

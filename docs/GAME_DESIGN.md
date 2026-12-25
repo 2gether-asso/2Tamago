@@ -187,7 +187,7 @@ Confier son compagnon à l'un de ses compagnons retraités (page d'accueil) met 
 
 ## Taxe sur la fortune
 
-Ticket #184, pour éviter que les pièces s'accumulent chez quelques joueurs (voir la répartition dans les statistiques de l'admin). Au bonus du jour, un joueur qui détient plus de 500 pièces (`wealthTaxThreshold`) en verse 5 % de l'excédent (`wealthTaxRate`, 0 la désactive), en pièces entières (`wealthTax()` du moteur). Les pièces sortent de l'économie, et le journal du joueur le dit (`wealth_tax`). Seul le dépassement est taxé : on ne descend jamais sous le seuil. Réglable par l'admin comme le reste des règles.
+Ticket #184, pour éviter que les pièces s'accumulent chez quelques joueurs (voir la répartition dans les statistiques de l'admin). Au bonus du jour, un joueur qui détient plus de 500 pièces (`wealthTaxThreshold`) en verse 5 % de l'excédent (`wealthTaxRate`, 0 la désactive), en pièces entières (`wealthTax()` du moteur). Depuis le ticket #229, ces pièces vont dans un **pot commun** (la « sécu », table `common_pot`), crédité dans la même transaction que la taxe ; le journal du joueur dit la taxe (`wealth_tax`) et affiche le solde du pot (`GET /pot`). La caisse de la résidence retraite, aussi évoquée par le ticket, n'est pas faite. Seul le dépassement est taxé : on ne descend jamais sous le seuil. Réglable par l'admin comme le reste des règles.
 
 ## Garderie
 

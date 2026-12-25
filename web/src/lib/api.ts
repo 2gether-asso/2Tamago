@@ -1,5 +1,6 @@
 import type { ContestKind, GameRules, ItemId, Room, WalkZoneId } from '@2tamago/core';
 import type {
+  CommonPotDto,
   ActionResponse,
   AdminRulesResponse,
   AdminStats,
@@ -238,4 +239,5 @@ export const api = {
     call<AdminRulesResponse>('PUT', '/admin/rules', overrides),
 
   markActivityRead: () => call<void>('POST', '/activity/read'),
+  pot: () => call<CommonPotDto>('GET', '/pot'),
 };
