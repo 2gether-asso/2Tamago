@@ -73,7 +73,7 @@ export const home: Record<keyof typeof fr, string> = {
   'action.retire': '🌅 Retire',
 
   'home.treats': 'Treats',
-  'home.training': 'Training and outings',
+  'home.training': 'Training',
   'home.trick_to_learn': 'Trick to learn',
   'skill.effort_gentle': '🎓 Gentle',
   'skill.effort_normal': '🎓 Normal',
