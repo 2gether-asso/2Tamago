@@ -3,6 +3,7 @@
     discounted,
     isForSale,
     ITEMS,
+    SECOND_PLACE_ITEM,
     type DecorId,
     type ItemId,
     type UpgradeId,
@@ -25,7 +26,11 @@
   const accessories = items.filter((item) => item.kind === 'accessory');
   const clothes = items.filter((item) => item.kind === 'clothing');
   const decor = items.filter((item) => item.kind === 'decor');
-  const upgrades = items.filter((item) => item.kind === 'upgrade');
+  const allUpgrades = items.filter((item) => item.kind === 'upgrade');
+  // The second nest is only sold while the admin allows two companions.
+  let upgrades = $derived(
+    allUpgrades.filter((item) => item.id !== SECOND_PLACE_ITEM || game.rules?.secondPetEnabled),
+  );
 
   const upgradeHint = (id: UpgradeId) =>
     t(`item.${id}_hint`, {

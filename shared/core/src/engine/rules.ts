@@ -284,6 +284,12 @@ export interface GameRules {
   departureEnabled: boolean;
 
   /**
+   * Whether players may buy a second place and raise two companions at once. Off: no new purchase
+   * and no second adoption; the second companions that exist stay.
+   */
+  secondPetEnabled: boolean;
+
+  /**
    * What each temperament changes. The defaults give each one a pro and a con (a test enforces
    * it); an admin is free to break that. A multiplier cannot be removed by an override, only set
    * to 1.
@@ -436,6 +442,7 @@ export const DEFAULT_RULES: GameRules = {
   praiseCooldownSeconds: 1800,
 
   departureEnabled: true,
+  secondPetEnabled: false,
 
   temperaments: {
     greedy: { satietyDecay: 1.3, happinessDecay: 0.85 },

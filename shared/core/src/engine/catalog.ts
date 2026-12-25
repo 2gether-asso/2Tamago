@@ -232,6 +232,8 @@ export const ITEMS = {
   // Upgrades.
   bigger_bowl: { kind: 'upgrade', id: 'bigger_bowl', price: 200 },
   vacuum_robot: { kind: 'upgrade', id: 'vacuum_robot', price: 300 },
+  // Sold only while `secondPetEnabled`, to who raised an adult (see `companions.ts`).
+  second_nest: { kind: 'upgrade', id: 'second_nest', price: 400 },
 } as const satisfies Record<string, Item>;
 
 export type ItemId = keyof typeof ITEMS;
