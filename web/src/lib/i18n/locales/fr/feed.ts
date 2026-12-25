@@ -18,6 +18,8 @@ export const feed = {
   'notice.pet_happy': '{petName} est tout content !',
   'notice.gift_given': '{item} offert à {petName} !',
   'notice.pet_rescued': '{petName} a pris {item} : ça va l’aider !',
+  'notice.consultation':
+    '{petName} est guéri ! La sécu a remboursé {refund} 🪙, tu as payé {paid} 🪙.',
   'notice.walk_found_coins_one': '+{count} pièce trouvée',
   'notice.walk_found_coins_other': '+{count} pièces trouvées',
   'notice.walk_found_item': 'Trouvé : {item}',

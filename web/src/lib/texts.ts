@@ -262,6 +262,12 @@ export function noticeText(notice: Notice): string {
       });
     case 'mission_done':
       return t('notice.mission_done', { mission: missionLabel(notice.mission) });
+    case 'consultation':
+      return t('notice.consultation', {
+        petName: notice.petName,
+        refund: notice.refund,
+        paid: notice.paid,
+      });
   }
 }
 

@@ -161,7 +161,7 @@ export const social: Record<keyof typeof fr, string> = {
   'journal.empty': 'Nothing yet.',
   'journal.pot_balance_one': 'Common pot: {count} coin.',
   'journal.pot_balance_other': 'Common pot: {count} coins.',
-  'journal.pot_hint': 'It is filled by the wealth tax.',
+  'journal.pot_hint': 'It is filled by the wealth tax and refunds the doctor.',
 
   'visit.owner': '{owner}’s companion · {stage}',
   'visit.caressed': 'Already petted today 💞',

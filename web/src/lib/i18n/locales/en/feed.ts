@@ -19,6 +19,8 @@ export const feed: Record<keyof typeof fr, string> = {
   'notice.pet_happy': '{petName} is thrilled!',
   'notice.gift_given': '{item} given to {petName}!',
   'notice.pet_rescued': '{petName} took {item}: that will help!',
+  'notice.consultation':
+    '{petName} is cured! The health fund refunded {refund} 🪙, you paid {paid} 🪙.',
   'notice.walk_found_coins_one': '+{count} coin found',
   'notice.walk_found_coins_other': '+{count} coins found',
   'notice.walk_found_item': 'Found: {item}',
