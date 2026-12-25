@@ -223,6 +223,25 @@ export interface GameRules {
   retireNeglectFactor: number;
   /** After a vacation, this long (game hours) before the next one can start. */
   vacationCooldownHours: number;
+  /**
+   * A paid week-end at the boarding house: the pet is paused like on vacation for at most
+   * `boardingHours`, for `boardingPrice` coins, and no sooner than `boardingCooldownHours` after
+   * the last one began.
+   */
+  boardingHours: number;
+  boardingPrice: number;
+  boardingCooldownHours: number;
+  /** What the pet gains over a whole stay (in proportion to the time spent there). */
+  boardingGains: {
+    happiness: number;
+    satiety: number;
+    energy: number;
+    hygiene: number;
+    health: number;
+    bond: number;
+  };
+  /** The pet is taken for one walk, and may bring back an item, every this many game hours. */
+  boardingWalkHours: number;
   /** Minimum real seconds between two effective caresses. */
   caressCooldownSeconds: number;
   /** Games in a row before the pet is tired of playing. */
@@ -367,6 +386,11 @@ export const DEFAULT_RULES: GameRules = {
   retireWellbeingMin: 40,
   retireNeglectFactor: 0.5,
   vacationCooldownHours: 24 * 7,
+  boardingHours: 48,
+  boardingPrice: 250,
+  boardingCooldownHours: 24 * 7,
+  boardingGains: { happiness: 30, satiety: 20, energy: 30, hygiene: 40, health: 10, bond: 5 },
+  boardingWalkHours: 24,
   caressCooldownSeconds: 15,
   playMaxCharges: 3,
   playRefillSeconds: 1800,

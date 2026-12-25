@@ -191,6 +191,13 @@ export interface PetState {
   vacationHost?: string | null;
   /** Whether the host of the current stay retired neglected (see `retireNeglectFactor`). */
   vacationHostNeglected?: boolean;
+  /**
+   * The current pause is a paid week-end at the boarding house (see `boardingHours`): no stat is
+   * lost, and it comes back better off, sometimes with items. Absent = a plain pause.
+   */
+  vacationBoarding?: boolean;
+  /** When the last week-end at the boarding house began (real ms), for its cooldown. */
+  boardedAt?: number;
   /** Retired while neglected: its stats and traits took the malus, and it passes on less. */
   retiredNeglected?: boolean;
 
@@ -246,6 +253,7 @@ export type PetEventType =
   | 'retired'
   | 'vacation_started'
   | 'vacation_ended'
+  | 'boarding_find'
   | 'walk_event'
   | 'stat_up'
   | 'ate_from_bowl'

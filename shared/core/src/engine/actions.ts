@@ -130,6 +130,8 @@ export type OwnerAction =
   | { type: 'startVacation' }
   /** A vacation with a retired companion of the owner (the server checks `host`). */
   | { type: 'startStay'; host: string; hostNeglected?: boolean }
+  /** A paid week-end at the boarding house (the server takes `boardingPrice`). */
+  | { type: 'startBoarding' }
   | { type: 'endVacation' }
   /** Throws its birthday party (the server adds the cake). */
   | { type: 'celebrate' }
@@ -149,8 +151,9 @@ export type OwnerAction =
 export function actionCoinCost(
   state: Pick<PetState, 'bowl' | 'upgrades'>,
   action: OwnerAction,
-  rules: Pick<GameRules, 'rationPrice' | 'bowlCapacity' | 'biggerBowlCapacity'>,
+  rules: Pick<GameRules, 'rationPrice' | 'bowlCapacity' | 'biggerBowlCapacity' | 'boardingPrice'>,
 ): number {
+  if (action.type === 'startBoarding') return rules.boardingPrice;
   if (action.type === 'feed' && action.item === undefined) return rules.rationPrice;
   if (action.type === 'fillBowl') {
     return Math.max(0, bowlCapacityOf(state, rules) - (state.bowl ?? 0)) * rules.rationPrice;
@@ -541,6 +544,16 @@ export function applyAction(
       events.push({ type: 'vacation_started', at });
       break;
     }
+    case 'startBoarding': {
+      requireHome();
+      if (nextBoardingAt(state, at, rules) !== null) throw new GameError('boarding_cooldown');
+      state.vacationSince = at;
+      state.vacationBoarding = true;
+      state.vacationHost = null;
+      state.boardedAt = at;
+      events.push({ type: 'vacation_started', at, data: { boarding: true } });
+      break;
+    }
     case 'endVacation': {
       if (state.vacationSince == null) throw new GameError('not_on_vacation');
       endVacation(state, at, rules, events, false);
@@ -619,6 +632,17 @@ export function applyAction(
 
   if (s.discipline > disciplineBefore) state.disciplineRaisedAt = at;
   return { state, events };
+}
+
+/** When the next week-end at the boarding house can be bought (real ms); `null`: right now. */
+export function nextBoardingAt(
+  state: Pick<PetState, 'boardedAt'>,
+  now: number,
+  rules: GameRules,
+): number | null {
+  if (state.boardedAt === undefined) return null;
+  const next = state.boardedAt + gameHours(rules, rules.boardingCooldownHours);
+  return next > now ? next : null;
 }
 
 export function caressReady(state: PetState, now: number, rules: GameRules): boolean {
