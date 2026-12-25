@@ -210,6 +210,22 @@ Ticket #240 (troisième partie). C'est l'inverse du séjour : un compagnon retra
 - **Un seul à la fois** (`has_helper`), gratuit, sans limite de durée : il reste jusqu'à ce qu'on le raccompagne. Rien n'est rétroactif, l'aide compte à partir de son arrivée ; pendant une pause (vacances, séjour, pension) le temps ne passe de toute façon pas.
 - L'API vérifie que l'ancien est bien un retraité du joueur (`invalid_host`) et fournit son nom et son état au moteur (`inviteHelper`, `dismissHelper`) ; le gardien d'une garderie ne peut ni l'inviter ni le renvoyer.
 
+## Libre arbitre des grands
+
+Ticket #240 (dernière partie, `shared/core/src/engine/habits.ts`). Un **adulte** ou un **ancien** dont personne ne s'est occupé depuis **6 h** de jeu (`habitAloneHours`, 0 pour tout désactiver) se débrouille un peu seul, et prend parfois de mauvaises habitudes. Un compagnon bordé, lumière éteinte, n'est pas « seul ». Les soins d'un gardien comptent comme une présence, pas les gestes d'un visiteur.
+
+| Habitude                  | Quand                                                         | Effet                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Grignotage** (mauvaise) | Il a faim et la gamelle a une ration                          | Il chipote : la ration est perdue, satiété **+12** (`snackSatiety`) au lieu de +20, poids +2 (`snackWeight`), comptée comme un aliment sucré |
+| **Veille** (mauvaise)     | Une nuit où il irait se coucher tout seul                     | Il se couche **3 h plus tard** (`lateBedtimeHours`), agité en attendant (bonheur). Le prochain caca attend, comme pendant le sommeil         |
+| **Brin de toilette**      | Propreté sous 40 (`selfWashBelow`), une fois par jour au plus | Propreté **+20** (`selfWashGain`) ; les cacas restent                                                                                        |
+
+- **Parfois seulement** : à chaque occasion, la mauvaise habitude l'emporte **2 fois sur 3** (`habitChance`), **1 fois sur 3** (`habitDisciplinedChance`) avec une discipline de 50 ou plus (`habitDiscipline`). Le tirage découle du compagnon et du moment : le moteur reste déterministe.
+- **Un ancien à la maison** divise par deux le risque de mauvaise habitude (`habitHelperFactor`) ; parti négligé, il ne le réduit que d'un quart.
+- **Garde-fous** : une habitude ne crée jamais de ration ni ne coûte de pièces. Un grignotage ne fait pas passer en surpoids, et n'est compté dans l'alimentation que si une friandise de plus ne suffirait pas à la déséquilibrer (la ration simple n'y compte pas : un compagnon nourri ainsi tomberait sinon malade). La jauge de négligence n'en reçoit rien ; seule la faim arrive un peu plus tôt après un grignotage, lors d'une longue absence.
+- La grande gamelle offre plus de rations, donc plus d'occasions de grignoter ; le robot aspirateur rend la toilette plus rare ; vacances, séjour et pension mettent tout en pause. Le compagnon frondeur n'a pas de règle à part : ses bêtises s'ajoutent.
+- Le joueur les découvre dans le journal (événement `habit`, `kind` : `snack`, `late`, `wash`).
+
 ## Taxe sur la fortune
 
 Ticket #184, pour éviter que les pièces s'accumulent chez quelques joueurs (voir la répartition dans les statistiques de l'admin). Au bonus du jour, un joueur qui détient plus de 500 pièces (`wealthTaxThreshold`) en verse 5 % de l'excédent (`wealthTaxRate`, 0 la désactive), en pièces entières (`wealthTax()` du moteur). Depuis le ticket #229, ces pièces vont dans un **pot commun** (la « sécu », table `common_pot`), crédité dans la même transaction que la taxe ; le journal du joueur dit la taxe (`wealth_tax`) et affiche le solde du pot (`GET /pot`). La caisse de la résidence retraite, aussi évoquée par le ticket, n'est pas faite. Seul le dépassement est taxé : on ne descend jamais sous le seuil. Réglable par l'admin comme le reste des règles.
