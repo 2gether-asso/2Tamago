@@ -1,4 +1,4 @@
-import { getItem, isUnique, type ItemId } from './catalog.js';
+import { getItem, isUnique, isUpgrade, type ItemId } from './catalog.js';
 
 /** Items swapped between two players: what is given, or what is asked for. */
 export type Bundle = Partial<Record<ItemId, number>>;
@@ -16,6 +16,8 @@ export const TRADE_LIMITS = {
 
 export type TradeProblem =
   | 'unknown_item'
+  /** An upgrade stays with the player who bought it. */
+  | 'not_tradeable'
   | 'bad_quantity'
   | 'too_many_kinds'
   | 'empty_offer'
@@ -37,6 +39,7 @@ function bundleProblem(bundle: Bundle): TradeProblem | null {
   if (entries.length > TRADE_LIMITS.maxKinds) return 'too_many_kinds';
   for (const [id, quantity] of entries) {
     if (!getItem(id)) return 'unknown_item';
+    if (isUpgrade(id)) return 'not_tradeable';
     const max = isUnique(id) ? 1 : TRADE_LIMITS.maxQuantity;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > max) return 'bad_quantity';
   }

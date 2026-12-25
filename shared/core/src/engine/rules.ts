@@ -132,6 +132,8 @@ export interface GameRules {
   wealthTaxRate: number;
   /** Free rations the bowl holds: the pet eats from it by itself while nobody is around. */
   bowlCapacity: number;
+  /** Rations it holds with the bigger bowl of the shop. */
+  biggerBowlCapacity: number;
   /** Below this satiety, an awake pet at home eats a ration from its bowl. */
   bowlHungerSatiety: number;
   /** Satiety above which the pet refuses a meal: it is full. */
@@ -322,6 +324,7 @@ export const DEFAULT_RULES: GameRules = {
   wealthTaxThreshold: 500,
   wealthTaxRate: 0.05,
   bowlCapacity: 2,
+  biggerBowlCapacity: 4,
   bowlHungerSatiety: 35,
   fullSatiety: 80,
   overfeedWeight: 2,

@@ -4,6 +4,7 @@
  * All timestamps are epoch milliseconds (real time).
  */
 
+import type { UpgradeId } from './catalog.js';
 import type { PetEffects } from './effects.js';
 import type { RpgSheet } from './rpg.js';
 import type { Wish, WishId } from './wishes.js';
@@ -128,6 +129,8 @@ export interface PetState {
   medicineDoses: number;
   /** Free rations left in the bowl (see `bowlCapacity`). Absent = empty. */
   bowl?: number;
+  /** The shop upgrades of its owner (see `upgrades.ts`). Absent = none. */
+  upgrades?: UpgradeId[];
   /** The food groups of the latest meals and treats, oldest first (see `dietOf`). */
   diet?: FoodGroup[];
   /** Hours of exposure to sickness factors, see `sicknessThresholdHours`. */

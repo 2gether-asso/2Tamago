@@ -1,4 +1,5 @@
 import { getItem, isAccessory, isClothing, isMedicine, isSnack, type ItemId } from './catalog.js';
+import { bowlCapacityOf } from './upgrades.js';
 import { recordMeal } from './diet.js';
 import { drinkCaffeine } from './effects.js';
 import { isDefiant, reconcileReady, tantrumDelay } from './maturity.js';
@@ -146,13 +147,13 @@ export type OwnerAction =
  * `state` is the pet as it is when the action starts.
  */
 export function actionCoinCost(
-  state: Pick<PetState, 'bowl'>,
+  state: Pick<PetState, 'bowl' | 'upgrades'>,
   action: OwnerAction,
-  rules: Pick<GameRules, 'rationPrice' | 'bowlCapacity'>,
+  rules: Pick<GameRules, 'rationPrice' | 'bowlCapacity' | 'biggerBowlCapacity'>,
 ): number {
   if (action.type === 'feed' && action.item === undefined) return rules.rationPrice;
   if (action.type === 'fillBowl') {
-    return Math.max(0, rules.bowlCapacity - (state.bowl ?? 0)) * rules.rationPrice;
+    return Math.max(0, bowlCapacityOf(state, rules) - (state.bowl ?? 0)) * rules.rationPrice;
   }
   return 0;
 }
@@ -271,8 +272,9 @@ export function applyAction(
     }
     case 'fillBowl': {
       requireHome();
-      if ((state.bowl ?? 0) >= rules.bowlCapacity) throw new GameError('bowl_full');
-      state.bowl = rules.bowlCapacity;
+      const capacity = bowlCapacityOf(state, rules);
+      if ((state.bowl ?? 0) >= capacity) throw new GameError('bowl_full');
+      state.bowl = capacity;
       break;
     }
     case 'treat':
