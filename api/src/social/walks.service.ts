@@ -39,6 +39,7 @@ import { EventsService } from '../events/events.service.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import type { Transaction } from '../database/database.js';
 import { encounters, pets, players, walks } from '../database/schema.js';
+import { ownPet } from '../pets/own-pet.js';
 import { toPetDto } from '../pets/pet-mapper.js';
 import { PetsService } from '../pets/pets.service.js';
 import { MissionsService } from '../missions/missions.service.js';
@@ -71,23 +72,20 @@ export class WalksService {
 
   async start(playerId: string, zone: WalkZoneId = DEFAULT_ZONE): Promise<ActionResponse> {
     const notices: Notice[] = [];
-    const result = await this.pets.mutate(
-      eq(pets.ownerId, playerId),
-      async (state, now, tx, row) => {
-        const change = applyAction(state, { type: 'startOuting', zone }, now, this.rules);
-        const outing = change.state.outing!;
-        await tx.insert(walks).values({
-          petId: row.id,
-          zone,
-          startedAt: new Date(outing.startedAt),
-          endsAt: new Date(outing.endsAt),
-        });
-        // It wished for a walk: the wish comes true as it sets off.
-        notices.push(...(await this.pets.rewardWishes(tx, playerId, change.events)));
-        notices.push(...(await this.missions.record(tx, playerId, 'walk')));
-        return change;
-      },
-    );
+    const result = await this.pets.mutate(ownPet(playerId), async (state, now, tx, row) => {
+      const change = applyAction(state, { type: 'startOuting', zone }, now, this.rules);
+      const outing = change.state.outing!;
+      await tx.insert(walks).values({
+        petId: row.id,
+        zone,
+        startedAt: new Date(outing.startedAt),
+        endsAt: new Date(outing.endsAt),
+      });
+      // It wished for a walk: the wish comes true as it sets off.
+      notices.push(...(await this.pets.rewardWishes(tx, playerId, change.events)));
+      notices.push(...(await this.missions.record(tx, playerId, 'walk')));
+      return change;
+    });
     return {
       pet: toPetDto(result.row, result.ownerName),
       events: result.events,
@@ -99,56 +97,53 @@ export class WalksService {
   async return(playerId: string): Promise<WalkResponse> {
     // Asked before the transaction: it uses the pool, which the transaction must not.
     const walkBonus = await this.events.percent('walk_coins');
-    const result = await this.pets.mutate(
-      eq(pets.ownerId, playerId),
-      async (state, now, tx, row) => {
-        // Walks begun before zones existed have none: they were in the meadow.
-        const zone = state.outing?.zone ?? DEFAULT_ZONE;
-        // The weather of the day the walk set off in: it prices the walk and changes the finds.
-        const weather = weatherAt(this.rules, state.outing?.startedAt ?? now, zone);
-        const change = applyAction(state, { type: 'endOuting' }, now, this.rules);
-        const [walk] = await tx
-          .update(walks)
-          .set({ returnedAt: new Date(now) })
-          .where(and(eq(walks.petId, row.id), isNull(walks.returnedAt)))
-          .returning();
+    const result = await this.pets.mutate(ownPet(playerId), async (state, now, tx, row) => {
+      // Walks begun before zones existed have none: they were in the meadow.
+      const zone = state.outing?.zone ?? DEFAULT_ZONE;
+      // The weather of the day the walk set off in: it prices the walk and changes the finds.
+      const weather = weatherAt(this.rules, state.outing?.startedAt ?? now, zone);
+      const change = applyAction(state, { type: 'endOuting' }, now, this.rules);
+      const [walk] = await tx
+        .update(walks)
+        .set({ returnedAt: new Date(now) })
+        .where(and(eq(walks.petId, row.id), isNull(walks.returnedAt)))
+        .returning();
 
-        // A lucky day (the day it set off) brings back items more often.
-        const lucky =
-          dayThemeAt(this.rules, state.outing?.startedAt ?? now) === 'lucky'
-            ? DAY_THEME_EFFECTS.lucky.itemChanceFactor
-            : 1;
-        const rolled = rollFinds(zone, Math.random, weather, lucky);
-        // An accessory (or decoration) is kept once: finding one already owned brings nothing.
-        const items: ItemId[] = [];
-        for (const item of rolled.items) {
-          if (!isUnique(item) || !(await this.players.hasItem(tx, playerId, item))) {
-            items.push(item);
-          }
+      // A lucky day (the day it set off) brings back items more often.
+      const lucky =
+        dayThemeAt(this.rules, state.outing?.startedAt ?? now) === 'lucky'
+          ? DAY_THEME_EFFECTS.lucky.itemChanceFactor
+          : 1;
+      const rolled = rollFinds(zone, Math.random, weather, lucky);
+      // An accessory (or decoration) is kept once: finding one already owned brings nothing.
+      const items: ItemId[] = [];
+      for (const item of rolled.items) {
+        if (!isUnique(item) || !(await this.players.hasItem(tx, playerId, item))) {
+          items.push(item);
         }
-        // What the walk event brings (the engine only says it, the server hands it over).
-        const walkEvent = change.events.find((event) => event.type === 'walk_event')!
-          .data as unknown as WalkEventDto;
-        if (walkEvent.item) {
-          const kept = !isUnique(walkEvent.item as ItemId);
-          if (kept || !(await this.players.hasItem(tx, playerId, walkEvent.item as ItemId))) {
-            items.push(walkEvent.item as ItemId);
-          }
+      }
+      // What the walk event brings (the engine only says it, the server hands it over).
+      const walkEvent = change.events.find((event) => event.type === 'walk_event')!
+        .data as unknown as WalkEventDto;
+      if (walkEvent.item) {
+        const kept = !isUnique(walkEvent.item as ItemId);
+        if (kept || !(await this.players.hasItem(tx, playerId, walkEvent.item as ItemId))) {
+          items.push(walkEvent.item as ItemId);
         }
-        const found = {
-          coins: boosted(rolled.coins + (walkEvent.coins ?? 0), walkBonus),
-          items,
-        };
-        await this.players.addCoins(tx, playerId, found.coins);
-        for (const item of found.items) await this.players.addItem(tx, playerId, item);
+      }
+      const found = {
+        coins: boosted(rolled.coins + (walkEvent.coins ?? 0), walkBonus),
+        items,
+      };
+      await this.players.addCoins(tx, playerId, found.coins);
+      for (const item of found.items) await this.players.addItem(tx, playerId, item);
 
-        const meetings = walk
-          ? await this.meet(tx, walk, row.id, state.name, playerId)
-          : { met: [], first: new Set<string>() };
-        const goalReached = await this.community.walkCompleted(tx);
-        return { ...change, extra: { zone, weather, found, walkEvent, goalReached, ...meetings } };
-      },
-    );
+      const meetings = walk
+        ? await this.meet(tx, walk, state.name, playerId)
+        : { met: [], first: new Set<string>() };
+      const goalReached = await this.community.walkCompleted(tx);
+      return { ...change, extra: { zone, weather, found, walkEvent, goalReached, ...meetings } };
+    });
 
     const { zone, weather, found, walkEvent, met, first, goalReached } = result.extra!;
     if (goalReached !== null) this.announcements.communityGoal(goalReached);
@@ -185,7 +180,6 @@ export class WalksService {
   private async meet(
     tx: Transaction,
     walk: typeof walks.$inferSelect,
-    petId: string,
     petName: string,
     playerId: string,
   ): Promise<{ met: WalkEncounter[]; first: Set<string> }> {
@@ -193,9 +187,11 @@ export class WalksService {
     const overlapping = await tx
       .select({ id: walks.id })
       .from(walks)
+      .innerJoin(pets, eq(pets.id, walks.petId))
       .where(
         and(
-          ne(walks.petId, petId),
+          // Its owner's other companions are no new friends.
+          ne(pets.ownerId, playerId),
           lt(walks.startedAt, walk.endsAt),
           gt(walks.endsAt, walk.startedAt),
         ),
