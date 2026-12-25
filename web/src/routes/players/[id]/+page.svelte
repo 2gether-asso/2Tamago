@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { ageInDays, ITEMS, SPECIES_LABELS, TRICKS, trickLevel, type ItemId } from '@2tamago/core';
+  import { ageInDays, ITEMS, SPECIES_LABELS, type ItemId } from '@2tamago/core';
   import type { DaycareOverview, PlayerProfile } from '@2tamago/core/contracts';
   import TradeComposer from '#lib/components/TradeComposer.svelte';
   import PushSettings from '#lib/components/PushSettings.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import RoomScene from '#lib/components/RoomScene.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
+  import TrickList from '#lib/components/TrickList.svelte';
   import { api } from '#lib/api.ts';
   import { game } from '#lib/game.svelte.ts';
   import { toasts } from '#lib/toasts.svelte.ts';
@@ -17,7 +18,6 @@
     stageLabel,
     temperamentHint,
     temperamentLabel,
-    trickLabel,
   } from '#lib/texts.ts';
   import type { PageProps } from './$types';
 
@@ -223,18 +223,7 @@
         </div>
         {#if pet.stage !== 'baby'}
           <h3>{t('profile.tricks')}</h3>
-          <ul class="tricks">
-            {#each TRICKS as id (id)}
-              <li>
-                <span>{trickLabel(id)}</span>
-                <span aria-hidden="true">
-                  {'★'.repeat(trickLevel(pet.tricks[id]))}{'☆'.repeat(
-                    3 - trickLevel(pet.tricks[id]),
-                  )}
-                </span>
-              </li>
-            {/each}
-          </ul>
+          <TrickList tricks={pet.tricks} />
         {/if}
       {/if}
       {#if !player.isYou}
@@ -339,18 +328,6 @@
     margin: 1rem auto 0;
     max-width: 26rem;
     text-align: left;
-  }
-  .tricks {
-    list-style: none;
-    padding: 0;
-    margin: 0 auto;
-    max-width: 18rem;
-    display: grid;
-    gap: 0.2rem;
-  }
-  .tricks li {
-    display: flex;
-    justify-content: space-between;
   }
   .link-button {
     display: inline-block;
