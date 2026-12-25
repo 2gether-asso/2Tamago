@@ -49,3 +49,10 @@ describe('texts in English', () => {
     );
   });
 });
+
+describe('habits of a companion left alone', () => {
+  it.each(['snack', 'late', 'wash'])('tells the %s one', (kind) => {
+    const line = eventText({ type: 'habit', at: 0, data: { kind } }, 'Pompon');
+    expect(line).toContain('Pompon');
+  });
+});
