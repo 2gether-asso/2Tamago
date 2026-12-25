@@ -28,7 +28,10 @@
   const upgrades = items.filter((item) => item.kind === 'upgrade');
 
   const upgradeHint = (id: UpgradeId) =>
-    t(`item.${id}_hint`, { count: game.rules?.biggerBowlCapacity ?? 4 });
+    t(`item.${id}_hint`, {
+      count: game.rules?.biggerBowlCapacity ?? 4,
+      percent: Math.round((1 - (game.rules?.vacuumRobotDirtFactor ?? 0.5)) * 100),
+    });
 
   let coins = $derived(game.player?.coins ?? 0);
   /** What an item costs now: an event may take a percentage off. */
