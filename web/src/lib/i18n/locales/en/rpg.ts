@@ -14,6 +14,9 @@ export const rpg = {
   'rpg.quest_progress': 'Step {step} of {steps}',
   'rpg.quest_unknown': 'Not started yet: who knows what you will meet on a walk…',
   'rpg.quest_done': 'Completed!',
+  'rpg.retirement': 'Retirement',
+  'rpg.retirement_hint':
+    '{name} is an elder: it may retire to quieter days. Its legacy goes to your next egg.',
   'rpg.history': 'Walk memories',
   'rpg.history_empty': 'No walk yet.',
 

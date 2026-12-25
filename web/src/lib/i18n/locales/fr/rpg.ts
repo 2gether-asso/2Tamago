@@ -14,6 +14,9 @@ export const rpg = {
   'rpg.quest_progress': 'Étape {step} sur {steps}',
   'rpg.quest_unknown': 'Pas encore commencée : qui sait ce qu’on croisera en promenade…',
   'rpg.quest_done': 'Terminée !',
+  'rpg.retirement': 'Retraite',
+  'rpg.retirement_hint':
+    '{name} est un ancien : il peut partir couler des jours paisibles. Son héritage ira à ton prochain œuf.',
   'rpg.history': 'Souvenirs de promenade',
   'rpg.history_empty': 'Aucune promenade pour l’instant.',
 

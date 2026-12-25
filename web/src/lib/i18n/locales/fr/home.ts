@@ -71,7 +71,7 @@ export const home = {
   'action.retire': '🌅 Retraite',
 
   'home.treats': 'Friandises',
-  'home.training': 'Dressage et sorties',
+  'home.training': 'Dressage',
   'home.trick_to_learn': 'Tour à apprendre',
   'skill.effort_gentle': '🎓 Douce',
   'skill.effort_normal': '🎓 Normale',
