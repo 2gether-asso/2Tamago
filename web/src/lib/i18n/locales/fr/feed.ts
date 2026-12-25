@@ -3,7 +3,7 @@ export const feed = {
   'notice.coins_earned_one': '+{count} pièce',
   'notice.coins_earned_other': '+{count} pièces',
   'notice.mission_done': 'Mission accomplie : {mission} ✅',
-  'event.mischief_mess': '{name} a fait une bêtise : un tas par terre, exprès.',
+  'event.mischief_mess': '{name} a fait une bêtise : il a tout sali, exprès.',
   'event.mischief_spill': '{name} a renversé sa gamelle, l’air de rien.',
   'event.mischief_sulk': '{name} boude dans son coin : il se sent mis de côté.',
   'event.habit_snack': '{name} a grignoté au lieu de manger sa ration.',

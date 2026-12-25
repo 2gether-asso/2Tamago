@@ -129,6 +129,22 @@ describe('defiant adults', () => {
     ).toBe(false);
   });
 
+  it('dirties itself on purpose, without adding a poop', () => {
+    let state = quiet(defiantAdult(5));
+    let messes = 0;
+    // Four days, in 5 minute steps.
+    for (let i = 0; i < 4 * 24 * 12; i++) {
+      const next = simulate(state, state.simulatedAt + h(1 / 12), rules);
+      if (next.events.some((e) => e.data?.kind === 'mess')) {
+        messes++;
+        expect(state.stats.hygiene - next.state.stats.hygiene).toBeGreaterThan(8);
+      }
+      expect(next.state.poops).toBe(0);
+      state = next.state;
+    }
+    expect(messes).toBeGreaterThan(0);
+  });
+
   it('does no mischief while asleep or away, and is predictable', () => {
     const state = quiet({ ...defiantAdult(5), asleep: true });
     const slept = simulate({ ...state, lightsOff: true }, state.simulatedAt + h(3), {
