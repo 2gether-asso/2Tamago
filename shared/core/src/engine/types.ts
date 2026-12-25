@@ -231,6 +231,10 @@ export interface PetState {
   /** Wishes granted and faded over its life: the admin's measure of whether wishes are noise. */
   wishTally?: { granted: number; faded: number };
   celebratedAge?: number;
+  /** Game day of its last quick wash by itself (see `selfWash`). */
+  selfWashDay?: number;
+  /** The last night it stayed up late on its own (see `staysUpLate`). */
+  lateNight?: number;
   /** Game day of the last present it brought its owner (see `presentReady`). */
   presentDay?: number;
 
@@ -267,6 +271,7 @@ export type PetEventType =
   | 'wish_faded'
   | 'crashed'
   | 'mischief'
+  | 'habit'
   | 'birthday'
   | 'present';
 

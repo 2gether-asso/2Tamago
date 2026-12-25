@@ -87,6 +87,26 @@ export interface GameRules {
   disciplineHelpHours: number;
   hygieneLossPerPoopPerHour: number;
 
+  /**
+   * Free will of the grown-ups (see `habits.ts`): an adult or elder nobody has looked after for this
+   * long (game hours) takes care of itself a little, and falls into bad habits. 0 turns it off.
+   */
+  habitAloneHours: number;
+  /** The odds (0 to 1) of the bad habit, and those of a pet at or above `habitDiscipline`. */
+  habitChance: number;
+  habitDisciplinedChance: number;
+  habitDiscipline: number;
+  /** What a ration it only picks at gives: satiety, and weight. */
+  snackSatiety: number;
+  snackWeight: number;
+  /** How long past its bedtime it stays up on a late night (game hours). */
+  lateBedtimeHours: number;
+  /** Below this hygiene it washes itself (once a day), and gains this much. */
+  selfWashBelow: number;
+  selfWashGain: number;
+  /** Multiplier on the odds of a bad habit while a retired companion helps. */
+  habitHelperFactor: number;
+
   poopIntervalHours: number;
   /** The share of the dirt from poops left with the vacuum robot of the shop. */
   vacuumRobotDirtFactor: number;
@@ -327,6 +347,17 @@ export const DEFAULT_RULES: GameRules = {
   disciplineHelpBelow: 25,
   disciplineHelpHours: 24,
   hygieneLossPerPoopPerHour: 1.5,
+
+  habitAloneHours: 6,
+  habitChance: 0.67,
+  habitDisciplinedChance: 0.33,
+  habitDiscipline: 50,
+  snackSatiety: 12,
+  snackWeight: 2,
+  lateBedtimeHours: 3,
+  selfWashBelow: 40,
+  selfWashGain: 20,
+  habitHelperFactor: 0.5,
 
   poopIntervalHours: 8,
   vacuumRobotDirtFactor: 0.5,

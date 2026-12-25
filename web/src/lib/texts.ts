@@ -19,6 +19,7 @@ import {
   type WalkZoneId,
   type Wish,
   type WishId,
+  type Habit,
   type Mischief,
   type RetiredTale,
 } from '@2tamago/core';
@@ -141,6 +142,8 @@ export function eventText(event: PetEvent, name: string): string | null {
       return t('event.wish_granted', { name });
     case 'mischief':
       return t(MISCHIEF_TEXT[event.data?.kind as Mischief] ?? 'event.mischief_sulk', { name });
+    case 'habit':
+      return t(HABIT_TEXT[event.data?.kind as Habit] ?? 'event.habit_wash', { name });
     case 'crashed':
       return t('event.crashed', { name, level: roman(Number(event.data?.level)) });
     case 'birthday':
@@ -288,6 +291,12 @@ const MISCHIEF_TEXT: Record<Mischief, MessageKey> = {
   mess: 'event.mischief_mess',
   spill: 'event.mischief_spill',
   sulk: 'event.mischief_sulk',
+};
+
+const HABIT_TEXT: Record<Habit, MessageKey> = {
+  snack: 'event.habit_snack',
+  late: 'event.habit_late',
+  wash: 'event.habit_wash',
 };
 
 /** What a retired companion says, from the story the engine picked. */
