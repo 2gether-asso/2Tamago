@@ -191,6 +191,16 @@ Ticket #206. Un compagnon est **figé tel quel** à sa retraite. Il est « négl
 
 Confier son compagnon à l'un de ses compagnons retraités (page d'accueil) met le temps en pause comme des vacances, mais pour 24 h au plus (`stayMaxHours`). À la différence des vacances, ce n'est pas une pause vide : si le séjour dure au moins 6 h (`stayBonusMinHours`), l'ancien transmet son calme et le compagnon revient avec bonheur +25, discipline +8 et lien +3 (`stayBonusHappiness`, `stayBonusDiscipline`, `stayBonusBond`, réglables par l'admin). Le journal le dit (`vacation_ended` avec `stay`). Un séjour plus court, ou des vacances, ne donnent rien.
 
+## Week-end à la pension
+
+Ticket #241. Un achat, depuis l'onglet « Absence » de l'accueil, pour passer un week-end sans s'occuper de son compagnon. Le nom évite « garderie », qui désigne déjà le compagnon confié à un membre.
+
+- **Prix et limites** : 250 pièces (`boardingPrice`), 48 h au plus (`boardingHours`), une fois tous les 7 jours à compter du début du séjour précédent (`boardingCooldownHours`, refus `boarding_cooldown`). Ce délai est distinct de celui des vacances : ni l'un ni l'autre ne s'entame.
+- **Rien n'est perdu** : c'est la même pause que les vacances (`vacationBoarding`), avec les mêmes refus et les mêmes dates repoussées au retour.
+- **Des gains au retour**, proportionnels au temps passé (`boardingGains`, pour le séjour entier) : bonheur +30, satiété +20, énergie +30, propreté +40, santé +10, lien +5 ; les cacas sont nettoyés. La maladie, elle, reste à soigner.
+- **Des objets de promenade** : une promenade toutes les 24 h passées à la pension (`boardingWalkHours`), dans la zone la plus lointaine ouverte à son âge (la prairie pour un bébé), qui peut rapporter un objet de cette zone, sans pièces. Un accessoire ou une décoration déjà possédé n'est pas donné deux fois. Le tirage découle du compagnon et du début du séjour (`applyBoarding()`, moteur déterministe) ; le moteur émet un `boarding_find` par objet et l'API le donne au joueur, quelle que soit la requête qui met fin au séjour.
+- **Retour anticipé** possible (avec confirmation) : les gains sont partiels, les promenades incomplètes ne comptent pas et les pièces ne sont pas remboursées.
+
 ## Taxe sur la fortune
 
 Ticket #184, pour éviter que les pièces s'accumulent chez quelques joueurs (voir la répartition dans les statistiques de l'admin). Au bonus du jour, un joueur qui détient plus de 500 pièces (`wealthTaxThreshold`) en verse 5 % de l'excédent (`wealthTaxRate`, 0 la désactive), en pièces entières (`wealthTax()` du moteur). Depuis le ticket #229, ces pièces vont dans un **pot commun** (la « sécu », table `common_pot`), crédité dans la même transaction que la taxe ; le journal du joueur dit la taxe (`wealth_tax`) et affiche le solde du pot (`GET /pot`). La caisse de la résidence retraite, aussi évoquée par le ticket, n'est pas faite. Seul le dépassement est taxé : on ne descend jamais sous le seuil. Réglable par l'admin comme le reste des règles.
@@ -400,6 +410,7 @@ Les valeurs sont la règle `temperaments` de `GameRules` : un admin peut les mod
 | Caresser               | Bonheur +3, au plus une fois toutes les 15 s ; lien +1 et 2 XP de Charme (`caressCharmXp`) pour les 10 premières caresses du jour de jeu (`caressBondPerDay`)                                  |
 | Dresser                | Énergie −5 / −8 / −12 (douce / normale / intense), satiété −3, discipline +4, progrès de 8 × (1 + discipline/100), divisé par deux si bonheur < 50 Progrès ×0,7 / ×1 / ×1,3 selon l'intensité. |
 | Vacances / Retour      | Pause complète du compagnon, voir « Vacances ». Refusé pour un œuf ou pendant une promenade                                                                                                    |
+| Pension                | Pause payante avec gains et objets, voir « Week-end à la pension »                                                                                                                             |
 | Promenade              | Selon la zone (voir « Promenades »). Au départ : énergie selon la zone et la météo. Au retour : bonheur +15, satiété et lien selon la zone, pièces et objets trouvés                           |
 
 ## Chambre
