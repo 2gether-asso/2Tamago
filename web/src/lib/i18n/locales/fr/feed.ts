@@ -42,6 +42,9 @@ export const feed = {
   'event.vacation_started': '{name} part en vacances.',
   'event.stay_ended':
     '{name} revient de chez son ancien, apaisé : bonheur, discipline et lien en hausse.',
+  'event.boarding_started': '{name} part en week-end à la pension.',
+  'event.boarding_ended': '{name} rentre de la pension, en pleine forme.',
+  'event.boarding_find': '{name} a rapporté de promenade à la pension : {item}.',
   'event.vacation_ended': '{name} est de retour de vacances.',
   'event.vacation_ended_auto': '{name} est rentré de vacances : la durée maximale était atteinte.',
   'event.stat_up': '{name} progresse : {stat} {value} !',

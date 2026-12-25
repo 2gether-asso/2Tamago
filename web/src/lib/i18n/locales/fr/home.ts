@@ -16,6 +16,18 @@ export const home = {
   'home.vacation.end': '🏠 Revenir de vacances',
   'home.vacation.active_stay':
     '{name} est chez un compagnon retraité depuis le {since}. Il rentre tout seul le {until}.',
+  'home.boarding.title': 'Week-end à la pension',
+  'home.boarding.intro':
+    'Pour souffler : {name} est nourri, lavé, câliné et promené pendant {hours} h au plus. Il ne perd rien, revient en meilleure forme et rapporte peut-être des objets. Une fois tous les {days} jours.',
+  'home.boarding.start': '🧳 Week-end à la pension ({price} pièces)',
+  'home.boarding.confirm':
+    'Envoyer {name} à la pension pour {price} pièces ? Tu ne pourras rien faire avec lui avant son retour.',
+  'home.boarding.cooldown': 'La pension pourra le reprendre à partir du {date}.',
+  'home.boarding.active':
+    '{name} est à la pension depuis le {since}. Il rentre tout seul le {until}.',
+  'home.boarding.end': '🏠 Le récupérer',
+  'home.boarding.end_confirm':
+    'Récupérer {name} maintenant ? Il n’aura profité que d’une partie du séjour, et les pièces ne sont pas remboursées.',
   'home.stay.host': 'Compagnon retraité',
   'home.stay.intro':
     'Ou confie {name} à l’un de tes compagnons retraités, il passe du temps avec lui (le temps est en pause, {hours} h au plus). S’il y reste au moins {minHours} h, il revient apaisé : bonheur, discipline et lien en hausse.',

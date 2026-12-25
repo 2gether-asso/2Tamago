@@ -2,6 +2,7 @@ import { alignToGrid, gameHours, stepMs, type GameRules } from './rules.js';
 import { dietOf } from './diet.js';
 import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
+import { applyBoarding } from './boarding.js';
 import { poopDirtFactor } from './upgrades.js';
 import { consolidate, frayFactor, mischiefTick, tantrumDelay } from './maturity.js';
 import { energyBurnFactor, shiftEffects, tickEffects } from './effects.js';
@@ -38,8 +39,7 @@ export function simulate(input: PetState, now: number, rules: GameRules): Simula
 
   if (state.vacationSince != null) {
     // Paused: nothing happens, until the vacation reaches its limit and ends by itself.
-    const maxHours = state.vacationHost ? rules.stayMaxHours : rules.vacationMaxHours;
-    const limit = state.vacationSince + gameHours(rules, maxHours);
+    const limit = state.vacationSince + gameHours(rules, pauseMaxHours(state, rules));
     if (now < limit) return { state, events };
     endVacation(state, limit, rules, events, true);
   }
@@ -59,6 +59,15 @@ export function simulate(input: PetState, now: number, rules: GameRules): Simula
   return { state, events };
 }
 
+/** How long the current pause may last, in game hours. */
+export function pauseMaxHours(
+  state: Pick<PetState, 'vacationHost' | 'vacationBoarding'>,
+  rules: Pick<GameRules, 'boardingHours' | 'stayMaxHours' | 'vacationMaxHours'>,
+): number {
+  if (state.vacationBoarding) return rules.boardingHours;
+  return state.vacationHost ? rules.stayMaxHours : rules.vacationMaxHours;
+}
+
 /**
  * Brings the pet back from vacation at `at`. The time spent away did not count: every date the
  * pet is waiting for (growth, poop, tantrum, sickness…) moves by as much, so nothing is due
@@ -72,6 +81,9 @@ export function endVacation(
   automatic: boolean,
 ): void {
   const away = Math.max(0, at - (state.vacationSince ?? at));
+  const boarding = !!state.vacationBoarding;
+  const finds: PetEvent[] = [];
+  if (boarding) applyBoarding(state, away, at, rules, finds);
   shiftClocks(state, away);
   // A long enough stay with a retired companion does the pet good (a plain vacation does not).
   const stayBonus = !!state.vacationHost && away >= gameHours(rules, rules.stayBonusMinHours);
@@ -86,12 +98,15 @@ export function endVacation(
   state.vacationSince = null;
   state.vacationHost = null;
   state.vacationHostNeglected = undefined;
-  state.vacationEndedAt = at;
+  // The paid week-end has its own cooldown: it does not use up the free vacation's.
+  if (boarding) delete state.vacationBoarding;
+  else state.vacationEndedAt = at;
   events.push({
     type: 'vacation_ended',
     at,
-    data: stayBonus ? { automatic, stay: true } : { automatic },
+    data: { automatic, ...(stayBonus && { stay: true }), ...(boarding && { boarding: true }) },
   });
+  events.push(...finds);
 }
 
 /**

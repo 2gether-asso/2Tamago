@@ -8,6 +8,7 @@ import {
   createPet,
   heirloomOf,
   installUpgrades,
+  isUnique,
   simulate,
   traitsOf,
   WISH,
@@ -15,6 +16,7 @@ import {
   rollPresent,
   type GameRules,
   type Heirloom,
+  type ItemId,
   type MissionSignal,
   type PetAction,
   type PetEvent,
@@ -423,7 +425,8 @@ export class PetsService {
         .where(eq(pets.id, found.row.id))
         .returning();
       await saveTricksScore(tx, weekOf(now, this.config.game.timezone).id, found.row.id, state);
-      for (const event of notableEvents(events)) {
+      const kept = await this.handOverFinds(tx, found.row.ownerId, events);
+      for (const event of notableEvents(kept)) {
         await this.activity.record(tx, found.row.ownerId, 'pet_event', {
           ...event.data,
           event: event.type,
@@ -431,7 +434,7 @@ export class PetsService {
           at: event.at,
         });
       }
-      return { row: row!, ownerName: found.ownerName, events, extra };
+      return { row: row!, ownerName: found.ownerName, events: kept, extra };
     });
     // Once the change is saved for good, not before: a rolled back hatching is not news.
     this.announcements.petEvents(
@@ -444,6 +447,28 @@ export class PetsService {
       result.events,
     );
     return result;
+  }
+
+  /**
+   * Gives the owner what the pet brought back from the boarding house, whichever request ended
+   * the stay. Returns the events without the finds that bring nothing: an accessory or a piece of
+   * decoration is kept once.
+   */
+  private async handOverFinds(
+    tx: Transaction,
+    ownerId: string,
+    events: PetEvent[],
+  ): Promise<PetEvent[]> {
+    const kept: PetEvent[] = [];
+    for (const event of events) {
+      if (event.type === 'boarding_find') {
+        const item = event.data!.item as ItemId;
+        if (isUnique(item) && (await this.players.hasItem(tx, ownerId, item))) continue;
+        await this.players.addItem(tx, ownerId, item);
+      }
+      kept.push(event);
+    }
+    return kept;
   }
 
   private async findLatest(executor: Database | Transaction, where: SQL, lock = false) {

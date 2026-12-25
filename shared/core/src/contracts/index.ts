@@ -172,6 +172,21 @@ export const rulesOverridesBody = z
     retireWellbeingMin: z.number().min(0).max(100),
     retireNeglectFactor: z.number().min(0).max(1),
     vacationCooldownHours: nonNegative,
+    boardingHours: positive,
+    boardingPrice: z.number().int().min(0).max(10_000),
+    boardingCooldownHours: nonNegative,
+    boardingGains: z
+      .object({
+        happiness: z.number().min(0).max(100),
+        satiety: z.number().min(0).max(100),
+        energy: z.number().min(0).max(100),
+        hygiene: z.number().min(0).max(100),
+        health: z.number().min(0).max(100),
+        bond: z.number().min(0).max(100),
+      })
+      .partial()
+      .strict(),
+    boardingWalkHours: nonNegative,
     caressCooldownSeconds: nonNegative,
     playMaxCharges: nonNegative,
     playRefillSeconds: nonNegative,
@@ -339,6 +354,7 @@ export const ownerActionBody = z.discriminatedUnion('type', [
   z.object({ type: z.literal('retire') }),
   z.object({ type: z.literal('startVacation') }),
   z.object({ type: z.literal('startStay'), host: z.uuid() }),
+  z.object({ type: z.literal('startBoarding') }),
   z.object({ type: z.literal('endVacation') }),
   z.object({ type: z.literal('celebrate') }),
   z.object({ type: z.literal('takePresent') }),

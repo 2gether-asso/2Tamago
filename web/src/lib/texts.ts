@@ -119,7 +119,10 @@ export function eventText(event: PetEvent, name: string): string | null {
         : event.data?.drowsy
           ? t('event.fell_asleep_drowsy', { name })
           : t('event.fell_asleep', { name });
+    case 'boarding_find':
+      return t('event.boarding_find', { name, item: itemLabel(event.data?.item as ItemId) });
     case 'vacation_ended':
+      if (event.data?.boarding) return t('event.boarding_ended', { name });
       if (event.data?.stay) return t('event.stay_ended', { name });
       return t(event.data?.automatic ? 'event.vacation_ended_auto' : 'event.vacation_ended', {
         name,
@@ -149,8 +152,11 @@ export function eventText(event: PetEvent, name: string): string | null {
     case 'attention_call':
     case 'departed':
     case 'retired':
-    case 'vacation_started':
       return t(`event.${event.type}`, { name });
+    case 'vacation_started':
+      return t(event.data?.boarding ? 'event.boarding_started' : 'event.vacation_started', {
+        name,
+      });
     default:
       return null;
   }

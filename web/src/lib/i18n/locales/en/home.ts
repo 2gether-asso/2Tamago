@@ -18,6 +18,18 @@ export const home: Record<keyof typeof fr, string> = {
   'home.vacation.end': '🏠 Bring back from vacation',
   'home.vacation.active_stay':
     '{name} has been staying with a retired companion since {since}. It comes back by itself on {until}.',
+  'home.boarding.title': 'Week-end at the boarding house',
+  'home.boarding.intro':
+    'Take a break: {name} is fed, washed, cuddled and walked for up to {hours} h. It loses nothing, comes back in better shape and may bring back items. Once every {days} days.',
+  'home.boarding.start': '🧳 Week-end at the boarding house ({price} coins)',
+  'home.boarding.confirm':
+    'Send {name} to the boarding house for {price} coins? You will not be able to do anything with it until it is back.',
+  'home.boarding.cooldown': 'The boarding house can take it again from {date}.',
+  'home.boarding.active':
+    '{name} has been at the boarding house since {since}. It comes back by itself on {until}.',
+  'home.boarding.end': '🏠 Pick it up',
+  'home.boarding.end_confirm':
+    'Pick {name} up now? It will only have had part of the stay, and the coins are not refunded.',
   'home.stay.host': 'Retired companion',
   'home.stay.intro':
     'Or leave {name} with one of your retired companions, it spends time with the old one (time is paused, {hours} h at most). After at least {minHours} h there, it comes back calmer: happiness, discipline and bond are up.',
