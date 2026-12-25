@@ -136,7 +136,8 @@
       {#if people.length === 0}
         <p class="muted">{t('admin.moderation.nobody')}</p>
       {/if}
-      {#each people as person (person.playerId)}
+      <!-- One line per living companion: a player may have two. -->
+      {#each people as person (person.petId ?? person.playerId)}
         <div class="person">
           <div>
             <strong>{person.playerName}</strong>
