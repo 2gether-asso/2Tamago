@@ -99,7 +99,13 @@ describe('balance for short, regular visits', () => {
  * it wakes the pet if needed, cares for it, fills the bowl and tucks it in when it may. Returns
  * what went wrong while it was alone.
  */
-function onceADay(hour: number, seed: number, days: number, grownUp?: 'adult' | 'elder') {
+function onceADay(
+  hour: number,
+  seed: number,
+  days: number,
+  grownUp?: 'adult' | 'elder',
+  bond = 60,
+) {
   const day0 = Math.floor(T0 / h(24)) * h(24);
   const start = day0 + h(hour);
   const egg = createPet({ name: 'Pompon', species: 'mochi', color: 120, now: start, seed }, rules);
@@ -118,7 +124,7 @@ function onceADay(hour: number, seed: number, days: number, grownUp?: 'adult' | 
     return pet;
   };
   let born = simulate(egg, start + h(0.2), rules).state;
-  if (grownUp) born = { ...born, stage: grownUp, stageStartedAt: born.simulatedAt, bond: 60 };
+  if (grownUp) born = { ...born, stage: grownUp, stageStartedAt: born.simulatedAt, bond };
   let pet = care(born, start + h(0.2));
   const found = { starving: 0, collapsed: 0, infected: 0, ill: 0 };
   for (let d = 1; d <= days && pet.status === 'alive'; d++) {
@@ -154,12 +160,17 @@ describe('one visit a day', () => {
     },
   );
 
-  // Grown-ups have their habits when nobody is around (see `habits.ts`): they must stay mild.
-  // With a bond above `defiantBond`: a defiant pet's mischief fouls the place on its own.
-  it.each(['adult', 'elder'] as const)('stays harmless for an %s on its own', (stage) => {
+  // Grown-ups have their habits when nobody is around (see `habits.ts`), and those with a bond
+  // under `defiantBond` their mischief too (see `mischiefTick`): neither may make them ill.
+  it.each([
+    ['adult', 60],
+    ['elder', 60],
+    ['adult', 0],
+    ['elder', 0],
+  ] as const)('stays harmless for an %s on its own (bond %i)', (stage, bond) => {
     for (const hour of [8, 13, 19]) {
       for (const seed of seeds) {
-        expect({ hour, seed, ...onceADay(hour, seed, 10, stage) }).toMatchObject({
+        expect({ hour, seed, ...onceADay(hour, seed, 10, stage, bond) }).toMatchObject({
           starving: 0,
           collapsed: 0,
           ill: 0,

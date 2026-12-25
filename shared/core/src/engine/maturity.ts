@@ -55,8 +55,9 @@ export type Mischief = (typeof MISCHIEF)[number];
 
 /**
  * Makes mischief if the pet is defiant, awake and at home and it is time. The kind is picked from
- * the time (deterministic): a mess on the floor (one more poop), a tipped bowl (a ration lost, or
- * hunger if it is empty) or a sulk (lower happiness). Discipline frays a little each time.
+ * the time (deterministic): making a mess (lower hygiene), a tipped bowl (a ration lost, or hunger
+ * if it is empty) or a sulk (lower happiness). Discipline frays a little each time. A mess is not a
+ * poop: one more of those between two daily visits would be enough to make the pet ill.
  */
 export function mischiefTick(
   state: PetState,
@@ -78,7 +79,7 @@ export function mischiefTick(
   state.nextMischiefAt = t + interval;
   const kind = MISCHIEF[hashSeed(`mischief:${state.name}:${t}`) % MISCHIEF.length]!;
   const s = state.stats;
-  if (kind === 'mess') state.poops = Math.min(rules.maxPoops, state.poops + 1);
+  if (kind === 'mess') s.hygiene = Math.max(0, s.hygiene - 8);
   else if (kind === 'spill') {
     if (state.bowl) state.bowl -= 1;
     else s.satiety = Math.max(0, s.satiety - 8);
