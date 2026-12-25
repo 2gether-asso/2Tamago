@@ -8,7 +8,7 @@ import type { Heirloom } from '../engine/heirloom.js';
 import type { RetiredTale } from '../engine/tales.js';
 import type { Weather } from '../engine/weather.js';
 import type { Room } from '../engine/room.js';
-import type { QuestId, WalkEventId, WalkEventKind } from '../engine/rpg.js';
+import type { CharacterSheet, QuestId, WalkEventId, WalkEventKind } from '../engine/rpg.js';
 import { WALK_ZONE_IDS, type WalkZoneId } from '../engine/zones.js';
 import { TRADE_LIMITS, tradeProblem } from '../engine/trade.js';
 import { CONTEST_KINDS, type ContestKind, type ContestProblem } from '../engine/contests.js';
@@ -1075,6 +1075,10 @@ export interface RetiredPet {
   endedAt: number | null;
   /** The viewer already talked to this resident today (their own are not talked to). */
   chattedToday: boolean;
+  /** Character sheet as it was at retirement: no live needs, no walk history. */
+  sheet: Pick<CharacterSheet, 'level' | 'stats'>;
+  /** Training progress of each trick (see `trickLevel`). */
+  tricks: PetState['tricks'];
 }
 
 /** What a retired companion told the visitor who stopped to talk. */

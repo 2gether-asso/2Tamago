@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { gameHours, RETIRED_TALE_IDS, withRules } from '@2tamago/core';
+import { gameHours, RETIRED_TALE_IDS, RPG_STATS, withRules } from '@2tamago/core';
 import type { RetiredChatResponse, RetiredPet } from '@2tamago/core/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -75,6 +75,11 @@ describe('Retirement home (e2e)', () => {
         mine: viewer === alice,
       });
       expect(retired[0]!.endedAt).toBe(clock.time);
+      // The character sheet and the tricks, without the live needs or the walk history.
+      expect(Object.keys(retired[0]!.sheet).sort()).toEqual(['level', 'stats']);
+      expect(Object.keys(retired[0]!.sheet.stats).sort()).toEqual([...RPG_STATS].sort());
+      expect(retired[0]!.tricks).toEqual(expect.any(Object));
+      expect(retired[0]).not.toHaveProperty('state');
     }
     // Retired companions are not in the lively part of the village.
     const village: { name: string }[] = (await alice.get('/api/village').expect(200)).body;

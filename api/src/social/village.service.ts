@@ -7,6 +7,7 @@ import {
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   applyAction,
+  characterSheet,
   hashSeed,
   isSnack,
   moodOf,
@@ -127,23 +128,28 @@ export class VillageService {
     const needle = normalizeSearch(query);
     const chatted = await this.chattedToday(this.db, viewerId);
     const matching = rows
-      .map(({ pet, ownerName }) => ({
-        petId: pet.id,
-        name: pet.state.name,
-        species: pet.state.species,
-        stage: pet.state.stage,
-        form: pet.state.form,
-        color: pet.state.color,
-        traits: traitsOf(pet.state),
-        equipped: pet.state.equipped,
-        outfit: pet.state.outfit ?? null,
-        ownerId: pet.ownerId,
-        ownerName,
-        mine: pet.ownerId === viewerId,
-        bornAt: pet.state.bornAt,
-        endedAt: pet.state.endedAt,
-        chattedToday: chatted.has(pet.id),
-      }))
+      .map(({ pet, ownerName }) => {
+        const { level, stats } = characterSheet(pet.state);
+        return {
+          petId: pet.id,
+          name: pet.state.name,
+          species: pet.state.species,
+          stage: pet.state.stage,
+          form: pet.state.form,
+          color: pet.state.color,
+          traits: traitsOf(pet.state),
+          equipped: pet.state.equipped,
+          outfit: pet.state.outfit ?? null,
+          ownerId: pet.ownerId,
+          ownerName,
+          mine: pet.ownerId === viewerId,
+          bornAt: pet.state.bornAt,
+          endedAt: pet.state.endedAt,
+          chattedToday: chatted.has(pet.id),
+          sheet: { level, stats },
+          tricks: pet.state.tricks,
+        };
+      })
       .filter(
         (pet) =>
           needle === '' ||
