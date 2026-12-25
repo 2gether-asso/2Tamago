@@ -1,6 +1,16 @@
 import { render } from 'svelte/server';
-import { EYES, PATTERNS, SPECIES, STAGES, type Pattern, type Species } from '@2tamago/core';
+import {
+  EYES,
+  HAIRS,
+  ITEMS,
+  PATTERNS,
+  SPECIES,
+  STAGES,
+  type Pattern,
+  type Species,
+} from '@2tamago/core';
 import { describe, expect, it } from 'vitest';
+import { FRINGE_MAX, fringeOf, hairPaths, headTop, headwearOffset } from '../pet-fit.ts';
 import PetSprite from './PetSprite.svelte';
 
 /** The SVG of a pet, as the server-side renderer writes it. */
@@ -88,5 +98,41 @@ describe('pet sprite traits, for every species', () => {
         }).body,
     );
     expect(new Set(bodies).size).toBe(STAGES.length);
+  });
+});
+
+describe('what the pet wears', () => {
+  const dressed = (species: Species, props: { outfit?: string; equipped?: string }) =>
+    render(PetSprite, {
+      props: { species, stage: 'adult', form: null, color: 120, mood: 'ok', ...props },
+    }).body;
+  const clothes = Object.values(ITEMS).filter((item) => item.kind === 'clothing');
+
+  it('cuts every piece of clothing to the outline of the body', () => {
+    for (const species of SPECIES) {
+      for (const { id } of clothes) {
+        const body = dressed(species, { outfit: id });
+        expect(body, `${species} ${id}`).toMatch(/<g mask="url\(#coat-front-/);
+      }
+    }
+  });
+
+  it('fits each haircut to the head of the species, clear of the eyes', () => {
+    for (const hair of HAIRS.filter((h) => h !== 'none')) {
+      const paths = SPECIES.map((species) => JSON.stringify(hairPaths(species, hair)));
+      // Heads differ in height or width, so no two species share a haircut.
+      expect(new Set(paths).size, hair).toBe(SPECIES.length);
+    }
+    for (const species of SPECIES) {
+      expect(fringeOf(species), species).toBeGreaterThan(headTop(species));
+      expect(fringeOf(species), species).toBeLessThanOrEqual(FRINGE_MAX);
+    }
+  });
+
+  it('puts hats on the head, and leaves glasses on the face', () => {
+    expect(dressed('kame', { equipped: 'hat' })).toContain(
+      `transform="translate(0 ${headwearOffset('kame')})"`,
+    );
+    expect(dressed('kame', { equipped: 'glasses' })).not.toContain('transform="translate(0 ');
   });
 });

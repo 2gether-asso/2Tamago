@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '#lib/i18n/index.svelte.ts';
+  import { collarOf, hairPaths, headwearOffset } from '#lib/pet-fit.ts';
   import type { Form, Mood, PetTraits, Species, Stage } from '@2tamago/core';
 
   interface Props {
@@ -52,6 +53,20 @@
   let eyes = $derived(traits?.eyes ?? 'round');
   let hair = $derived(traits?.hair ?? 'none');
   let hairColor = $derived(`hsl(${color} 40% 28%)`);
+  let haircut = $derived(hairPaths(species, hair));
+  let collar = $derived(collarOf(species));
+  /** The collar line, a soft curve across the body. */
+  let neckline = $derived(`M 0 ${collar} Q 100 ${collar + 16} 200 ${collar}`);
+  /** Accessories worn on the face or the neck stay put: the face is at the same place on all. */
+  const HEADWEAR = new Set([
+    'ribbon',
+    'hat',
+    'flower_crown',
+    'starfish',
+    'crown',
+    'party_hat',
+    'cat_ears',
+  ]);
   let sat = $derived(stage === 'elder' ? 35 : mood === 'sick' ? 25 : 70);
   let body = $derived(`hsl(${color} ${sat}% 78%)`);
   let shade = $derived(`hsl(${color} ${sat}% 66%)`);
@@ -248,6 +263,10 @@
   {/if}
 {/snippet}
 
+{#snippet locks(path: string)}
+  <path d={path} fill={hairColor} stroke={line} stroke-width="3" stroke-linejoin="round" />
+{/snippet}
+
 {#snippet coat()}
   {#if pattern === 'spots'}
     <g fill={shade}>
@@ -328,6 +347,19 @@
         translate(-100px, -180px)"
       >
         {#each PARTS as part (part)}
+          {#if part === 'front'}
+            <!-- What hangs behind the body: long hair and the cape -->
+            {#if haircut.back}{@render locks(haircut.back)}{/if}
+            {#if outfit === 'cape'}
+              <path
+                d="M 62 130 Q 100 118 138 130 L 184 184 Q 100 198 16 184 Z"
+                fill="hsl(350 70% 50%)"
+                stroke={line}
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+            {/if}
+          {/if}
           {@render silhouette(part)}
           {#if pattern !== 'plain'}
             <g mask="url(#coat-{part}-{uid})">{@render coat()}</g>
@@ -340,6 +372,55 @@
             <path d="M 100 48 v 24 M 72 62 l 14 10 M 128 62 l -14 -10" />
             <path d="M 52 96 l 20 -10 M 148 96 l -20 -10 M 86 72 h 28" />
           </g>
+        {/if}
+
+        <!-- Clothes, cut to the outline of the body, under the feet and the face -->
+        {#if outfit}
+          <g mask="url(#coat-front-{uid})">
+            {#if outfit === 'tshirt'}
+              <path d="{neckline} V 200 H 0 Z" fill="hsl(200 75% 60%)" />
+              <path d={neckline} fill="none" stroke={line} stroke-width="3" />
+              <path
+                d="M 88 {collar + 16} l 6 -6 l 6 6 l 6 -6 l 6 6"
+                fill="none"
+                stroke="white"
+                stroke-width="3"
+              />
+            {:else if outfit === 'overalls'}
+              <g fill="hsl(215 60% 48%)" stroke={line} stroke-width="3" stroke-linejoin="round">
+                <path d="M 0 {collar + 14} H 200 V 200 H 0 Z" />
+                <path d="M 80 {collar + 6} h 40 v 12 h -40 Z" />
+              </g>
+              <path
+                d="M 84 {collar + 8} L 48 {collar - 8} M 116 {collar + 8} L 152 {collar - 8}"
+                stroke="hsl(215 60% 48%)"
+                stroke-width="7"
+              />
+              <circle cx="100" cy={collar + 13} r="3" fill="hsl(48 95% 62%)" />
+            {:else if outfit === 'cape'}
+              <path d={neckline} fill="none" stroke="hsl(350 70% 50%)" stroke-width="7" />
+            {:else if outfit === 'kimono'}
+              <path d="{neckline} V 200 H 0 Z" fill="hsl(280 50% 55%)" />
+              <g stroke={line} stroke-width="3" stroke-linejoin="round">
+                <path d={neckline} fill="none" />
+                <path
+                  d="M 88 {collar + 7} L 112 {collar + 40} L 122 {collar + 38} L 104 {collar + 8} Z"
+                  fill="hsl(280 50% 70%)"
+                />
+                <rect x="0" y={collar + 15} width="200" height="8" fill="hsl(48 90% 58%)" />
+              </g>
+            {/if}
+          </g>
+          {#if outfit === 'cape'}
+            <circle
+              cx="100"
+              cy={collar + 8}
+              r="5"
+              fill="hsl(48 95% 60%)"
+              stroke={line}
+              stroke-width="2"
+            />
+          {/if}
         {/if}
 
         <!-- Feet -->
@@ -439,173 +520,106 @@
         {/if}
 
         <!-- Hair, under the accessories -->
-        {#if hair === 'tuft'}
-          <path
-            d="M 100 74 C 86 54 106 46 112 34 C 118 48 122 58 100 74 Z"
-            fill={hairColor}
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-        {:else if hair === 'spiky'}
-          <path
-            d="M 66 78 L 72 48 L 84 66 L 92 38 L 102 64 L 114 40 L 120 66 L 132 50 L 136 78 Z"
-            fill={hairColor}
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-        {:else if hair === 'bob'}
-          <path
-            d="M 58 118 C 50 60 150 60 142 118 L 132 118 C 132 86 68 86 68 118 Z"
-            fill={hairColor}
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-        {:else if hair === 'long'}
-          <path
-            d="M 58 168 C 40 60 160 60 142 168 L 130 168 C 136 96 64 96 70 168 Z"
-            fill={hairColor}
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-        {/if}
-
-        <!-- Clothes, over the body and under the accessory -->
-        {#if outfit === 'tshirt'}
-          <path
-            d="M 66 156 Q 100 166 134 156 L 138 182 Q 100 190 62 182 Z"
-            fill="hsl(200 75% 60%)"
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M 88 172 l 6 -6 l 6 6 l 6 -6 l 6 6"
-            fill="none"
-            stroke="white"
-            stroke-width="3"
-          />
-        {:else if outfit === 'overalls'}
-          <g fill="hsl(215 60% 48%)" stroke={line} stroke-width="3" stroke-linejoin="round">
-            <path d="M 70 162 h 60 l 6 20 Q 100 190 64 182 Z" />
-            <path d="M 78 162 l -2 -14 h 8 l 4 14 z M 122 162 l 2 -14 h -8 l -4 14 z" />
-          </g>
-          <circle cx="100" cy="174" r="3" fill="hsl(48 95% 62%)" />
-        {:else if outfit === 'cape'}
-          <path
-            d="M 66 150 Q 100 160 134 150 L 152 190 Q 100 176 48 190 Z"
-            fill="hsl(350 70% 50%)"
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-          <circle cx="100" cy="156" r="5" fill="hsl(48 95% 60%)" stroke={line} stroke-width="2" />
-        {:else if outfit === 'kimono'}
-          <g stroke={line} stroke-width="3" stroke-linejoin="round">
-            <path
-              d="M 64 154 Q 100 166 136 154 L 142 188 Q 100 196 58 188 Z"
-              fill="hsl(280 50% 55%)"
-            />
-            <path d="M 92 160 L 112 190 L 120 188 L 104 160 Z" fill="hsl(280 50% 70%)" />
-            <rect x="62" y="170" width="76" height="9" fill="hsl(48 90% 58%)" />
-          </g>
-        {/if}
+        {#if haircut.front}{@render locks(haircut.front)}{/if}
 
         <!-- Accessories -->
-        {#if equipped === 'ribbon'}
-          <g fill="hsl(340 75% 60%)" stroke={line} stroke-width="3">
-            <path d="M 100 70 l -26 -14 l 0 28 z" />
-            <path d="M 100 70 l 26 -14 l 0 28 z" />
-            <circle cx="100" cy="70" r="7" />
-          </g>
-        {:else if equipped === 'hat'}
-          <g fill="hsl(25 45% 35%)" stroke={line} stroke-width="3">
-            <ellipse cx="100" cy="66" rx="48" ry="9" />
-            <rect x="74" y="26" width="52" height="40" rx="6" />
-          </g>
-          <rect x="74" y="52" width="52" height="8" fill="hsl(0 70% 55%)" />
-        {:else if equipped === 'glasses'}
-          <g fill="rgb(255 255 255 / 0.35)" stroke="hsl(220 30% 20%)" stroke-width="4">
-            <circle cx="78" cy="117" r="15" />
-            <circle cx="122" cy="117" r="15" />
-            <path d="M 93 117 h 14" />
-          </g>
-        {:else if equipped === 'flower_crown'}
-          <path
-            d="M 62 74 Q 100 50 138 74"
-            fill="none"
-            stroke="hsl(125 40% 38%)"
-            stroke-width="5"
-            stroke-linecap="round"
-          />
-          <g stroke={line} stroke-width="2">
-            <circle cx="70" cy="68" r="8" fill="hsl(340 80% 72%)" />
-            <circle cx="100" cy="56" r="9" fill="hsl(48 95% 62%)" />
-            <circle cx="130" cy="68" r="8" fill="hsl(270 70% 72%)" />
-            <circle cx="85" cy="59" r="6" fill="hsl(200 80% 72%)" />
-            <circle cx="115" cy="59" r="6" fill="hsl(340 80% 72%)" />
-          </g>
-        {:else if equipped === 'starfish'}
-          <path
-            d="M 100 30 L 107 50 L 128 50 L 111 62 L 118 82 L 100 70 L 82 82 L 89 62 L 72 50 L 93 50 Z"
-            fill="hsl(22 90% 62%)"
-            stroke={line}
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-        {:else if equipped === 'crown'}
-          <path
-            d="M 70 70 l 6 -34 l 14 18 l 10 -24 l 10 24 l 14 -18 l 6 34 z"
-            fill="hsl(48 95% 58%)"
-            stroke={line}
-            stroke-width="3"
-          />
-        {:else if equipped === 'party_hat'}
-          <g stroke={line} stroke-width="3" stroke-linejoin="round">
-            <path d="M 100 20 L 76 72 L 124 72 Z" fill="hsl(290 70% 65%)" />
-            <circle cx="100" cy="18" r="6" fill="hsl(48 95% 62%)" />
-          </g>
-          <path
-            d="M 88 48 l 14 -8 M 82 62 l 22 -12"
-            stroke="hsl(48 95% 70%)"
-            stroke-width="4"
-            stroke-linecap="round"
-          />
-        {:else if equipped === 'cat_ears'}
-          <g fill="hsl(30 25% 35%)" stroke={line} stroke-width="3" stroke-linejoin="round">
-            <path d="M 62 78 L 66 36 L 96 62 Z" />
-            <path d="M 138 78 L 134 36 L 104 62 Z" />
-          </g>
-          <g fill="hsl(350 80% 80%)">
-            <path d="M 69 66 L 70 48 L 84 61 Z" />
-            <path d="M 131 66 L 130 48 L 116 61 Z" />
-          </g>
-        {:else if equipped === 'headphones'}
-          <path
-            d="M 56 112 C 52 50 148 50 144 112"
-            fill="none"
-            stroke="hsl(220 20% 25%)"
-            stroke-width="6"
-            stroke-linecap="round"
-          />
-          <g fill="hsl(0 70% 55%)" stroke={line} stroke-width="3">
-            <rect x="46" y="98" width="16" height="30" rx="6" />
-            <rect x="138" y="98" width="16" height="30" rx="6" />
-          </g>
-        {:else if equipped === 'scarf'}
-          <g fill="hsl(5 75% 55%)" stroke={line} stroke-width="3" stroke-linejoin="round">
-            <path d="M 58 150 Q 100 170 142 150 L 142 164 Q 100 184 58 164 Z" />
-            <path d="M 120 168 l 12 30 l 16 -6 l -8 -26 z" />
-          </g>
-          <path
-            d="M 80 160 l 4 16 M 100 164 l 0 16 M 120 160 l -4 16"
-            stroke="hsl(5 60% 40%)"
-            stroke-width="3"
-          />
-        {/if}
+        <g
+          transform={equipped && HEADWEAR.has(equipped)
+            ? `translate(0 ${headwearOffset(species)})`
+            : undefined}
+        >
+          {#if equipped === 'ribbon'}
+            <g fill="hsl(340 75% 60%)" stroke={line} stroke-width="3">
+              <path d="M 100 70 l -26 -14 l 0 28 z" />
+              <path d="M 100 70 l 26 -14 l 0 28 z" />
+              <circle cx="100" cy="70" r="7" />
+            </g>
+          {:else if equipped === 'hat'}
+            <g fill="hsl(25 45% 35%)" stroke={line} stroke-width="3">
+              <ellipse cx="100" cy="66" rx="48" ry="9" />
+              <rect x="74" y="26" width="52" height="40" rx="6" />
+            </g>
+            <rect x="74" y="52" width="52" height="8" fill="hsl(0 70% 55%)" />
+          {:else if equipped === 'glasses'}
+            <g fill="rgb(255 255 255 / 0.35)" stroke="hsl(220 30% 20%)" stroke-width="4">
+              <circle cx="78" cy="117" r="15" />
+              <circle cx="122" cy="117" r="15" />
+              <path d="M 93 117 h 14" />
+            </g>
+          {:else if equipped === 'flower_crown'}
+            <path
+              d="M 62 74 Q 100 50 138 74"
+              fill="none"
+              stroke="hsl(125 40% 38%)"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+            <g stroke={line} stroke-width="2">
+              <circle cx="70" cy="68" r="8" fill="hsl(340 80% 72%)" />
+              <circle cx="100" cy="56" r="9" fill="hsl(48 95% 62%)" />
+              <circle cx="130" cy="68" r="8" fill="hsl(270 70% 72%)" />
+              <circle cx="85" cy="59" r="6" fill="hsl(200 80% 72%)" />
+              <circle cx="115" cy="59" r="6" fill="hsl(340 80% 72%)" />
+            </g>
+          {:else if equipped === 'starfish'}
+            <path
+              d="M 100 30 L 107 50 L 128 50 L 111 62 L 118 82 L 100 70 L 82 82 L 89 62 L 72 50 L 93 50 Z"
+              fill="hsl(22 90% 62%)"
+              stroke={line}
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+          {:else if equipped === 'crown'}
+            <path
+              d="M 70 70 l 6 -34 l 14 18 l 10 -24 l 10 24 l 14 -18 l 6 34 z"
+              fill="hsl(48 95% 58%)"
+              stroke={line}
+              stroke-width="3"
+            />
+          {:else if equipped === 'party_hat'}
+            <g stroke={line} stroke-width="3" stroke-linejoin="round">
+              <path d="M 100 20 L 76 72 L 124 72 Z" fill="hsl(290 70% 65%)" />
+              <circle cx="100" cy="18" r="6" fill="hsl(48 95% 62%)" />
+            </g>
+            <path
+              d="M 88 48 l 14 -8 M 82 62 l 22 -12"
+              stroke="hsl(48 95% 70%)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          {:else if equipped === 'cat_ears'}
+            <g fill="hsl(30 25% 35%)" stroke={line} stroke-width="3" stroke-linejoin="round">
+              <path d="M 62 78 L 66 36 L 96 62 Z" />
+              <path d="M 138 78 L 134 36 L 104 62 Z" />
+            </g>
+            <g fill="hsl(350 80% 80%)">
+              <path d="M 69 66 L 70 48 L 84 61 Z" />
+              <path d="M 131 66 L 130 48 L 116 61 Z" />
+            </g>
+          {:else if equipped === 'headphones'}
+            <path
+              d="M 56 112 C 52 50 148 50 144 112"
+              fill="none"
+              stroke="hsl(220 20% 25%)"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+            <g fill="hsl(0 70% 55%)" stroke={line} stroke-width="3">
+              <rect x="46" y="98" width="16" height="30" rx="6" />
+              <rect x="138" y="98" width="16" height="30" rx="6" />
+            </g>
+          {:else if equipped === 'scarf'}
+            <g fill="hsl(5 75% 55%)" stroke={line} stroke-width="3" stroke-linejoin="round">
+              <path d="M 58 150 Q 100 170 142 150 L 142 164 Q 100 184 58 164 Z" />
+              <path d="M 120 168 l 12 30 l 16 -6 l -8 -26 z" />
+            </g>
+            <path
+              d="M 80 160 l 4 16 M 100 164 l 0 16 M 120 160 l -4 16"
+              stroke="hsl(5 60% 40%)"
+              stroke-width="3"
+            />
+          {/if}
+        </g>
       </g>
     {/if}
 
