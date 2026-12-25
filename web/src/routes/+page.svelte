@@ -16,6 +16,7 @@
     reconcileReady,
     isSnack,
     SPECIES_LABELS,
+    TIRED_ENERGY,
     TRICKS,
     walkEnergyCost,
     WALK_ZONE_IDS,
@@ -689,7 +690,7 @@
               </select>
               {#each INTENSITIES as intensity (intensity)}
                 <button
-                  disabled={!awake || game.busy}
+                  disabled={!awake || game.busy || pet.stats.energy < TIRED_ENERGY}
                   title={t(EFFORT_TEXTS[intensity].hint)}
                   onclick={() => (checking = { trick, intensity })}
                 >
@@ -720,6 +721,9 @@
                 </button>
               {/if}
             </div>
+            {#if awake && pet.stats.energy < TIRED_ENERGY}
+              <p class="muted">{t('home.train_no_energy', { name: pet.name })}</p>
+            {/if}
           </section>
         {/if}
       {/if}
