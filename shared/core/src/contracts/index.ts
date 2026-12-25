@@ -115,6 +115,7 @@ export const rulesOverridesBody = z
     disciplineHelpBelow: z.number().min(0).max(100),
     disciplineHelpHours: nonNegative,
     hygieneLossPerPoopPerHour: nonNegative,
+    aloneBedtimeHours: nonNegative,
     poopIntervalHours: positive,
     maxPoops: z.number().int().min(0).max(100),
     maxRoomProps: z.number().int().min(0).max(100),

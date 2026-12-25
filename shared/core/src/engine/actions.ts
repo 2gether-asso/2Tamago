@@ -379,6 +379,8 @@ export function applyAction(
       requireHome();
       if (action.on) {
         state.lightsOff = false;
+        // Someone is there: it does not switch the light off again right away.
+        state.lastInteractionAt = at;
       } else {
         if (!isBedtime(rules, at, state.stage)) throw new GameError('not_night');
         state.lightsOff = true;
