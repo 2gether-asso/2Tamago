@@ -32,6 +32,7 @@ import { AppConfig } from '../config/app-config.js';
 import type { Database } from '../database/database.js';
 import { contestEntries, contestVotes, pets, players } from '../database/schema.js';
 import { GameRulesService } from '../game/game-rules.service.js';
+import { ownLivingPet } from '../pets/own-pet.js';
 import { PetsService } from '../pets/pets.service.js';
 import { PlayersService } from '../players/players.service.js';
 
@@ -306,7 +307,7 @@ export class ContestsService {
 
   /** The member's living companion, brought up to date (what is stored may lag behind). */
   private async livingPet(playerId: string) {
-    const found = await this.pets.sync(and(eq(pets.ownerId, playerId), eq(pets.status, 'alive'))!);
+    const found = await this.pets.sync(ownLivingPet(playerId));
     return found ? { id: found.row.id, state: found.row.state } : null;
   }
 }

@@ -30,7 +30,7 @@ import type {
   Notice,
   OwnerActionBody,
 } from '@2tamago/core/contracts';
-import { and, desc, eq, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, type SQL } from 'drizzle-orm';
 import { AnnouncementService } from '../announcements/announcement.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { Clock, weekOf } from '../common/clock.js';
@@ -50,6 +50,7 @@ import { MissionsService } from '../missions/missions.service.js';
 import { NameFilterService } from '../moderation/name-filter.service.js';
 import { PlayersService } from '../players/players.service.js';
 import { PotService } from '../pot/pot.service.js';
+import { ownLivingPet, ownPet } from './own-pet.js';
 import { notableEvents, toPetDto } from './pet-mapper.js';
 
 export interface PetChange<T = undefined> {
@@ -96,7 +97,7 @@ export class PetsService {
 
   async me(playerId: string, isAdmin: boolean): Promise<MeResponse> {
     await this.players.claimDailyBonus(playerId, this.rules);
-    const pet = await this.sync(eq(pets.ownerId, playerId));
+    const pet = await this.sync(ownPet(playerId));
     const player = await this.players.get(this.db, playerId);
     return {
       player: this.players.toDto(player, isAdmin),
@@ -188,7 +189,7 @@ export class PetsService {
 
   async act(playerId: string, action: OwnerActionBody): Promise<ActionResponse> {
     const notices: Notice[] = [];
-    const result = await this.mutate(eq(pets.ownerId, playerId), async (state, now, tx, row) => {
+    const result = await this.mutate(ownPet(playerId), async (state, now, tx, row) => {
       // A stay is hosted, and help given, by one of the owner's own retired companions.
       let engineAction: PetAction = action;
       if (action.type === 'startStay' || action.type === 'inviteHelper') {
@@ -380,15 +381,16 @@ export class PetsService {
     }
   }
 
-  /** Puts a just-bought upgrade to work on the player's companion, if there is one. */
+  /** Puts a just-bought upgrade to work on the player's living companions. */
   async applyUpgrades(playerId: string): Promise<void> {
-    const where = eq(pets.ownerId, playerId);
-    if (!(await this.findLatest(this.db, where))) return;
-    await this.mutate(where, (state, now) => simulate(state, now, this.rules));
+    const living = await this.db.select({ id: pets.id }).from(pets).where(ownLivingPet(playerId));
+    for (const { id } of living) {
+      await this.mutate(eq(pets.id, id), (state, now) => simulate(state, now, this.rules));
+    }
   }
 
   /**
-   * Brings the latest pet matching `where` up to date. Only writes when
+   * Brings the latest pet (of the lowest place) matching `where` up to date. Only writes when
    * something happened (an event), so plain reads stay cheap.
    */
   async sync(where: SQL): Promise<{ row: PetRow; ownerName: string } | null> {
@@ -401,7 +403,7 @@ export class PetsService {
     );
   }
 
-  /** Locks the latest pet matching `where`, applies `change`, saves it. */
+  /** Locks the latest pet (of the lowest place) matching `where`, applies `change`, saves it. */
   async mutate<T = undefined>(
     where: SQL,
     change: (
@@ -481,7 +483,7 @@ export class PetsService {
       .from(pets)
       .innerJoin(players, eq(players.id, pets.ownerId))
       .where(where)
-      .orderBy(desc(pets.createdAt))
+      .orderBy(asc(pets.slot), desc(pets.createdAt))
       .limit(1);
     const [found] = lock ? await query.for('update', { of: pets }) : await query;
     return found ?? null;
