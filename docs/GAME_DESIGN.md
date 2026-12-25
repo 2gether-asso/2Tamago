@@ -25,17 +25,18 @@ Un compagnon bien soigné vit donc environ 24 jours avant de devenir ancien.
 
 ## Besoins (0 à 100, plus c'est haut, mieux c'est)
 
-| Besoin     | Éveillé (par heure)        | Endormi (par heure) |
-| ---------- | -------------------------- | ------------------- |
-| Satiété    | −6                         | −2                  |
-| Bonheur    | −4                         | −1                  |
-| Énergie    | −6                         | **+12**             |
-| Propreté   | −3, et −4 par caca présent | −1, et −4 par caca  |
-| Discipline | −0,3                       | −0,3                |
+| Besoin     | Éveillé (par heure)          | Endormi (par heure)    |
+| ---------- | ---------------------------- | ---------------------- |
+| Satiété    | −3                           | −1,5                   |
+| Bonheur    | −2                           | −0,5                   |
+| Énergie    | −5                           | **+12**                |
+| Propreté   | −2, et −1,5 par caca présent | −0,5, et −1,5 par caca |
+| Discipline | −0,3                         | −0,3                   |
 
-- Il fait un caca toutes les 4 h quand il est éveillé et à la maison (4 au maximum).
+- Il fait un caca toutes les 8 h quand il est éveillé et à la maison (4 au maximum).
 - **Poids** : chaque ration ou repas en ajoute, jouer (−1) et se promener (−2) en retirent, et il brûle 0,25 par heure éveillée (`metabolismPerHour`) : nourri normalement, son poids reste stable ; ce sont les friandises et le gavage qui le font grossir. Il est affiché dans l'état, avec l'alerte « trop lourd » au-delà du seuil de surpoids.
 - Il s'endort seul quand son énergie tombe à 0 (−10 bonheur) et se réveille quand elle est remontée à 100.
+- **Seul la nuit, il se couche** (ticket #240, `aloneBedtimeHours`, 0 pour désactiver) : si personne ne s'est occupé de lui depuis 4 h de jeu et que la nuit de son stade est tombée, un compagnon fatigué (énergie sous 50) ou déjà assoupi éteint sa lumière et dort jusqu'au lever. Celui qui passe tard le trouve endormi et peut le réveiller (il râle).
 
 ## Santé, maladie, départ
 
@@ -54,7 +55,10 @@ Le joueur visé passe 2 à 4 fois par jour quelques minutes. Les tests `shared/c
 
 - 4 visites par jour élèvent un compagnon **Rayonnant**, sans erreur de soin ;
 - 2 visites par jour, gamelle remplie et un peu de dressage, évitent la forme **Chenapan** ;
-- un compagnon jamais dressé ni grondé devient bien Chenapan.
+- un compagnon jamais dressé ni grondé devient bien Chenapan ;
+- **une visite toutes les 24 h** (gamelle remplie) ne laisse ni faim, ni épuisement, ni infection à découvrir (ticket #240).
+
+Une visite par jour suffit à le garder en bonne santé, pas à l'élever au mieux : le bonheur, la discipline et le lien récompensent toujours les visites plus fréquentes. Pour cela, les baisses par heure ont été ralenties (satiété 5,5 → 3, bonheur 3,5 → 2, énergie 6 → 5, propreté 3 → 2), les cacas espacés (4 h → 8 h) et moins salissants (4 → 1,5 par heure), un caprice ignoré coûte un peu moins (5 → 4, car le compagnon, plus longtemps éveillé, en fait davantage en l'absence du joueur) et il se couche seul la nuit quand personne ne passe.
 
 Les réglages de l'équilibrage (fenêtre des caprices, discipline du dressage, gamelle, bain complet, métabolisme, coucher en avance, caresses plafonnées) viennent de ces simulations : avant, aucun caprice n'était attrapé par un joueur en 4 visites, le lien était au maximum dès le 3ᵉ jour et un compagnon nourri normalement prenait 5 de poids par jour jusqu'à l'indigestion.
 
@@ -354,7 +358,7 @@ L'œuf n'a pas de nuit. Les heures générales de la règle `night` (`startHour`
 - **Gronder** pendant un caprice : discipline +25. Avec le dressage (+4 par séance, `trainDiscipline`), c'est ce qui fait gagner de la discipline (qui décroît avec le temps) : elle accélère le dressage (+1 % de gain par point) et oriente l'évolution (`radiant` à partir de 50, `unruly` sous 25). Gronder n'a donc de sens que face à un caprice, et l'accueil l'indique alors par un message ; sans caprice, c'est puni (bonheur −10, lien −3). Décision (ticket #53) : on garde l'action avec ce compromis, sans nouvelle règle.
 - **Gronder** sans caprice : bonheur −10, lien −3.
 - **Féliciter** pendant un caprice : discipline −5.
-- **Ignorer** le caprice : discipline −5 (`tantrumIgnoredDiscipline`).
+- **Ignorer** le caprice : discipline −4 (`tantrumIgnoredDiscipline`).
 
 ## Espèces, apparence et tempérament
 
