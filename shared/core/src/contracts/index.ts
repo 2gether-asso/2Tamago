@@ -503,15 +503,11 @@ export const contestKind = z.enum(CONTEST_KINDS);
 export const contestBody = z.object({ kind: contestKind });
 export type ContestBody = z.infer<typeof contestBody>;
 
-/** A member votes for a companion in the week's beauty contest. */
-/** Admin: which week's tricks entry to bring up to date. */
-export const refreshTricksBody = z.object({
-  playerId: z.uuid(),
-  week: z.enum(['current', 'last']).default('current'),
-});
+/** Admin: whose tricks entry of this week to bring up to date (past weeks are final). */
+export const refreshTricksBody = z.object({ playerId: z.uuid() });
 export type RefreshTricksBody = z.infer<typeof refreshTricksBody>;
-export type ContestWeek = RefreshTricksBody['week'];
 
+/** A member votes for a companion in the week's beauty contest. */
 export const voteBody = z.object({ playerId: z.uuid() });
 export type VoteBody = z.infer<typeof voteBody>;
 

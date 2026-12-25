@@ -163,11 +163,13 @@ describe('Weekly contests (e2e)', () => {
     const playerId = await idOf(alice);
     await alice.post('/api/admin/contests/tricks/refresh').send({ playerId }).expect(403);
     await root.post('/api/admin/contests/tricks/refresh').send({ playerId: 'nope' }).expect(400);
+    await root.post('/api/admin/contests/tricks/refresh').send({ playerId }).expect(204);
+    // Once the week is over, its results are final: there is nothing left to refresh.
+    clock.advance(WEEK);
     await root
       .post('/api/admin/contests/tricks/refresh')
       .send({ playerId, week: 'last' })
       .expect(404);
-    await root.post('/api/admin/contests/tricks/refresh').send({ playerId }).expect(204);
   });
 
   it('breaks a tie of tricks with the pet’s behaviour, before who entered first', async () => {

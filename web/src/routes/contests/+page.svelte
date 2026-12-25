@@ -47,7 +47,7 @@
     });
 </script>
 
-{#snippet entryRow(kind: ContestKind, entry: ContestEntryDto, canVote: boolean)}
+{#snippet entryRow(kind: ContestKind, entry: ContestEntryDto, current: boolean)}
   <li class="entry" class:mine={entry.isMine}>
     <span class="rank">{medal(entry.rank)}</span>
     <a
@@ -80,19 +80,16 @@
         <small class="muted">{t('contest.manners', { count: entry.tiebreak })}</small>
       {/if}
     </span>
-    {#if kind === 'tricks' && game.player?.isAdmin}
+    {#if current && kind === 'tricks' && game.player?.isAdmin}
       <button
         disabled={busy}
         onclick={() =>
-          act(
-            () => api.adminRefreshTricks(entry.playerId, canVote ? 'current' : 'last'),
-            t('admin.contests.refreshed'),
-          )}
+          act(() => api.adminRefreshTricks(entry.playerId), t('admin.contests.refreshed'))}
       >
-        {canVote ? t('admin.contests.refresh') : t('admin.contests.refresh_last')}
+        {t('admin.contests.refresh')}
       </button>
     {/if}
-    {#if canVote && kind === 'beauty' && !entry.isMine}
+    {#if current && kind === 'beauty' && !entry.isMine}
       <button
         disabled={busy}
         class:primary={!entry.votedByMe}

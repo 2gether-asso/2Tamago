@@ -235,6 +235,5 @@ export const admin = {
   'admin.inspect.sickness_pressure': 'Pression de maladie',
   'admin.inspect.tricks': 'Tours',
   'admin.contests.refresh': 'Mettre à jour le score',
-  'admin.contests.refresh_last': 'Mettre à jour (semaine passée)',
   'admin.contests.refreshed': 'Score mis à jour.',
 } as const;

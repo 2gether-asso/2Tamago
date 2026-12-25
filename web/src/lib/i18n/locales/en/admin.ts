@@ -235,6 +235,5 @@ export const admin: Record<keyof typeof fr, string> = {
   'admin.inspect.sickness_pressure': 'Sickness pressure',
   'admin.inspect.tricks': 'Tricks',
   'admin.contests.refresh': 'Update the score',
-  'admin.contests.refresh_last': 'Update (last week)',
   'admin.contests.refreshed': 'Score updated.',
 };
