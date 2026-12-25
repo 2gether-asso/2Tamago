@@ -98,9 +98,15 @@ sw.addEventListener('push', (event) => {
       badge: url('icons/favicon-32.png'),
       lang: payload.locale,
       // A newer alert of the same kind replaces the one still on screen.
-      tag: payload.kind,
+      // Unless each is about its own companion: those are told apart.
+      tag: payload.petId ? `${payload.kind}:${payload.petId}` : payload.kind,
       data: {
-        url: payload.kind === 'daycare_invite' || payload.kind === 'trade_offer' ? '/village' : '/',
+        url:
+          payload.kind === 'daycare_invite' || payload.kind === 'trade_offer'
+            ? '/village'
+            : payload.petId
+              ? url(`?pet=${payload.petId}`)
+              : '/',
       },
     }),
   );
