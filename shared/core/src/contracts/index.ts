@@ -722,6 +722,11 @@ export interface DailyActivity {
   walks: number;
 }
 
+/** `GET /pot`: what the community pot holds. */
+export interface CommonPotDto {
+  balance: number;
+}
+
 /** Upper bounds (exclusive) of the wealth brackets; the last bracket is open-ended. */
 export const WEALTH_BRACKETS = [10, 50, 200, 1000] as const;
 

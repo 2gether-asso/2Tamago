@@ -86,6 +86,12 @@ export const inventory = pgTable(
   (t) => [primaryKey({ columns: [t.playerId, t.itemId] })],
 );
 
+/** The community pot (the "sécu"): a single row, fed by the wealth tax. */
+export const commonPot = pgTable('common_pot', {
+  id: integer().primaryKey(),
+  balance: integer().notNull().default(0),
+});
+
 /** Caresses and gifts given to other players' pets. */
 export const interactions = pgTable(
   'interactions',
