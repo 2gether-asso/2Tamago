@@ -156,6 +156,23 @@ describe('Weekly contests (e2e)', () => {
     expect(frozen.score).toBe(live.score);
   });
 
+  it('keeps what was learned after the last look at the ranking', async () => {
+    const [alice] = await grownUp('Alice');
+    await enter(alice, 'tricks').expect(200);
+    await train(alice, 3);
+    const learned = trickScore((await me(alice)).pet!.state);
+    expect(learned).toBeGreaterThan(0);
+
+    // Nobody opened the contests page before the week ended.
+    clock.advance(WEEK);
+    const result = async () => (await overview(alice)).last!.results[0]!.podium[0]!;
+    const kept = await result();
+    expect(kept.score).toBe(learned);
+    // And what happens to the pet afterwards does not change it.
+    await alice.post('/api/pet/actions').send({ type: 'caress' }).expect(201);
+    expect(await result()).toMatchObject({ score: kept.score, tiebreak: kept.tiebreak });
+  });
+
   it('lets an admin, and only an admin, bring a tricks score up to date', async () => {
     const [alice] = await grownUp('Alice');
     const root = await signIn('Root');
