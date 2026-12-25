@@ -58,7 +58,7 @@ export const home: Record<keyof typeof fr, string> = {
   'action.lights_on': '💡 Turn the light on',
   'action.lights_off': '🕯️ Turn the light off',
   'action.reconcile': '🤝 Make peace',
-  'home.view3d': '3D view (trial, no accessories)',
+  'home.view3d': '3D view (trial, without hair, clothes or accessories)',
   'pet3d.label': 'Your companion in 3D',
   'action.praise': '👏 Praise',
   'home.play_tired':
