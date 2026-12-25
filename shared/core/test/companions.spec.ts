@@ -38,8 +38,8 @@ describe('the second place', () => {
     expect(companionPlaces(bought, withRules({ secondPetEnabled: false }))).toBe(1);
   });
 
-  it('is off until the web app can show two companions', () => {
-    expect(DEFAULT_RULES.secondPetEnabled).toBe(false);
+  it('is open by default', () => {
+    expect(DEFAULT_RULES.secondPetEnabled).toBe(true);
   });
 
   it('opens to who raised an adult, then or now', () => {

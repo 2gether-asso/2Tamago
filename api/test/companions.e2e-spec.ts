@@ -134,6 +134,8 @@ describe('Two companions of one player (e2e)', () => {
     const alice = await signIn('Alice');
     await db.update(players).set({ coins: 1000 }).where(eq(players.id, alice.id));
     const first = await place(alice.id, 1, 'Un');
+    const root = await openSecondPlace();
+    await root.put('/api/admin/rules').send({ secondPetEnabled: false }).expect(200);
     expect(await code(buyNest(alice.agent))).toBe('not_for_sale');
     await openSecondPlace();
     expect(await code(buyNest(alice.agent))).toBe('second_pet_locked');

@@ -442,7 +442,7 @@ export const DEFAULT_RULES: GameRules = {
   praiseCooldownSeconds: 1800,
 
   departureEnabled: true,
-  secondPetEnabled: false,
+  secondPetEnabled: true,
 
   temperaments: {
     greedy: { satietyDecay: 1.3, happinessDecay: 0.85 },
