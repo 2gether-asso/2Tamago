@@ -240,6 +240,8 @@
       color={pet.color}
       traits={pet.traits}
       mood={game.mood ?? 'gone'}
+      equipped={pet.equipped}
+      outfit={pet.outfit}
       size={160}
     />
     {#if pet.status === 'retired'}
@@ -360,6 +362,7 @@
               traits={pet.traits}
               mood={game.mood ?? 'ok'}
               equipped={pet.equipped}
+              outfit={pet.outfit}
               oncaress={awake ? caress : undefined}
             />
             <div class="poops" aria-label={t('home.poops', { count: pet.poops })}>
