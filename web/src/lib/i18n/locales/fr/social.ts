@@ -199,4 +199,6 @@ export const social = {
   'airport.dest_peas': 'Baie des Petits Pois',
   'airport.dest_treats': 'Vallée des Friandises',
   'airport.dest_cloud': 'Nuage 9',
+  'daycare.entrust_named': '🏡 Lui confier {name}',
+  'contest.other_entered': '✔ {name} est inscrit',
 } as const;

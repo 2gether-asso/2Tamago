@@ -72,8 +72,11 @@
   }
 </script>
 
-{#snippet buy(item: { id: string; price: number })}
-  <button disabled={game.busy || coins < priceOf(item)} onclick={() => game.buy(item.id as ItemId)}>
+{#snippet buy(item: { id: string; price: number }, locked = false)}
+  <button
+    disabled={game.busy || locked || coins < priceOf(item)}
+    onclick={() => game.buy(item.id as ItemId)}
+  >
     🪙 {priceOf(item)}{#if priceOf(item) < item.price}
       <s class="was">{item.price}</s>{/if}
   </button>
@@ -253,7 +256,9 @@
       {#if owned}
         <small>{t('shop.owned')}</small>
       {:else}
-        {@render buy(item)}
+        {@const locked = item.id === SECOND_PLACE_ITEM && !game.secondPlaceUnlocked}
+        {#if locked}<small>🔒 {t('error.second_pet_locked')}</small>{/if}
+        {@render buy(item, locked)}
       {/if}
     </div>
   {/each}

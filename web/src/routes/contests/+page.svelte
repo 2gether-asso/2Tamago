@@ -12,9 +12,17 @@
   let error = $state<string | null>(null);
   let busy = $state(false);
 
+  /** Derived, so that the page only reloads when another companion is chosen. */
+  let petId = $derived(game.snapshot?.id);
+  const isAlive = (id: string) =>
+    game.companions.some((c) => c.id === id && c.state.status === 'alive');
+  /** The entry's companion, when it is another living one of the player's than the chosen. */
+  const otherEntered = (entry: ContestEntryDto | null) =>
+    entry && entry.petId !== petId && isAlive(entry.petId) ? entry : null;
+
   function load() {
     api
-      .contests()
+      .contests(petId)
       .then((o) => (overview = o))
       .catch((e: Error) => (error = e.message));
   }
@@ -100,7 +108,7 @@
       <button
         disabled={busy}
         class:primary={!entry.votedByMe}
-        onclick={() => act(() => api.contestVote(entry.playerId))}
+        onclick={() => act(() => api.contestVote(entry.playerId, petId))}
       >
         {entry.votedByMe ? t('contest.voted') : t('contest.vote')}
       </button>
@@ -128,19 +136,23 @@
         <button
           class="primary"
           disabled={busy}
-          onclick={() => act(() => api.contestEnter(kind), t('contest.entered_toast'))}
+          onclick={() => act(() => api.contestEnter(kind, petId), t('contest.entered_toast'))}
         >
-          {board.mine
+          {board.mine && !otherEntered(board.mine)
             ? t('contest.update_tricks')
             : t('contest.enter_tricks', { name: game.pet?.name ?? '' })}
         </button>
-      {:else if board.mine}
+      {:else if otherEntered(board.mine)}
+        <p>
+          <strong>{t('contest.other_entered', { name: otherEntered(board.mine)!.petName })}</strong>
+        </p>
+      {:else if board.mine && (game.places === 1 || board.mine.petId === petId)}
         <p><strong>{t('contest.entered')}</strong></p>
       {:else}
         <button
           class="primary"
           disabled={busy}
-          onclick={() => act(() => api.contestEnter(kind), t('contest.entered_toast'))}
+          onclick={() => act(() => api.contestEnter(kind, petId), t('contest.entered_toast'))}
         >
           {t('contest.enter_beauty', { name: game.pet?.name ?? '' })}
         </button>

@@ -22,8 +22,12 @@
       .catch(() => {});
   });
 
-  let chosen = $derived(host || retired[0]?.petId || '');
-  let chosenName = $derived(retired.find((entry) => entry.petId === chosen)?.name ?? '');
+  // One old companion helps one pet at a time.
+  let free = $derived(
+    retired.filter((entry) => !game.companions.some((c) => c.state.helper?.id === entry.petId)),
+  );
+  let chosen = $derived(host || free[0]?.petId || '');
+  let chosenName = $derived(free.find((entry) => entry.petId === chosen)?.name ?? '');
   /** What it takes off the decay at this age, in percent. */
   let percent = $derived.by(() => {
     if (!game.rules) return 0;
@@ -40,12 +44,12 @@
       {t('home.helper.dismiss', { helper: pet.helper.name })}
     </button>
   </section>
-{:else if retired.length > 0}
+{:else if free.length > 0}
   <section class="card">
     <h3>{t('home.helper.title')}</h3>
     <p class="muted">{t('home.helper.intro', { name: pet.name, percent })}</p>
     <select bind:value={host} aria-label={t('home.stay.host')}>
-      {#each retired as entry (entry.petId)}
+      {#each free as entry (entry.petId)}
         <option value={entry.petId} selected={entry.petId === chosen}>{entry.name}</option>
       {/each}
     </select>

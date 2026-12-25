@@ -197,4 +197,6 @@ export const social: Record<keyof typeof fr, string> = {
   'airport.dest_peas': 'Green Pea Bay',
   'airport.dest_treats': 'Treat Valley',
   'airport.dest_cloud': 'Cloud 9',
+  'daycare.entrust_named': '🏡 Entrust {name} to them',
+  'contest.other_entered': '✔ {name} is entered',
 };

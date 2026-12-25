@@ -210,4 +210,9 @@ export const home = {
   'care.medicine.free_hint':
     'Gratuits, mais lents : il en faut environ {count} pour le guérir, et il n’aime pas ça.',
   'care.medicine.empty': 'Ton sac ne contient aucun remède : la boutique en vend.',
+  'home.companions.label': 'Tes compagnons',
+  'home.companions.new_egg': 'Nouvel œuf',
+  'home.companions.needs_one': '{count} besoin',
+  'home.companions.needs_other': '{count} besoins',
+  'home.walk_taken': '{name} est en promenade : un seul compagnon sort à la fois.',
 } as const;

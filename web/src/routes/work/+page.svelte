@@ -12,9 +12,12 @@
   let busy = $state(false);
   let now = $state(Date.now());
 
+  /** Derived, so that the page only reloads when another companion is chosen. */
+  let petId = $derived(game.snapshot?.id);
+
   function load() {
     api
-      .work()
+      .work(petId)
       .then((s) => (status = s))
       .catch((e: Error) => (error = e.message));
   }
@@ -100,9 +103,9 @@
 
   const sendPet = () =>
     run(async () => {
-      const result = await api.workPet();
+      const result = await api.workPet(petId);
       if (game.player) game.player.coins = result.coins;
-      game.snapshot = result.pet;
+      game.store(result.pet);
       toasts.push(t('work.pet.done', { name: result.pet.state.name, count: result.earned }));
     });
 </script>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import '@fontsource-variable/inter';
   import '@fontsource/bungee';
   import '../app.css';
@@ -13,6 +14,7 @@
   import { clientConfig } from '#lib/client-config.svelte.ts';
   import { api } from '#lib/api.ts';
   import { game } from '#lib/game.svelte.ts';
+  import CompanionSwitcher from '#lib/components/CompanionSwitcher.svelte';
   import { i18n, t, type Locale, type MessageKey } from '#lib/i18n/index.svelte.ts';
   import { push } from '#lib/push.svelte.ts';
   import { theme } from '#lib/theme.svelte.ts';
@@ -49,6 +51,20 @@
     game.player?.isAdmin ? [...NAV, { href: '/admin', label: 'nav.admin', icon: '🛠️' }] : NAV,
   );
   let isLogin = $derived(page.url.pathname.startsWith('/login'));
+
+  /** The pages about one companion: they have the switcher, and start over when it changes. */
+  const PET_PAGES = new Set(['/', '/sheet', '/walks', '/contests', '/work', '/room']);
+  let petPage = $derived(PET_PAGES.has(page.url.pathname));
+  let petKey = $derived(petPage ? game.snapshot?.id : undefined);
+
+  // A notification about one of two companions opens the app on it.
+  $effect(() => {
+    const wanted = page.url.searchParams.get('pet');
+    if (wanted) untrack(() => game.select(wanted));
+  });
+  $effect(() => {
+    if (page.url.pathname !== '/') game.adopting = false;
+  });
 
   /** The menu entry a page belongs to: `/village/abc` is in the village, `/players/…` too. */
   const SECTION_OF: Record<string, string> = { players: '/village', airport: '/village' };
@@ -99,7 +115,7 @@
 
   // The number of things the companion needs, on the icon of the installed app.
   $effect(() => {
-    const count = game.alerts.length;
+    const count = game.alertCount;
     const badge = navigator as Navigator & {
       setAppBadge?: (count?: number) => Promise<void>;
       clearAppBadge?: () => Promise<void>;
@@ -222,7 +238,10 @@
         <a class="back" href={back}>← {t(backItem.label)}</a>
       {/if}
       {#if page.url.pathname === '/'}<InstallPrompt />{/if}
-      {@render children()}
+      {#if petPage}<CompanionSwitcher home={page.url.pathname === '/'} />{/if}
+      {#key petKey}
+        {@render children()}
+      {/key}
     {:else}
       <p class="muted">{t('common.loading')}</p>
     {/if}

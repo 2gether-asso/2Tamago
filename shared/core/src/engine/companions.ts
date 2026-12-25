@@ -60,9 +60,17 @@ export function assertDistinctName(others: readonly Pick<PetState, 'name'>[], na
   }
 }
 
-/** Only one companion is out walking at a time. `others`: the player's other living ones. */
+/** The first of `others` (the player's other living companions) that is out walking. */
+export function companionOut<T extends Pick<PetState, 'outing'>>(
+  others: readonly T[],
+  now: number,
+): T | undefined {
+  return others.find((other) => isAway(other, now));
+}
+
+/** Only one companion is out walking at a time. */
 export function assertCanSetOff(others: readonly Pick<PetState, 'outing'>[], now: number): void {
-  if (others.some((other) => isAway(other, now))) throw new GameError('already_walking');
+  if (companionOut(others, now)) throw new GameError('already_walking');
 }
 
 /** A retired companion helps one pet at a time. `others`: the player's other living ones. */

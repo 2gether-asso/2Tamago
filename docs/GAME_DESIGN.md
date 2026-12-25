@@ -101,6 +101,24 @@ Pour casser la routine (`shared/core/src/engine/surprises.ts`) :
 - **Cadeau du compagnon** (comme dans Nintendogs) : une fois par jour de jeu, un compagnon d'au moins le stade enfant, avec un lien d'au moins 50, rapporte quelque chose à son propriétaire (`presentReady`, action `takePresent`, `no_present` sinon). L'API tire le contenu (`rollPresent`) : quelques pièces ou une friandise, parfois une trouvaille de promenade. C'est ce qui donne un sens au lien une fois l'évolution passée.
 - **Bonnes nouvelles en notification** : le cadeau prêt et l'anniversaire à fêter sont aussi envoyés en push (`present`, `birthday`), jamais pendant qu'il dort, une fois par épisode comme les autres alertes : le téléphone ne sert pas qu'à rappeler des corvées.
 
+## Deux compagnons
+
+Un joueur a une place pour un compagnon vivant, et peut en ouvrir une seconde avec le **second nid** (400 pièces à la boutique, acheté une fois, jamais échangé), après avoir élevé un compagnon jusqu'à l'âge adulte, maintenant ou par le passé. La règle `secondPetEnabled` (activée par défaut) ferme la vente et la seconde adoption ; les seconds compagnons déjà là restent jouables.
+
+Chaque place garde son dernier compagnon : vivant, ou son adieu jusqu'au prochain œuf, tant que la place peut être reprise. Les deux compagnons vivent chacun leur vie (besoins, maladie, négligence, vacances, pension, retraite). L'application en montre un à la fois, avec un sélecteur et le nombre de besoins de chacun ; les deux ne peuvent pas porter le même nom.
+
+**Par compagnon** (donc doublé avec deux) : trouvailles et pièces des promenades, souhaits, anniversaires, cadeaux, frais (rations, remèdes, docteur, pension), héritages à la retraite, caresses des visiteurs.
+
+**Par joueur** (inchangé) : bonus quotidien, plafond des pièces de jeu et de dressage, emplois (le sien et un seul travail de compagnon par délai, au choix du compagnon), missions du jour (comptées sur les deux, choisies selon le plus grand), sac, améliorations et accessoires (les deux en profitent ou les portent), chambre.
+
+Ce qui se partage :
+
+- **un seul en promenade à la fois** (et deux compagnons d'un même joueur ne se « rencontrent » pas) ;
+- un **ancien** n'aide qu'un compagnon à la fois, mais peut en accueillir deux en séjour ;
+- **une inscription par joueur et par concours** : on choisit le compagnon ; pour la beauté, elle ne passe pas d'un compagnon vivant à l'autre dans la semaine (les votes suivraient) ;
+- la **garderie** se demande compagnon par compagnon ;
+- les **notifications** précisent le compagnon concerné.
+
 ## Héritage
 
 Quand un ancien prend sa retraite (volontairement : un compagnon qui part, lui, ne laisse rien), il laisse un **œuf en héritage** à son propriétaire : le prochain compagnon adopté en reçoit un bonus, une seule fois. Le bonus dépend de la forme du compagnon retraité (`heirloomOf()`, `shared/core/src/engine/heirloom.ts`) :

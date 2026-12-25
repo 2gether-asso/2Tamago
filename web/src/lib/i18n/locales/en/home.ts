@@ -210,4 +210,9 @@ export const home: Record<keyof typeof fr, string> = {
   'care.medicine.free_hint':
     'Free, but slow: about {count} are needed to cure it, and it does not like them.',
   'care.medicine.empty': 'Your bag has no medicine: the shop sells some.',
+  'home.companions.label': 'Your companions',
+  'home.companions.new_egg': 'New egg',
+  'home.companions.needs_one': '{count} need',
+  'home.companions.needs_other': '{count} needs',
+  'home.walk_taken': '{name} is out walking: only one companion goes at a time.',
 };
