@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   contestBody,
   contestKind,
+  petQuery,
   voteBody,
   type ContestBody,
   type VoteBody,
@@ -15,20 +16,28 @@ export class ContestsController {
   constructor(private readonly contests: ContestsService) {}
 
   @Get()
-  overview(@CurrentSession() session: Session) {
-    return this.contests.overview(session.playerId);
+  overview(@CurrentSession() session: Session, @Query('pet', { schema: petQuery }) petId?: string) {
+    return this.contests.overview(session.playerId, petId);
   }
 
   @Post('enter')
   @HttpCode(200)
-  enter(@CurrentSession() session: Session, @Body({ schema: contestBody }) body: ContestBody) {
-    return this.contests.enter(session.playerId, body.kind);
+  enter(
+    @CurrentSession() session: Session,
+    @Body({ schema: contestBody }) body: ContestBody,
+    @Query('pet', { schema: petQuery }) petId?: string,
+  ) {
+    return this.contests.enter(session.playerId, body.kind, petId);
   }
 
   @Post('vote')
   @HttpCode(200)
-  vote(@CurrentSession() session: Session, @Body({ schema: voteBody }) body: VoteBody) {
-    return this.contests.vote(session.playerId, body.playerId);
+  vote(
+    @CurrentSession() session: Session,
+    @Body({ schema: voteBody }) body: VoteBody,
+    @Query('pet', { schema: petQuery }) petId?: string,
+  ) {
+    return this.contests.vote(session.playerId, body.playerId, petId);
   }
 
   @Post(':kind/claim')

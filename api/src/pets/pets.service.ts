@@ -4,6 +4,12 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   actionCoinCost,
   applyAction,
+  assertCanOpenSecondPlace,
+  assertDistinctName,
+  assertHelperFree,
+  companionPlaces,
+  freePlace,
+  hasRaisedAnAdult,
   consultationBill,
   createPet,
   heirloomOf,
@@ -30,7 +36,7 @@ import type {
   Notice,
   OwnerActionBody,
 } from '@2tamago/core/contracts';
-import { and, asc, desc, eq, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, type SQL } from 'drizzle-orm';
 import { AnnouncementService } from '../announcements/announcement.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { Clock, weekOf } from '../common/clock.js';
@@ -97,12 +103,18 @@ export class PetsService {
 
   async me(playerId: string, isAdmin: boolean): Promise<MeResponse> {
     await this.players.claimDailyBonus(playerId, this.rules);
-    const pet = await this.sync(ownPet(playerId));
+    const pets = (await this.latestByPlace(playerId)).map((pet) =>
+      toPetDto(pet.row, pet.ownerName),
+    );
     const player = await this.players.get(this.db, playerId);
+    const inventory = await this.players.inventory(this.db, playerId);
     return {
       player: this.players.toDto(player, isAdmin),
-      pet: pet ? toPetDto(pet.row, pet.ownerName) : null,
-      inventory: await this.players.inventory(this.db, playerId),
+      pet: pets[0] ?? null,
+      pets,
+      places: companionPlaces(inventory, this.rules),
+      secondPlaceUnlocked: hasRaisedAnAdult(await this.everyState(playerId)),
+      inventory,
       room: await this.players.room(this.db, playerId),
       heirloom: player.heirloom,
       heirlooms: await this.heirlooms(this.db, playerId),
@@ -110,28 +122,69 @@ export class PetsService {
     };
   }
 
+  /** The latest pet of each of the player's places, brought up to date, first place first. */
+  private async latestByPlace(playerId: string) {
+    const rows = await this.db
+      .selectDistinctOn([pets.slot], { id: pets.id })
+      .from(pets)
+      .where(ownPet(playerId))
+      .orderBy(asc(pets.slot), desc(pets.createdAt));
+    const found = [];
+    for (const { id } of rows) found.push((await this.sync(eq(pets.id, id)))!);
+    return found;
+  }
+
+  /** The living companions of the player, brought up to date, first place first. */
+  async living(playerId: string) {
+    return (await this.latestByPlace(playerId)).filter((pet) => pet.row.status === 'alive');
+  }
+
+  /** Every pet the player ever had, as it is now. */
+  private async everyState(playerId: string): Promise<PetState[]> {
+    const rows = await this.db.select({ state: pets.state }).from(pets).where(ownPet(playerId));
+    return rows.map(({ state }) => simulate(state, this.now(), this.rules).state);
+  }
+
+  /** Refuses the second place to who never raised an adult. */
+  async assertCanOpenSecondPlace(playerId: string): Promise<void> {
+    assertCanOpenSecondPlace(await this.everyState(playerId));
+  }
+
   async adopt(playerId: string, body: AdoptBody) {
     await this.nameFilter.assertAllowed(body.name);
+    // A companion that left since the last visit frees its place.
+    await this.living(playerId);
     const now = this.now();
     return this.db.transaction(async (tx) => {
+      // One adoption at a time: two requests cannot both take a place or one heirloom.
+      await this.players.lock(tx, playerId);
       const player = await this.players.get(tx, playerId);
+      const inventory = await this.players.inventory(tx, playerId);
+      const living = await tx
+        .select({ slot: pets.slot, state: pets.state })
+        .from(pets)
+        .where(ownLivingPet(playerId));
+      const slot = freePlace(
+        living.map((pet) => pet.slot),
+        companionPlaces(inventory, this.rules),
+      );
+      if (slot === null) throw alreadyHasPet();
+      assertDistinctName(
+        living.map((pet) => pet.state),
+        body.name,
+      );
       // What a retired companion handed down goes to this egg: the one the player chose, or the
       // latest retirement's, once each.
       const options = await this.heirlooms(tx, playerId);
       const heirloom = this.chooseHeirloom(options, body.heirloomFrom, player.heirloom);
       const state = createPet({ ...body, seed: randomInt(2 ** 32), heirloom, now }, this.rules);
-      installUpgrades(state, await this.players.inventory(tx, playerId));
+      installUpgrades(state, inventory);
       const inserted = await tx
         .insert(pets)
-        .values({ ownerId: playerId, status: state.status, state })
+        .values({ ownerId: playerId, slot, status: state.status, state })
         .onConflictDoNothing()
         .returning();
-      if (inserted.length === 0) {
-        throw new ConflictException({
-          statusCode: 409,
-          code: 'already_has_pet',
-        });
-      }
+      if (inserted.length === 0) throw alreadyHasPet();
       if (player.heirloom) await this.players.setHeirloom(tx, playerId, null);
       if (heirloom?.petId) {
         await tx.insert(interactions).values({
@@ -187,9 +240,9 @@ export class PetsService {
     return chosen;
   }
 
-  async act(playerId: string, action: OwnerActionBody): Promise<ActionResponse> {
+  async act(playerId: string, action: OwnerActionBody, petId?: string): Promise<ActionResponse> {
     const notices: Notice[] = [];
-    const result = await this.mutate(ownPet(playerId), async (state, now, tx, row) => {
+    const result = await this.mutate(ownPet(playerId, petId), async (state, now, tx, row) => {
       // A stay is hosted, and help given, by one of the owner's own retired companions.
       let engineAction: PetAction = action;
       if (action.type === 'startStay' || action.type === 'inviteHelper') {
@@ -200,6 +253,9 @@ export class PetsService {
             and(eq(pets.id, action.host), eq(pets.ownerId, playerId), eq(pets.status, 'retired')),
           );
         if (!host) throw new ConflictException({ statusCode: 409, code: 'invalid_host' });
+        if (action.type === 'inviteHelper') {
+          assertHelperFree(await this.otherCompanions(tx, playerId, row.id), host.id);
+        }
         // A host that retired neglected passes on less (the client does not say it).
         const hostNeglected = !!host.state.retiredNeglected;
         engineAction =
@@ -263,6 +319,19 @@ export class PetsService {
       coins: await this.players.coinsOf(playerId),
       notices,
     };
+  }
+
+  /**
+   * The player's other living companions, for the rules that concern several of them. Locks the
+   * player, so that two requests on two pets cannot both pass the same check.
+   */
+  async otherCompanions(tx: Transaction, playerId: string, petId: string): Promise<PetState[]> {
+    await this.players.lock(tx, playerId);
+    const rows = await tx
+      .select({ state: pets.state })
+      .from(pets)
+      .where(and(ownLivingPet(playerId), ne(pets.id, petId)));
+    return rows.map((row) => row.state);
   }
 
   /** The "sécu": the common pot refunds what it can, the player pays the rest. */
@@ -510,6 +579,10 @@ function missionSignal(
     default:
       return null;
   }
+}
+
+function alreadyHasPet() {
+  return new ConflictException({ statusCode: 409, code: 'already_has_pet' });
 }
 
 function missingItem() {

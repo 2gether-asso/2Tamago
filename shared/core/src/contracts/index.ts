@@ -724,6 +724,12 @@ export interface PushPayload {
 
 export const uuidParam = z.uuid();
 
+/**
+ * `?pet=<id>` on the owner's routes: which of their companions it is about. Without it, the one in
+ * the first place.
+ */
+export const petQuery = z.uuid().optional();
+
 // --------------------------------------------------------------- responses
 
 /** Admin view of the game rules: what the code and environment give, what is overridden, the result. */
@@ -941,7 +947,17 @@ export interface ClientConfig {
 
 export interface MeResponse {
   player: PlayerDto;
+  /** The companion in the first place (the first of `pets`). */
   pet: PetDto | null;
+  /**
+   * The latest companion of each place, first place first: alive, or gone or retired until the
+   * next egg takes its place.
+   */
+  pets: PetDto[];
+  /** How many living companions the player may have. */
+  places: number;
+  /** The player raised an adult: the second place can be bought (see `secondPetEnabled`). */
+  secondPlaceUnlocked: boolean;
   inventory: Inventory;
   /** The player's room, as it shows now. */
   room: Room;
@@ -1059,8 +1075,10 @@ export interface PlayerProfile {
     favorite: boolean;
   };
   stats: PlayerStats;
-  /** Their living companion, brought up to date. */
+  /** Their living companion (the one in the first place), brought up to date. */
   pet: PetDto | null;
+  /** All their living companions, first place first. */
+  pets: PetDto[];
   room: Room;
 }
 
@@ -1256,6 +1274,8 @@ export interface DaycareOverview {
   maxDays: number;
   /** The viewer's own companion, entrusted to someone (or an invitation waiting for an answer). */
   entrusted: DaycareDto | null;
+  /** The same for every companion of the viewer: one open stay or invitation each at most. */
+  entrustedAll: DaycareDto[];
   /** Companions the viewer looks after. */
   caring: DaycareDto[];
   /** Invitations the viewer can accept or decline. */

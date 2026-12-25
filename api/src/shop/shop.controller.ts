@@ -1,10 +1,11 @@
 import { Body, ConflictException, Controller, HttpCode, Inject, Post } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { isForSale, isUnique, isUpgrade, ITEMS } from '@2tamago/core';
+import { isForSale, isUnique, isUpgrade, ITEMS, SECOND_PLACE_ITEM } from '@2tamago/core';
 import { buyBody, type BuyBody, type Inventory } from '@2tamago/core/contracts';
 import { CurrentSession, type Session } from '../auth/session.js';
 import type { Database, Executor } from '../database/database.js';
 import { EventsService } from '../events/events.service.js';
+import { GameRulesService } from '../game/game-rules.service.js';
 import { PetsService } from '../pets/pets.service.js';
 import { PlayersService } from '../players/players.service.js';
 
@@ -15,6 +16,7 @@ export class ShopController {
     @Inject(PlayersService) private readonly players: PlayersService,
     private readonly events: EventsService,
     private readonly pets: PetsService,
+    private readonly gameRules: GameRulesService,
   ) {}
 
   @Post('buy')
@@ -25,6 +27,9 @@ export class ShopController {
   ): Promise<{ coins: number; inventory: Inventory }> {
     // Some items can only be found on walks.
     if (!isForSale(body.item)) {
+      throw new ConflictException({ statusCode: 409, code: 'not_for_sale' });
+    }
+    if (body.item === SECOND_PLACE_ITEM && !this.gameRules.current.secondPetEnabled) {
       throw new ConflictException({ statusCode: 409, code: 'not_for_sale' });
     }
     // An accessory or a decoration is kept once: no second one, not even in a bundle.
@@ -38,6 +43,9 @@ export class ShopController {
     };
     // Said before the price: someone short of coins still learns they own it.
     await ensureNotOwned(this.db);
+    if (body.item === SECOND_PLACE_ITEM) {
+      await this.pets.assertCanOpenSecondPlace(session.playerId);
+    }
     // The discount of an event applies to each item, then to the quantity.
     const price = (await this.events.price(ITEMS[body.item].price)) * body.quantity;
     const bought = await this.db.transaction(async (tx) => {

@@ -43,9 +43,9 @@ export class WorkService {
     return this.gameRules.current;
   }
 
-  async status(playerId: string): Promise<WorkStatus> {
+  async status(playerId: string, petId?: string): Promise<WorkStatus> {
     const player = await this.players.get(this.db, playerId);
-    const found = await this.pets.sync(ownLivingPet(playerId));
+    const found = await this.pets.sync(ownLivingPet(playerId, petId));
     const ability = found ? petAbility(found.row.state) : 0;
     const base = WORK.petBaseMin + ability * (WORK.petBaseMax - WORK.petBaseMin);
     return {
@@ -73,9 +73,9 @@ export class WorkService {
   }
 
   /** The companion works: tired by it, paid by its ability and a seeded luck. */
-  async workPet(playerId: string): Promise<PetWorkResponse> {
+  async workPet(playerId: string, petId?: string): Promise<PetWorkResponse> {
     const seed = randomInt(2 ** 32);
-    const result = await this.pets.mutate(ownLivingPet(playerId), async (state, now, tx) => {
+    const result = await this.pets.mutate(ownLivingPet(playerId, petId), async (state, now, tx) => {
       const change = applyAction(state, { type: 'work' }, now, this.rules);
       await this.startJob(tx, playerId, 'lastPetWorkAt', WORK.petCooldownHours);
       // Paid for what it was before the job tired it.
@@ -87,7 +87,7 @@ export class WorkService {
     return {
       earned: result.extra ?? 0,
       coins: await this.players.coinsOf(playerId),
-      status: await this.status(playerId),
+      status: await this.status(playerId, petId),
       pet: toPetDto(result.row, result.ownerName),
       events: result.events,
     };
