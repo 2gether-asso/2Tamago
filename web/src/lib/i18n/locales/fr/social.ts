@@ -161,6 +161,9 @@ export const social = {
 
   'journal.title': 'Journal',
   'journal.empty': 'Rien pour l’instant.',
+  'journal.pot_balance_one': 'Pot commun : {count} pièce.',
+  'journal.pot_balance_other': 'Pot commun : {count} pièces.',
+  'journal.pot_hint': 'La taxe sur la fortune l’alimente.',
 
   'visit.owner': 'Compagnon de {owner} · {stage}',
   'visit.caressed': 'Déjà caressé aujourd’hui 💞',

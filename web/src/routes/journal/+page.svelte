@@ -8,12 +8,24 @@
     return list;
   });
 
+  /** The balance is a plus: the journal shows without it if it cannot be read. */
+  const pot = api.pot().catch(() => null);
+
   let format = $derived(
     new Intl.DateTimeFormat(intlTag(), { dateStyle: 'short', timeStyle: 'short' }),
   );
 </script>
 
 <h1>{t('journal.title')}</h1>
+
+{#await pot then common}
+  {#if common}
+    <section class="card">
+      <strong>{t('journal.pot_balance', { count: common.balance })}</strong>
+      <p class="muted">{t('journal.pot_hint')}</p>
+    </section>
+  {/if}
+{/await}
 
 {#await entries}
   <p class="muted">{t('common.loading')}</p>
