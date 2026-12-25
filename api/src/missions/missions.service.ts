@@ -7,15 +7,17 @@ import {
   MISSION_REWARD,
   MISSIONS,
   missionPresent,
+  mostGrownStage,
   pickMissions,
   replaceSocialMissions,
   type MissionSignal,
   type Stage,
 } from '@2tamago/core';
 import type { DailyMissionsDto, MissionsClaimResponse, Notice } from '@2tamago/core/contracts';
-import { and, desc, eq, isNull, ne } from 'drizzle-orm';
+import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { Database, Executor } from '../database/database.js';
 import { dailyMissions, pets } from '../database/schema.js';
+import { ownLivingPet } from '../pets/own-pet.js';
 import { PlayersService } from '../players/players.service.js';
 
 type MissionsRow = typeof dailyMissions.$inferSelect;
@@ -108,13 +110,7 @@ export class MissionsService {
     };
     const found = await find();
     if (found) return this.withoutStuckSocial(executor, found);
-    const [pet] = await executor
-      .select({ state: pets.state })
-      .from(pets)
-      .where(eq(pets.ownerId, playerId))
-      .orderBy(desc(pets.createdAt))
-      .limit(1);
-    const stage: Stage = pet?.state.status === 'alive' ? pet.state.stage : 'baby';
+    const stage = await this.stageOf(executor, playerId);
     const social = await this.hasSomeoneToVisit(executor, playerId);
     const missions = pickMissions(`${playerId}:${day}`, stage, social).map((id) => ({
       id,
@@ -122,6 +118,15 @@ export class MissionsService {
     }));
     await executor.insert(dailyMissions).values({ playerId, day, missions }).onConflictDoNothing();
     return (await find())!;
+  }
+
+  /** The stage the day's missions are picked for: the most grown companion's. */
+  private async stageOf(executor: Executor, playerId: string): Promise<Stage> {
+    const rows = await executor
+      .select({ state: pets.state })
+      .from(pets)
+      .where(ownLivingPet(playerId));
+    return mostGrownStage(rows.map((row) => row.state));
   }
 
   /** Whether another player has a living pet to visit or give to. */
@@ -145,13 +150,7 @@ export class MissionsService {
     });
     if (!stuck || row.claimedAt !== null) return row;
     if (await this.hasSomeoneToVisit(executor, row.playerId)) return row;
-    const [pet] = await executor
-      .select({ state: pets.state })
-      .from(pets)
-      .where(eq(pets.ownerId, row.playerId))
-      .orderBy(desc(pets.createdAt))
-      .limit(1);
-    const stage: Stage = pet?.state.status === 'alive' ? pet.state.stage : 'baby';
+    const stage = await this.stageOf(executor, row.playerId);
     const missions = replaceSocialMissions(row.missions, `${row.playerId}:${row.day}`, stage);
     const [updated] = await executor
       .update(dailyMissions)

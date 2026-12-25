@@ -50,7 +50,7 @@ export class AdminStatsService {
             coins: players.coins,
           })
           .from(players),
-        this.db.select({ state: pets.state }).from(pets),
+        this.db.select({ state: pets.state, ownerId: pets.ownerId }).from(pets),
         this.db
           .select({
             itemId: inventory.itemId,
@@ -82,6 +82,7 @@ export class AdminStatsService {
       pets: petRows.map(({ state }) =>
         state.status === 'alive' ? simulate(state, now, rules).state : state,
       ),
+      petOwners: petRows.map((row) => row.ownerId),
       inventory: inventoryRows,
       // Chats and heirlooms are neither caresses nor gifts.
       interactions: interactionRows.flatMap((row) =>

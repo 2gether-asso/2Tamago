@@ -22,6 +22,7 @@ function input(overrides: Partial<StatsInput> = {}): StatsInput {
     timezone: 'UTC',
     players: [],
     pets: [],
+    petOwners: (overrides.pets ?? []).map((_, index) => `player-${index}`),
     inventory: [],
     interactions: [],
     walks: [],
@@ -78,12 +79,14 @@ describe('buildAdminStats', () => {
           pet({ status: 'gone', endedAt: T0 + 2 * DAY, form: 'rascal' }),
           pet({ status: 'retired', endedAt: T0 + 5 * DAY, form: 'gentle' }),
         ],
+        // The egg and the child share an owner.
+        petOwners: ['ann', 'ann', 'bob', 'cat', 'dan'],
       }),
     );
     expect(stats.pets).toMatchObject({ total: 5, hatched: 4, alive: 2, retired: 1, departed: 1 });
     expect(stats.pets.byStage).toMatchObject({ child: 1, adult: 1 });
     expect(stats.pets.byForm).toEqual({ radiant: 1, gentle: 1, rascal: 2 });
-    expect(stats.players.withLivingPet).toBe(3); // the egg is alive too
+    expect(stats.players.withLivingPet).toBe(2); // players, not pets
   });
 
   it('compares temperaments: departure rate, lifespan and mistakes per day', () => {

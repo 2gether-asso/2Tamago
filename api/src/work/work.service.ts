@@ -14,8 +14,9 @@ import type { PetWorkResponse, WorkResponse, WorkStatus } from '@2tamago/core/co
 import { and, eq, isNull, lte, or } from 'drizzle-orm';
 import { Clock } from '../common/clock.js';
 import type { Database, Executor } from '../database/database.js';
-import { pets, players } from '../database/schema.js';
+import { players } from '../database/schema.js';
 import { GameRulesService } from '../game/game-rules.service.js';
+import { ownLivingPet } from '../pets/own-pet.js';
 import { toPetDto } from '../pets/pet-mapper.js';
 import { PetsService } from '../pets/pets.service.js';
 import { MissionsService } from '../missions/missions.service.js';
@@ -44,7 +45,7 @@ export class WorkService {
 
   async status(playerId: string): Promise<WorkStatus> {
     const player = await this.players.get(this.db, playerId);
-    const found = await this.pets.sync(and(eq(pets.ownerId, playerId), eq(pets.status, 'alive'))!);
+    const found = await this.pets.sync(ownLivingPet(playerId));
     const ability = found ? petAbility(found.row.state) : 0;
     const base = WORK.petBaseMin + ability * (WORK.petBaseMax - WORK.petBaseMin);
     return {
@@ -74,18 +75,15 @@ export class WorkService {
   /** The companion works: tired by it, paid by its ability and a seeded luck. */
   async workPet(playerId: string): Promise<PetWorkResponse> {
     const seed = randomInt(2 ** 32);
-    const result = await this.pets.mutate(
-      and(eq(pets.ownerId, playerId), eq(pets.status, 'alive'))!,
-      async (state, now, tx) => {
-        const change = applyAction(state, { type: 'work' }, now, this.rules);
-        await this.startJob(tx, playerId, 'lastPetWorkAt', WORK.petCooldownHours);
-        // Paid for what it was before the job tired it.
-        const earned = petWage(simulate(state, now, this.rules).state, seed);
-        await this.players.addCoins(tx, playerId, earned);
-        await this.missions.record(tx, playerId, 'pet_work');
-        return { ...change, extra: earned };
-      },
-    );
+    const result = await this.pets.mutate(ownLivingPet(playerId), async (state, now, tx) => {
+      const change = applyAction(state, { type: 'work' }, now, this.rules);
+      await this.startJob(tx, playerId, 'lastPetWorkAt', WORK.petCooldownHours);
+      // Paid for what it was before the job tired it.
+      const earned = petWage(simulate(state, now, this.rules).state, seed);
+      await this.players.addCoins(tx, playerId, earned);
+      await this.missions.record(tx, playerId, 'pet_work');
+      return { ...change, extra: earned };
+    });
     return {
       earned: result.extra ?? 0,
       coins: await this.players.coinsOf(playerId),

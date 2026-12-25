@@ -58,6 +58,8 @@ export const pets = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
+    /** Which of its owner's places the pet lives in, from 1 (see `MAX_COMPANIONS`). */
+    slot: integer().notNull().default(1),
     /** Copy of `state.status`, for queries. */
     status: text().$type<PetState['status']>().notNull(),
     /** The whole engine state, see `@2tamago/core`. */
@@ -66,9 +68,9 @@ export const pets = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    // One living pet per player at a time.
-    uniqueIndex('pets_one_alive_per_owner')
-      .on(t.ownerId)
+    // One living pet per place of a player at a time.
+    uniqueIndex('pets_one_alive_per_slot')
+      .on(t.ownerId, t.slot)
       .where(sql`${t.status} = 'alive'`),
     index('pets_status_updated_idx').on(t.status, t.updatedAt),
   ],
@@ -248,7 +250,8 @@ export const pushSubscriptions = pgTable(
 
 /**
  * Alerts already notified and still going on: a row exists from the push until the alert ends,
- * so a pet that stays hungry is announced once, not at every check.
+ * so a pet that stays hungry is announced once, not at every check. One set per pet: each of a
+ * player's companions has its own alerts.
  */
 export const pushAlerts = pgTable(
   'push_alerts',
@@ -256,10 +259,13 @@ export const pushAlerts = pgTable(
     playerId: uuid('player_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
+    petId: uuid('pet_id')
+      .notNull()
+      .references(() => pets.id, { onDelete: 'cascade' }),
     kind: text().$type<PushKind>().notNull(),
     sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.playerId, t.kind] })],
+  (t) => [primaryKey({ columns: [t.playerId, t.petId, t.kind] })],
 );
 
 /**

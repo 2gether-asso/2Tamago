@@ -61,54 +61,53 @@ export class PushNotifier implements OnModuleInit, OnModuleDestroy {
     const rules = this.gameRules.current;
     const subscribed = this.db.select({ id: pushSubscriptions.playerId }).from(pushSubscriptions);
     const rows = await this.db
-      .select({ ownerId: pets.ownerId, state: pets.state })
+      .select({ petId: pets.id, ownerId: pets.ownerId, state: pets.state })
       .from(pets)
       .where(and(eq(pets.status, 'alive'), inArray(pets.ownerId, subscribed)));
 
     // An alert that ended, or whose pet is gone, may start again later.
-    const owners = rows.map((row) => row.ownerId);
+    const petIds = rows.map((row) => row.petId);
     await this.db
       .delete(pushAlerts)
-      .where(owners.length > 0 ? notInArray(pushAlerts.playerId, owners) : sql`true`);
+      .where(petIds.length > 0 ? notInArray(pushAlerts.petId, petIds) : sql`true`);
 
-    for (const { ownerId, state } of rows) {
+    for (const { petId, ownerId, state } of rows) {
       try {
         const current = simulate(state, now, rules).state;
-        await this.notifyPlayer(ownerId, current.name, pushKindsOf(current, now, rules));
+        const pet = { id: petId, name: current.name };
+        await this.notifyPlayer(ownerId, pet, pushKindsOf(current, now, rules));
       } catch (error) {
         this.logger.warn(`Push for a player failed: ${(error as Error).message}`);
       }
     }
   }
 
-  private async notifyPlayer(playerId: string, petName: string, active: PushKind[]): Promise<void> {
-    const known = await this.db
-      .select({ kind: pushAlerts.kind })
-      .from(pushAlerts)
-      .where(eq(pushAlerts.playerId, playerId));
+  private async notifyPlayer(
+    playerId: string,
+    pet: { id: string; name: string },
+    active: PushKind[],
+  ): Promise<void> {
+    const about = and(eq(pushAlerts.playerId, playerId), eq(pushAlerts.petId, pet.id))!;
+    const known = await this.db.select({ kind: pushAlerts.kind }).from(pushAlerts).where(about);
     const knownKinds = known.map((row) => row.kind);
 
     const ended = knownKinds.filter((kind) => !active.includes(kind));
     if (ended.length > 0) {
-      await this.db
-        .delete(pushAlerts)
-        .where(and(eq(pushAlerts.playerId, playerId), inArray(pushAlerts.kind, ended)));
+      await this.db.delete(pushAlerts).where(and(about, inArray(pushAlerts.kind, ended)));
     }
 
     for (const kind of active.filter((kind) => !knownKinds.includes(kind))) {
       // Claiming the row first: with several API instances, only one of them sends.
       const claimed = await this.db
         .insert(pushAlerts)
-        .values({ playerId, kind })
+        .values({ playerId, petId: pet.id, kind })
         .onConflictDoNothing()
         .returning({ kind: pushAlerts.kind });
       if (claimed.length === 0) continue;
-      const delivered = await this.push.notify(playerId, kind, petName);
+      const delivered = await this.push.notify(playerId, kind, pet.name);
       // Nobody got it (push service down, browser gone): try again at the next check.
       if (delivered === 0) {
-        await this.db
-          .delete(pushAlerts)
-          .where(and(eq(pushAlerts.playerId, playerId), eq(pushAlerts.kind, kind)));
+        await this.db.delete(pushAlerts).where(and(about, eq(pushAlerts.kind, kind)));
       }
     }
   }

@@ -13,12 +13,13 @@ import type {
   DaycareOverview,
   Notice,
 } from '@2tamago/core/contracts';
-import { aliasedTable, and, count, eq, gt, inArray, lte, ne, or, type SQL } from 'drizzle-orm';
+import { aliasedTable, and, asc, count, eq, gt, inArray, lte, ne, or, type SQL } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { Clock } from '../common/clock.js';
 import type { Database, Executor } from '../database/database.js';
 import { daycares, pets, players } from '../database/schema.js';
 import { GameRulesService } from '../game/game-rules.service.js';
+import { ownLivingPet } from '../pets/own-pet.js';
 import { toPetDto } from '../pets/pet-mapper.js';
 import { PetsService } from '../pets/pets.service.js';
 import { PlayersService } from '../players/players.service.js';
@@ -89,7 +90,9 @@ export class DaycareService {
     const [pet] = await this.db
       .select()
       .from(pets)
-      .where(and(eq(pets.ownerId, ownerId), eq(pets.status, 'alive')));
+      .where(ownLivingPet(ownerId))
+      .orderBy(asc(pets.slot))
+      .limit(1);
     if (!pet) throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
     // On vacation it needs nothing: no point in a caretaker.
     if (pet.state.vacationSince != null) {

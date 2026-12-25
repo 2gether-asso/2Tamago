@@ -1,6 +1,7 @@
 export * from './engine/types.js';
 export * from './engine/rules.js';
 export * from './engine/catalog.js';
+export * from './engine/companions.js';
 export * from './engine/errors.js';
 export {
   simulate,

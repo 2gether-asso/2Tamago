@@ -1,10 +1,11 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { PushKind, PushPayload, PushSubscriptionBody } from '@2tamago/core/contracts';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { AppConfig } from '../config/app-config.js';
 import type { Database } from '../database/database.js';
 import { pets, pushSubscriptions } from '../database/schema.js';
+import { ownLivingPet } from '../pets/own-pet.js';
 import { PushSender } from './push-sender.js';
 
 /** The browsers that receive a player's notifications. */
@@ -77,7 +78,9 @@ export class PushService {
     const [pet] = await this.db
       .select({ state: pets.state })
       .from(pets)
-      .where(and(eq(pets.ownerId, playerId), eq(pets.status, 'alive')));
+      .where(ownLivingPet(playerId))
+      .orderBy(asc(pets.slot))
+      .limit(1);
     return this.notify(playerId, 'test', pet?.state.name ?? '');
   }
 

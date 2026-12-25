@@ -16,6 +16,8 @@ export interface StatsInput {
   timezone: string;
   players: { createdAt: number; lastSeenAt: number; coins: number }[];
   pets: PetState[];
+  /** Who owns each pet of `pets`, in the same order: a player may have several. */
+  petOwners: string[];
   inventory: { itemId: string; quantity: number }[];
   interactions: { createdAt: number; kind: 'caress' | 'gift' }[];
   walks: { startedAt: number }[];
@@ -104,7 +106,8 @@ export function buildAdminStats(input: StatsInput): AdminStats {
       newLast7Days: input.players.filter((p) => now - p.createdAt < 7 * DAY_MS).length,
       activeToday: input.players.filter((p) => now - p.lastSeenAt < DAY_MS).length,
       activeLast7Days: input.players.filter((p) => now - p.lastSeenAt < 7 * DAY_MS).length,
-      withLivingPet: pets.filter((pet) => pet.status === 'alive').length,
+      withLivingPet: new Set(input.petOwners.filter((_, index) => pets[index]!.status === 'alive'))
+        .size,
     },
     pets: {
       total: pets.length,

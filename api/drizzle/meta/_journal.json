@@ -176,6 +176,13 @@
       "when": 1798207263610,
       "tag": "0024_omniscient_ezekiel",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798215352823,
+      "tag": "0025_normal_onslaught",
+      "breakpoints": true
     }
   ]
 }
