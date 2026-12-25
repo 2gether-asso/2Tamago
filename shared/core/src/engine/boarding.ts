@@ -1,7 +1,7 @@
 import type { GameRules } from './rules.js';
 import { gameHours } from './rules.js';
 import { hashSeed, prng } from './traits.js';
-import { STAGES, type PetEvent, type PetState } from './types.js';
+import type { PetEvent, PetState } from './types.js';
 import { DEFAULT_ZONE, rollFinds, WALK_ZONE_IDS, WALK_ZONES, zoneOpenTo } from './zones.js';
 
 /**
