@@ -25,7 +25,6 @@
     weatherAt,
     zoneOpenTo,
     isDefiant,
-    isNeglected,
     needsDisciplineHelp,
     trickLevel,
     type ItemId,
@@ -627,6 +626,14 @@
 
         <DaycareOwner petName={pet.name} />
       {:else if activeTab === 'walk'}
+        {#if walkToCollect}
+          <section class="card">
+            <h3>{t('home.zones')}</h3>
+            <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
+              {t('action.collect_walk')}
+            </button>
+          </section>
+        {/if}
         {#if pet.stage !== 'baby' && !pet.outing && game.rules}
           {@const rules = game.rules}
           <section class="card">
@@ -697,29 +704,6 @@
                   {t(EFFORT_TEXTS[intensity].label)}
                 </button>
               {/each}
-              {#if walkToCollect}
-                <button class="primary" disabled={game.busy} onclick={returnFromWalk}>
-                  {t('action.collect_walk')}
-                </button>
-              {/if}
-              {#if pet.stage === 'elder'}
-                <button
-                  disabled={game.busy}
-                  onclick={() =>
-                    confirm(
-                      t(
-                        game.rules && isNeglected(pet, game.rules)
-                          ? 'home.retire_neglected'
-                          : 'home.retire_confirm',
-                        {
-                          name: pet.name,
-                        },
-                      ),
-                    ) && game.act({ type: 'retire' })}
-                >
-                  {t('action.retire')}
-                </button>
-              {/if}
             </div>
             {#if awake && pet.stats.energy < TIRED_ENERGY}
               <p class="muted">{t('home.train_no_energy', { name: pet.name })}</p>

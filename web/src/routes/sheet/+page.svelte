@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { characterSheet } from '@2tamago/core';
+  import { characterSheet, isNeglected } from '@2tamago/core';
+  import { goto } from '$app/navigation';
   import AdminInspect from '#lib/components/AdminInspect.svelte';
   import SheetHistory from '#lib/components/SheetHistory.svelte';
   import SheetStats from '#lib/components/SheetStats.svelte';
@@ -11,6 +12,15 @@
   let pet = $derived(game.pet);
   let hatched = $derived(pet !== null && pet.stage !== 'egg');
   let sheet = $derived(pet && hatched ? characterSheet(pet) : null);
+
+  async function retire() {
+    if (!pet) return;
+    const neglected = game.rules && isNeglected(pet, game.rules);
+    const key = neglected ? 'home.retire_neglected' : 'home.retire_confirm';
+    if (!confirm(t(key, { name: pet.name }))) return;
+    // The farewell and the next egg are on the home page.
+    if (await game.act({ type: 'retire' })) await goto('/');
+  }
 </script>
 
 {#if !pet}
@@ -64,6 +74,16 @@
       <SheetHistory {sheet} name={pet.name} limit={5} />
       <p><a href="/walks">{t('rpg.walks.open')}</a></p>
     </section>
+
+    {#if pet.status === 'alive' && pet.stage === 'elder'}
+      <section class="card">
+        <h2>{t('rpg.retirement')}</h2>
+        <p class="muted">{t('rpg.retirement_hint', { name: pet.name })}</p>
+        <button disabled={game.busy || pet.vacationSince != null} onclick={retire}>
+          {t('action.retire')}
+        </button>
+      </section>
+    {/if}
 
     {#if game.player?.isAdmin}
       <AdminInspect {pet} />
