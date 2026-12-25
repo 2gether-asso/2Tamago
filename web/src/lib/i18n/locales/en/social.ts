@@ -112,7 +112,7 @@ export const social: Record<keyof typeof fr, string> = {
   'contest.ends': 'The contests start over on {date}.',
   'contest.tricks.title': '🎓 Tricks contest',
   'contest.tricks.hint':
-    'The score is what your companion has learned (0 to 400) when you enter it. Train it first, then update your score whenever you like until Sunday. On equal scores, behaviour decides in steps; on the same step, whoever entered first stays ahead.',
+    'The score is what your companion has learned (100%: all 4 tricks mastered) when you enter it. Train it first, then update your score whenever you like until Sunday. On equal scores, behaviour decides in steps; on the same step, whoever entered first stays ahead.',
   'contest.beauty.title': '✨ Beauty contest',
   'contest.beauty.hint':
     'The community votes: one vote a week, for someone else’s companion, and you can change your mind. A nice accessory can help!',
@@ -121,9 +121,8 @@ export const social: Record<keyof typeof fr, string> = {
   'contest.enter_beauty': 'Enter {name}',
   'contest.entered': '✔ Entered',
   'contest.empty': 'Nobody has entered yet.',
-  'contest.points_one': '{count} point',
-  'contest.points_other': '{count} points',
-  'contest.manners': 'Behaviour: {count}',
+  'contest.tricks_score': 'Tricks: {percent}',
+  'contest.manners': 'Behaviour: {percent}',
   'contest.votes_one': '{count} vote',
   'contest.votes_other': '{count} votes',
   'contest.vote': '🤍 Vote',

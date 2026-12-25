@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { CONTEST_KINDS, type ContestKind } from '@2tamago/core';
+  import { CONTEST_KINDS, MANNERS_MAX, TRICK_SCORE_MAX, type ContestKind } from '@2tamago/core';
   import type { ContestEntryDto, ContestsOverview } from '@2tamago/core/contracts';
   import PetSprite from '#lib/components/PetSprite.svelte';
   import { api } from '#lib/api.ts';
+  import { scorePercent } from '#lib/contest-score.ts';
   import { game } from '#lib/game.svelte.ts';
   import { intlTag, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
   import { toasts } from '#lib/toasts.svelte.ts';
@@ -22,8 +23,12 @@
   let day = $derived(new Intl.DateTimeFormat(intlTag(), { dateStyle: 'full' }));
   const MEDALS = ['🥇', '🥈', '🥉'];
   const medal = (rank: number) => MEDALS[rank - 1] ?? `#${rank}`;
+  let percent = $derived(new Intl.NumberFormat(intlTag(), { style: 'percent' }));
+  const share = (value: number, max: number) => percent.format(scorePercent(value, max) / 100);
   const score = (kind: ContestKind, entry: ContestEntryDto) =>
-    t(kind === 'tricks' ? 'contest.points' : 'contest.votes', { count: entry.score });
+    kind === 'tricks'
+      ? t('contest.tricks_score', { percent: share(entry.score, TRICK_SCORE_MAX) })
+      : t('contest.votes', { count: entry.score });
 
   async function act(task: () => Promise<unknown>, done?: string) {
     if (busy) return;
@@ -77,7 +82,9 @@
     <span class="score">
       {score(kind, entry)}
       {#if kind === 'tricks'}
-        <small class="muted">{t('contest.manners', { count: entry.tiebreak })}</small>
+        <small class="muted">
+          {t('contest.manners', { percent: share(entry.tiebreak, MANNERS_MAX) })}
+        </small>
       {/if}
     </span>
     {#if current && kind === 'tricks' && game.player?.isAdmin}
