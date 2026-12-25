@@ -164,6 +164,8 @@ Chaque maladie a une cause (celle qui pèse le plus au moment de tomber malade, 
 
 ## Retraite d'un compagnon négligé
 
+La retraite se demande sur la **fiche** du compagnon (`/sheet`, carte « Retraite », réservée aux anciens), avec confirmation ; elle n’est plus dans le panneau Dressage de l’accueil, qui ne sert qu’au dressage (ticket #242). Le bouton pour récupérer une promenade reste sous le nom du compagnon et dans le panneau Promenade.
+
 Ticket #206. Un compagnon est **figé tel quel** à sa retraite. Il est « négligé » à ce moment s'il est malade, si un besoin est resté sans réponse au-delà du délai de grâce, ou si sa satiété, son bonheur, sa propreté ou sa santé est sous 40 (`retireWellbeingMin`) : `isNeglected()` (`shared/core/src/engine/retirement.ts`). Le site web le sait avant de confirmer et affiche alors un avertissement plus ferme (`home.retire_neglected`).
 
 - **Malus** (`applyRetirement()`, `retireNeglectFactor`, 0,5 par défaut) : bonheur, santé, discipline, lien et longévité sont multipliés par ce facteur, et la maladie est effacée : il n'est pas éternellement malade, il garde seulement ces points en moins. L'état `retiredNeglected` le mémorise.
