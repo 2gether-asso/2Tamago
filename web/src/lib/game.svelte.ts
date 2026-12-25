@@ -1,6 +1,7 @@
 import {
   alertsOf,
   EMPTY_ROOM,
+  isUpgrade,
   moodOf,
   simulate,
   type GameRules,
@@ -147,6 +148,8 @@ class Game {
       this.inventory = result.inventory;
       toasts.push('Merci pour ton achat !');
     });
+    // The companion uses an upgrade at once: fetch it again.
+    if (isUpgrade(item)) await this.refresh();
   }
 
   /** Applies a response that carries a pet (owner actions, walks). */

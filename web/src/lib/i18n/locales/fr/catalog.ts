@@ -32,6 +32,8 @@ export const catalog = {
   'item.overalls': 'Salopette',
   'item.cape': 'Cape',
   'item.kimono': 'Kimono',
+  'item.bigger_bowl': 'Grande gamelle',
+  'item.bigger_bowl_hint': 'La gamelle contient {count} rations.',
   'item.wall_stars': 'Papier peint étoilé',
   'item.wall_meadow': 'Papier peint prairie',
   'item.wall_sea': 'Papier peint océan',

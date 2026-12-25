@@ -26,6 +26,7 @@
     zoneOpenTo,
     isDefiant,
     needsDisciplineHelp,
+    bowlCapacityOf,
     trickLevel,
     type ItemId,
     type Illness,
@@ -153,7 +154,7 @@
   );
   let canReconcile = $derived(game.rules && pet ? reconcileReady(pet, now, game.rules) : false);
   let defiant = $derived(game.rules && pet ? isDefiant(pet, game.rules) : false);
-  let bowlMax = $derived(game.rules?.bowlCapacity ?? 2);
+  let bowlMax = $derived(game.rules && pet ? bowlCapacityOf(pet, game.rules) : 2);
   let snacks = $derived(
     (Object.entries(game.inventory) as [ItemId, number][]).filter(
       ([id, n]) => n > 0 && isSnack(id),

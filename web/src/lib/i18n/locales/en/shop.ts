@@ -31,5 +31,7 @@ export const shop: Record<keyof typeof fr, string> = {
   'shop.accessories': 'Accessories',
   'shop.clothes': 'Clothes',
   'shop.decor': 'Room decoration',
+  'shop.upgrades': 'Equipment',
+  'shop.upgrades_hint': 'Bought once, they serve all your companions.',
   'shop.owned': 'Already yours ✔',
 };

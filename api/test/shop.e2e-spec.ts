@@ -81,4 +81,31 @@ describe('Shop (e2e)', () => {
     expect(bag.inventory).toEqual({ lamp: 1 });
     expect(bag.player.coins).toBe(before - 70);
   });
+
+  it('sells an upgrade once and puts it to work on the companion, and on the next egg', async () => {
+    const root = await signIn('Root');
+    await root
+      .post('/api/admin/codes')
+      .send({ code: 'UPGRADE-FUNDS', coins: 1000, maxUses: 5 })
+      .expect(201);
+    const fund = async (agent: Agent) =>
+      agent.post('/api/codes/redeem').send({ code: 'UPGRADE-FUNDS' }).expect(200);
+    const adopt = (agent: Agent) =>
+      agent.post('/api/pet').send({ name: 'Pompon', species: 'mochi', color: 42 }).expect(201);
+
+    // Bought with a companion: it has it at once.
+    const alice = await signIn('Alice');
+    await fund(alice);
+    await adopt(alice);
+    await buy(alice, 'bigger_bowl').expect(200);
+    expect((await me(alice)).pet?.state.upgrades).toEqual(['bigger_bowl']);
+    expect((await buy(alice, 'bigger_bowl').expect(409)).body.code).toBe('already_owned');
+
+    // Bought before adopting: the egg comes with it.
+    const bob = await signIn('Bob');
+    await fund(bob);
+    await buy(bob, 'bigger_bowl').expect(200);
+    await adopt(bob);
+    expect((await me(bob)).pet?.state.upgrades).toEqual(['bigger_bowl']);
+  });
 });

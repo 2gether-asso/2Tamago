@@ -71,7 +71,17 @@ export interface DecorItem {
   forSale?: boolean;
 }
 
-export type Item = SnackItem | MealItem | MedicineItem | AccessoryItem | ClothingItem | DecorItem;
+/** Equipment for the home: bought once, it works for good (see `upgrades.ts`). Never traded. */
+export interface UpgradeItem {
+  kind: 'upgrade';
+  id: string;
+  price: number;
+  /** `false`: only found on walks, never sold. */
+  forSale?: boolean;
+}
+
+export type Item =
+  SnackItem | MealItem | MedicineItem | AccessoryItem | ClothingItem | DecorItem | UpgradeItem;
 
 export const ITEMS = {
   cookie: {
@@ -219,6 +229,8 @@ export const ITEMS = {
   lamp: { kind: 'decor', id: 'lamp', price: 70, slot: 'prop' },
   cushion: { kind: 'decor', id: 'cushion', price: 50, slot: 'prop' },
   fishbowl: { kind: 'decor', id: 'fishbowl', price: 120, slot: 'prop' },
+  // Upgrades.
+  bigger_bowl: { kind: 'upgrade', id: 'bigger_bowl', price: 200 },
 } as const satisfies Record<string, Item>;
 
 export type ItemId = keyof typeof ITEMS;
@@ -236,6 +248,10 @@ export type DecorId = { [K in ItemId]: (typeof ITEMS)[K] extends DecorItem ? K :
 export type MealId = { [K in ItemId]: (typeof ITEMS)[K] extends MealItem ? K : never }[ItemId];
 export type MedicineId = {
   [K in ItemId]: (typeof ITEMS)[K] extends MedicineItem ? K : never;
+}[ItemId];
+
+export type UpgradeId = {
+  [K in ItemId]: (typeof ITEMS)[K] extends UpgradeItem ? K : never;
 }[ItemId];
 
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -274,11 +290,15 @@ export function isDecor(id: string): id is DecorId {
   return getItem(id)?.kind === 'decor';
 }
 
+export function isUpgrade(id: string): id is UpgradeId {
+  return getItem(id)?.kind === 'upgrade';
+}
+
 export const DECOR_IDS = ITEM_IDS.filter(isDecor);
 
-/** Kept once: owning a second one brings nothing (accessories, clothes and decoration). */
+/** Kept once: owning a second one brings nothing (accessories, clothes, decoration, upgrades). */
 export function isUnique(id: string): boolean {
-  return isAccessory(id) || isClothing(id) || isDecor(id);
+  return isAccessory(id) || isClothing(id) || isDecor(id) || isUpgrade(id);
 }
 
 /** Species names are proper names: the same in every language. */

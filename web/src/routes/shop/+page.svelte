@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { discounted, isForSale, ITEMS, type DecorId, type ItemId } from '@2tamago/core';
+  import {
+    discounted,
+    isForSale,
+    ITEMS,
+    type DecorId,
+    type ItemId,
+    type UpgradeId,
+  } from '@2tamago/core';
   import { events } from '#lib/events.svelte.ts';
   import { DECOR_ICON } from '#lib/decor.ts';
   import { game } from '#lib/game.svelte.ts';
@@ -18,6 +25,10 @@
   const accessories = items.filter((item) => item.kind === 'accessory');
   const clothes = items.filter((item) => item.kind === 'clothing');
   const decor = items.filter((item) => item.kind === 'decor');
+  const upgrades = items.filter((item) => item.kind === 'upgrade');
+
+  const upgradeHint = (id: UpgradeId) =>
+    t(`item.${id}_hint`, { count: game.rules?.biggerBowlCapacity ?? 4 });
 
   let coins = $derived(game.player?.coins ?? 0);
   /** What an item costs now: an event may take a percentage off. */
@@ -218,6 +229,23 @@
           🪙 {priceOf(item)}{#if priceOf(item) < item.price}
             <s class="was">{item.price}</s>{/if}
         </button>
+      {/if}
+    </div>
+  {/each}
+</div>
+
+<h2>{t('shop.upgrades')}</h2>
+<p class="muted">{t('shop.upgrades_hint')}</p>
+<div class="grid">
+  {#each upgrades as item (item.id)}
+    {@const owned = (game.inventory[item.id as ItemId] ?? 0) > 0}
+    <div class="card item">
+      <strong>{itemLabel(item.id as ItemId)}</strong>
+      <small class="muted">{upgradeHint(item.id as UpgradeId)}</small>
+      {#if owned}
+        <small>{t('shop.owned')}</small>
+      {:else}
+        {@render buy(item)}
       {/if}
     </div>
   {/each}

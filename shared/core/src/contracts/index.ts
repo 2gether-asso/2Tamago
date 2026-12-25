@@ -134,6 +134,7 @@ export const rulesOverridesBody = z
     retiredChatCoins: z.number().int().min(0).max(1000),
     visitorMedicineHealthMax: z.number().min(0).max(100),
     bowlCapacity: z.number().int().min(0).max(10),
+    biggerBowlCapacity: z.number().int().min(0).max(10),
     bowlHungerSatiety: z.number().min(0).max(100),
     fullSatiety: z.number().min(0).max(100),
     overfeedWeight: nonNegative,
