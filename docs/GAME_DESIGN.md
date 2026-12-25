@@ -201,6 +201,15 @@ Ticket #241. Un achat, depuis l'onglet « Absence » de l'accueil, pour passer u
 - **Des objets de promenade** : une promenade toutes les 24 h passées à la pension (`boardingWalkHours`), dans la zone la plus lointaine ouverte à son âge (la prairie pour un bébé), qui peut rapporter un objet de cette zone, sans pièces. Un accessoire ou une décoration déjà possédé n'est pas donné deux fois. Le tirage découle du compagnon et du début du séjour (`applyBoarding()`, moteur déterministe) ; le moteur émet un `boarding_find` par objet et l'API le donne au joueur, quelle que soit la requête qui met fin au séjour.
 - **Retour anticipé** possible (avec confirmation) : les gains sont partiels, les promenades incomplètes ne comptent pas et les pièces ne sont pas remboursées.
 
+## Un ancien à la maison
+
+Ticket #240 (troisième partie). C'est l'inverse du séjour : un compagnon retraité du joueur **vient** aider avec le compagnon actuel, qui reste jouable. Carte « Un ancien à la maison » dans l'onglet « Soins », visible dès qu'un compagnon a pris sa retraite.
+
+- **Effet** : satiété, bonheur, énergie et propreté (saleté des cacas comprise) baissent moins vite : **40 %** de moins pour un bébé, un enfant ou un ado (`helperYoungRelief`), **15 %** pour un adulte ou un ancien (`helperAdultRelief`). La récupération d'énergie, la discipline, le lien et la croissance ne changent pas.
+- Un ancien **parti négligé** à la retraite ne fait qu'une partie du travail (`retireNeglectFactor` : 20 % et 7,5 % par défaut).
+- **Un seul à la fois** (`has_helper`), gratuit, sans limite de durée : il reste jusqu'à ce qu'on le raccompagne. Rien n'est rétroactif, l'aide compte à partir de son arrivée ; pendant une pause (vacances, séjour, pension) le temps ne passe de toute façon pas.
+- L'API vérifie que l'ancien est bien un retraité du joueur (`invalid_host`) et fournit son nom et son état au moteur (`inviteHelper`, `dismissHelper`) ; le gardien d'une garderie ne peut ni l'inviter ni le renvoyer.
+
 ## Taxe sur la fortune
 
 Ticket #184, pour éviter que les pièces s'accumulent chez quelques joueurs (voir la répartition dans les statistiques de l'admin). Au bonus du jour, un joueur qui détient plus de 500 pièces (`wealthTaxThreshold`) en verse 5 % de l'excédent (`wealthTaxRate`, 0 la désactive), en pièces entières (`wealthTax()` du moteur). Depuis le ticket #229, ces pièces vont dans un **pot commun** (la « sécu », table `common_pot`), crédité dans la même transaction que la taxe ; le journal du joueur dit la taxe (`wealth_tax`) et affiche le solde du pot (`GET /pot`). La caisse de la résidence retraite, aussi évoquée par le ticket, n'est pas faite. Seul le dépassement est taxé : on ne descend jamais sous le seuil. Réglable par l'admin comme le reste des règles.
