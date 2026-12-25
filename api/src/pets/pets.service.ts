@@ -7,6 +7,7 @@ import {
   consultationBill,
   createPet,
   heirloomOf,
+  installUpgrades,
   simulate,
   traitsOf,
   WISH,
@@ -116,6 +117,7 @@ export class PetsService {
       const options = await this.heirlooms(tx, playerId);
       const heirloom = this.chooseHeirloom(options, body.heirloomFrom, player.heirloom);
       const state = createPet({ ...body, seed: randomInt(2 ** 32), heirloom, now }, this.rules);
+      installUpgrades(state, await this.players.inventory(tx, playerId));
       const inserted = await tx
         .insert(pets)
         .values({ ownerId: playerId, status: state.status, state })
@@ -372,6 +374,13 @@ export class PetsService {
     }
   }
 
+  /** Puts a just-bought upgrade to work on the player's companion, if there is one. */
+  async applyUpgrades(playerId: string): Promise<void> {
+    const where = eq(pets.ownerId, playerId);
+    if (!(await this.findLatest(this.db, where))) return;
+    await this.mutate(where, (state, now) => simulate(state, now, this.rules));
+  }
+
   /**
    * Brings the latest pet matching `where` up to date. Only writes when
    * something happened (an event), so plain reads stay cheap.
@@ -406,6 +415,8 @@ export class PetsService {
       }
       const now = this.now();
       const { state, events, extra } = await change(found.row.state, now, tx, found.row);
+      // After the engine brought it up to date: an upgrade never works backwards in time.
+      installUpgrades(state, await this.players.inventory(tx, found.row.ownerId));
       const [row] = await tx
         .update(pets)
         .set({ state, status: state.status, updatedAt: new Date(now) })
