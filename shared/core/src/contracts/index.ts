@@ -120,6 +120,7 @@ export const rulesOverridesBody = z
     maxRoomProps: z.number().int().min(0).max(100),
     sicknessThresholdHours: positive,
     medicineDoses: z.number().int().min(1).max(100),
+    consultationPrice: z.number().int().min(0).max(1000),
     sickHealthLossPerHour: nonNegative,
     starvingHealthLossPerHour: nonNegative,
     healthRegenPerHour: nonNegative,
@@ -313,6 +314,8 @@ export const ownerActionBody = z.discriminatedUnion('type', [
   z.object({ type: z.literal('clean') }),
   /** Without an item: the free (weak) care. With one: a medicine from the bag. */
   z.object({ type: z.literal('medicine'), item: itemId.optional() }),
+  /** The doctor: cures any illness, paid by the common pot as far as it can. */
+  z.object({ type: z.literal('consultation') }),
   z.object({ type: z.literal('sleep') }),
   z.object({ type: z.literal('wake') }),
   z.object({ type: z.literal('lights'), on: z.boolean() }),
@@ -928,7 +931,8 @@ export type Notice =
   | { code: 'walk_met'; petName: string; ownerName: string }
   | { code: 'mission_done'; mission: MissionId }
   | { code: 'present_found'; petName: string; coins: number; item: ItemId | null }
-  | { code: 'birthday_party'; petName: string; item: ItemId; coins: number };
+  | { code: 'birthday_party'; petName: string; item: ItemId; coins: number }
+  | { code: 'consultation'; petName: string; refund: number; paid: number };
 
 export interface ActionResponse {
   pet: PetDto;

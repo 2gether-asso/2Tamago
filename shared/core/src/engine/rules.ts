@@ -98,6 +98,8 @@ export interface GameRules {
   freeMedicineDose: number;
   /** What a medicine for another illness is worth, in doses. */
   wrongMedicineDose: number;
+  /** What a doctor's consultation costs, refunded by the common pot (see `consultationBill`). */
+  consultationPrice: number;
   sickHealthLossPerHour: number;
   starvingHealthLossPerHour: number;
   healthRegenPerHour: number;
@@ -299,6 +301,7 @@ export const DEFAULT_RULES: GameRules = {
   medicineDoses: 2,
   freeMedicineDose: 0.5,
   wrongMedicineDose: 0.5,
+  consultationPrice: 30,
   sickHealthLossPerHour: 1,
   starvingHealthLossPerHour: 1.5,
   healthRegenPerHour: 2,
