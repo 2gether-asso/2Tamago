@@ -4,6 +4,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   actionCoinCost,
   applyAction,
+  consultationBill,
   createPet,
   heirloomOf,
   simulate,
@@ -45,6 +46,7 @@ import {
 import { MissionsService } from '../missions/missions.service.js';
 import { NameFilterService } from '../moderation/name-filter.service.js';
 import { PlayersService } from '../players/players.service.js';
+import { PotService } from '../pot/pot.service.js';
 import { notableEvents, toPetDto } from './pet-mapper.js';
 
 export interface PetChange<T = undefined> {
@@ -78,6 +80,7 @@ export class PetsService {
     private readonly nameFilter: NameFilterService,
     private readonly missions: MissionsService,
     private readonly config: AppConfig,
+    private readonly pot: PotService,
   ) {}
 
   private get rules(): GameRules {
@@ -200,6 +203,9 @@ export class PetsService {
       // was not hungry, so a refused action costs nothing).
       const price = actionCoinCost(state, action, this.rules);
       if (price > 0) await this.players.spendCoins(tx, playerId, price);
+      if (action.type === 'consultation') {
+        notices.push(await this.payConsultation(tx, playerId, state.name));
+      }
       // A retirement leaves an egg for the next companion.
       if (action.type === 'retire') {
         const heirloom = heirloomOf(change.state);
@@ -248,6 +254,20 @@ export class PetsService {
       coins: await this.players.coinsOf(playerId),
       notices,
     };
+  }
+
+  /** The "sécu": the common pot refunds what it can, the player pays the rest. */
+  private async payConsultation(
+    tx: Transaction,
+    playerId: string,
+    petName: string,
+  ): Promise<Notice> {
+    // The player's row before the pot's, in the order the wealth tax locks them: no deadlock.
+    await this.players.lock(tx, playerId);
+    const { refund, due } = consultationBill(await this.pot.lockBalance(tx), this.rules);
+    if (due > 0) await this.players.spendCoins(tx, playerId, due);
+    if (refund > 0) await this.pot.take(tx, refund);
+    return { code: 'consultation', petName, refund, paid: due };
   }
 
   /** Coins for the wishes the owner just granted (outside the daily cap: wishes are few a day). */

@@ -24,7 +24,7 @@ import { PotService } from '../pot/pot.service.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import { Clock, dayOf } from '../common/clock.js';
 import { AppConfig } from '../config/app-config.js';
-import type { Database, Executor } from '../database/database.js';
+import type { Database, Executor, Transaction } from '../database/database.js';
 import { inventory, players, type PlayerRow } from '../database/schema.js';
 
 export const DAILY_BONUS = 20;
@@ -84,6 +84,11 @@ export class PlayersService {
     // A valid token for a deleted player.
     if (!row) throw new UnauthorizedException();
     return row;
+  }
+
+  /** Locks the player's row until the transaction ends. */
+  async lock(tx: Transaction, playerId: string): Promise<void> {
+    await tx.select({ id: players.id }).from(players).where(eq(players.id, playerId)).for('update');
   }
 
   async coinsOf(playerId: string): Promise<number> {
