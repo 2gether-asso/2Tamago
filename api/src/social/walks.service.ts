@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   applyAction,
+  assertCanSetOff,
   boosted,
   DEFAULT_ZONE,
   isUnique,
@@ -70,10 +71,15 @@ export class WalksService {
     return this.gameRules.current;
   }
 
-  async start(playerId: string, zone: WalkZoneId = DEFAULT_ZONE): Promise<ActionResponse> {
+  async start(
+    playerId: string,
+    zone: WalkZoneId = DEFAULT_ZONE,
+    petId?: string,
+  ): Promise<ActionResponse> {
     const notices: Notice[] = [];
-    const result = await this.pets.mutate(ownPet(playerId), async (state, now, tx, row) => {
+    const result = await this.pets.mutate(ownPet(playerId, petId), async (state, now, tx, row) => {
       const change = applyAction(state, { type: 'startOuting', zone }, now, this.rules);
+      assertCanSetOff(await this.pets.otherCompanions(tx, playerId, row.id), now);
       const outing = change.state.outing!;
       await tx.insert(walks).values({
         petId: row.id,
@@ -94,10 +100,10 @@ export class WalksService {
     };
   }
 
-  async return(playerId: string): Promise<WalkResponse> {
+  async return(playerId: string, petId?: string): Promise<WalkResponse> {
     // Asked before the transaction: it uses the pool, which the transaction must not.
     const walkBonus = await this.events.percent('walk_coins');
-    const result = await this.pets.mutate(ownPet(playerId), async (state, now, tx, row) => {
+    const result = await this.pets.mutate(ownPet(playerId, petId), async (state, now, tx, row) => {
       // Walks begun before zones existed have none: they were in the meadow.
       const zone = state.outing?.zone ?? DEFAULT_ZONE;
       // The weather of the day the walk set off in: it prices the walk and changes the finds.

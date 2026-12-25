@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   careActionBody,
   daycareBody,
+  petQuery,
   uuidParam,
   type CareActionBody,
   type DaycareBody,
@@ -19,8 +20,12 @@ export class DaycareController {
   }
 
   @Post()
-  invite(@CurrentSession() session: Session, @Body({ schema: daycareBody }) body: DaycareBody) {
-    return this.daycare.invite(session.playerId, body.caretakerId);
+  invite(
+    @CurrentSession() session: Session,
+    @Body({ schema: daycareBody }) body: DaycareBody,
+    @Query('pet', { schema: petQuery }) petId?: string,
+  ) {
+    return this.daycare.invite(session.playerId, body.caretakerId, petId);
   }
 
   @Post(':id/accept')

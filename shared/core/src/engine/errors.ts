@@ -32,6 +32,11 @@ export const GAME_ERROR_CODES = [
   'no_present',
   'not_defiant',
   'reconcile_cooldown',
+  'second_pet_locked',
+  'same_name',
+  'already_walking',
+  'helper_busy',
+  'already_entered',
 ] as const;
 
 export type GameErrorCode = (typeof GAME_ERROR_CODES)[number];
@@ -69,6 +74,11 @@ export const GAME_ERROR_MESSAGES: Record<GameErrorCode, string> = {
   no_present: 'Il n’a pas de cadeau pour toi.',
   not_defiant: 'Il ne t’en veut pas.',
   reconcile_cooldown: 'Vous avez déjà fait la paix il y a peu.',
+  second_pet_locked: 'Élève d’abord un compagnon jusqu’à l’âge adulte.',
+  same_name: 'Ton autre compagnon porte déjà ce nom.',
+  already_walking: 'Ton autre compagnon est déjà en promenade.',
+  helper_busy: 'Cet ancien aide déjà ton autre compagnon.',
+  already_entered: 'Ton autre compagnon est déjà inscrit cette semaine.',
 };
 
 export class GameError extends Error {

@@ -7,7 +7,6 @@ import { Clock } from '../common/clock.js';
 import type { Database } from '../database/database.js';
 import { encounters, favorites, interactions, pets, players, walks } from '../database/schema.js';
 import { GameRulesService } from '../game/game-rules.service.js';
-import { ownLivingPet } from '../pets/own-pet.js';
 import { redactForVisitor, toPetDto } from '../pets/pet-mapper.js';
 import { PetsService } from '../pets/pets.service.js';
 import { PlayersService } from '../players/players.service.js';
@@ -39,7 +38,9 @@ export class ProfileService {
       .select({ id: favorites.favoriteId })
       .from(favorites)
       .where(and(eq(favorites.playerId, viewerId), eq(favorites.favoriteId, playerId)));
-    const living = await this.pets.sync(ownLivingPet(playerId));
+    const living = (await this.pets.living(playerId)).map((pet) =>
+      this.petDto(pet, viewerId, isAdmin),
+    );
     return {
       player: {
         id: player.id,
@@ -50,7 +51,8 @@ export class ProfileService {
         favorite: followed !== undefined,
       },
       stats: await this.stats(playerId),
-      pet: living ? this.petDto(living, viewerId, isAdmin) : null,
+      pet: living[0] ?? null,
+      pets: living,
       room: await this.players.room(this.db, playerId),
     };
   }

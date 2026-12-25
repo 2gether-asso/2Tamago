@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
+  assertCanReplaceEntry,
   CONTEST_BOARD_SIZE,
   CONTEST_KINDS,
   contestProblem,
@@ -76,9 +77,9 @@ export class ContestsService {
     return weekOf(week.startsAt - 1, this.config.game.timezone);
   }
 
-  async overview(viewerId: string): Promise<ContestsOverview> {
+  async overview(viewerId: string, petId?: string): Promise<ContestsOverview> {
     const week = this.week();
-    const pet = await this.livingPet(viewerId);
+    const pet = await this.livingPet(viewerId, petId);
     const votedFor = await this.voteOf(week.id, viewerId);
     const [tricks, beauty] = await Promise.all(
       CONTEST_KINDS.map((kind) => this.board(week.id, kind, viewerId, pet, votedFor)),
@@ -93,12 +94,13 @@ export class ContestsService {
   }
 
   /** Enters (or, for tricks, enters again with what the pet has learned since). */
-  async enter(playerId: string, kind: ContestKind): Promise<ContestBoard> {
+  async enter(playerId: string, kind: ContestKind, petId?: string): Promise<ContestBoard> {
     const week = this.week();
-    const pet = await this.livingPet(playerId);
+    const pet = await this.livingPet(playerId, petId);
     if (!pet) throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
     const problem = contestProblem(kind, pet.state);
     if (problem) throw new ConflictException({ statusCode: 409, code: problem });
+    if (kind === 'beauty') await this.assertEntryFree(week.id, playerId, pet.id);
     const { score, tiebreak } =
       kind === 'tricks' ? trickEntry(pet.state) : { score: 0, tiebreak: 0 };
     await this.db
@@ -143,7 +145,7 @@ export class ContestsService {
   }
 
   /** One vote a week, for another member's entry; voting again moves it. */
-  async vote(voterId: string, candidateId: string): Promise<ContestBoard> {
+  async vote(voterId: string, candidateId: string, petId?: string): Promise<ContestBoard> {
     if (voterId === candidateId) {
       throw new BadRequestException({ statusCode: 400, code: 'own_profile' });
     }
@@ -166,7 +168,8 @@ export class ContestsService {
         target: [contestVotes.week, contestVotes.voterId],
         set: { candidateId, createdAt: new Date(this.clock.now()) },
       });
-    return this.board(week.id, 'beauty', voterId, await this.livingPet(voterId), candidateId);
+    const pet = await this.livingPet(voterId, petId);
+    return this.board(week.id, 'beauty', voterId, pet, candidateId);
   }
 
   /** Takes the prize of a place on last week's podium, once. */
@@ -305,9 +308,26 @@ export class ContestsService {
     return vote?.candidateId ?? null;
   }
 
+  /** Refuses to pass the beauty entry from one living companion to another. */
+  private async assertEntryFree(weekId: string, playerId: string, petId: string): Promise<void> {
+    const [entry] = await this.db
+      .select({ petId: contestEntries.petId })
+      .from(contestEntries)
+      .where(
+        and(
+          eq(contestEntries.week, weekId),
+          eq(contestEntries.kind, 'beauty'),
+          eq(contestEntries.playerId, playerId),
+        ),
+      );
+    if (!entry || entry.petId === petId) return;
+    const entered = await this.pets.sync(eq(pets.id, entry.petId));
+    if (entered) assertCanReplaceEntry(entered.row.state);
+  }
+
   /** The member's living companion, brought up to date (what is stored may lag behind). */
-  private async livingPet(playerId: string) {
-    const found = await this.pets.sync(ownLivingPet(playerId));
+  private async livingPet(playerId: string, petId?: string) {
+    const found = await this.pets.sync(ownLivingPet(playerId, petId));
     return found ? { id: found.row.id, state: found.row.state } : null;
   }
 }

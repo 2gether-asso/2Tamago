@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { workBody, type WorkBody } from '@2tamago/core/contracts';
+import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+import { petQuery, workBody, type WorkBody } from '@2tamago/core/contracts';
 import { CurrentSession, type Session } from '../auth/session.js';
 import { WorkService } from './work.service.js';
 
@@ -8,8 +8,8 @@ export class WorkController {
   constructor(private readonly work: WorkService) {}
 
   @Get()
-  status(@CurrentSession() session: Session) {
-    return this.work.status(session.playerId);
+  status(@CurrentSession() session: Session, @Query('pet', { schema: petQuery }) petId?: string) {
+    return this.work.status(session.playerId, petId);
   }
 
   @Post('player')
@@ -20,7 +20,7 @@ export class WorkController {
 
   @Post('pet')
   @HttpCode(200)
-  pet(@CurrentSession() session: Session) {
-    return this.work.workPet(session.playerId);
+  pet(@CurrentSession() session: Session, @Query('pet', { schema: petQuery }) petId?: string) {
+    return this.work.workPet(session.playerId, petId);
   }
 }

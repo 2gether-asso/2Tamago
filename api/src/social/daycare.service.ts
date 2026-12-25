@@ -55,9 +55,11 @@ export class DaycareService {
     const mine = await this.dtos(
       or(eq(daycares.ownerId, viewerId), eq(daycares.caretakerId, viewerId))!,
     );
+    const entrustedAll = await this.byPlace(mine.filter((d) => d.ownerId === viewerId));
     return {
       maxDays: DAYCARE.maxDays,
-      entrusted: mine.find((d) => d.ownerId === viewerId) ?? null,
+      entrusted: entrustedAll[0] ?? null,
+      entrustedAll,
       caring: mine.filter((d) => d.caretakerId === viewerId && d.status === 'active'),
       invitations: mine.filter((d) => d.caretakerId === viewerId && d.status === 'pending'),
     };
@@ -79,7 +81,7 @@ export class DaycareService {
     return row?.id ?? null;
   }
 
-  async invite(ownerId: string, caretakerId: string): Promise<DaycareDto> {
+  async invite(ownerId: string, caretakerId: string, petId?: string): Promise<DaycareDto> {
     await this.endStale();
     if (ownerId === caretakerId) {
       throw new BadRequestException({ statusCode: 400, code: 'own_profile' });
@@ -90,7 +92,7 @@ export class DaycareService {
     const [pet] = await this.db
       .select()
       .from(pets)
-      .where(ownLivingPet(ownerId))
+      .where(ownLivingPet(ownerId, petId))
       .orderBy(asc(pets.slot))
       .limit(1);
     if (!pet) throw new NotFoundException({ statusCode: 404, code: 'no_pet' });
@@ -204,6 +206,18 @@ export class DaycareService {
       coins: await this.players.coinsOf(caretakerId),
       notices,
     };
+  }
+
+  /** The owner's stays, the first place's first. */
+  private async byPlace(stays: DaycareDto[]): Promise<DaycareDto[]> {
+    if (stays.length < 2) return stays;
+    const ids = stays.map((stay) => stay.petId);
+    const rows = await this.db
+      .select({ id: pets.id, slot: pets.slot })
+      .from(pets)
+      .where(inArray(pets.id, ids));
+    const slots = new Map(rows.map((row) => [row.id, row.slot]));
+    return stays.toSorted((a, b) => slots.get(a.petId)! - slots.get(b.petId)!);
   }
 
   /** Ends what ran out of time, or whose companion is gone, and tells the owner. */

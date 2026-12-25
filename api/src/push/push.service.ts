@@ -47,6 +47,7 @@ export class PushService {
     kind: PushKind,
     petName: string,
     playerName?: string,
+    petId?: string,
   ): Promise<number> {
     if (!this.sender.enabled) return 0;
     const subscriptions = await this.db
@@ -60,6 +61,7 @@ export class PushService {
         kind,
         petName,
         ...(playerName === undefined ? {} : { playerName }),
+        ...(petId === undefined ? {} : { petId }),
         locale: subscription.locale,
       };
       const result = await this.sender.send(subscription, payload);

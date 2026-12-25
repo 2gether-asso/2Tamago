@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   adoptBody,
   ownerActionBody,
+  petQuery,
   type AdoptBody,
   type OwnerActionBody,
 } from '@2tamago/core/contracts';
@@ -27,8 +28,9 @@ export class PetsController {
   act(
     @CurrentSession() session: Session,
     @Body({ schema: ownerActionBody }) body: OwnerActionBody,
+    @Query('pet', { schema: petQuery }) petId?: string,
   ) {
-    return this.pets.act(session.playerId, body);
+    return this.pets.act(session.playerId, body, petId);
   }
 
   @Get('album')

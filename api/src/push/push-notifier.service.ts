@@ -71,10 +71,17 @@ export class PushNotifier implements OnModuleInit, OnModuleDestroy {
       .delete(pushAlerts)
       .where(petIds.length > 0 ? notInArray(pushAlerts.petId, petIds) : sql`true`);
 
+    const companions = new Map<string, number>();
+    for (const ownerId of rows.map((row) => row.ownerId)) {
+      companions.set(ownerId, (companions.get(ownerId) ?? 0) + 1);
+    }
+
     for (const { petId, ownerId, state } of rows) {
       try {
         const current = simulate(state, now, rules).state;
-        const pet = { id: petId, name: current.name };
+        // Named in the message only when the player has several, to tell their alerts apart.
+        const several = companions.get(ownerId)! > 1;
+        const pet = { id: petId, name: current.name, ...(several && { tag: petId }) };
         await this.notifyPlayer(ownerId, pet, pushKindsOf(current, now, rules));
       } catch (error) {
         this.logger.warn(`Push for a player failed: ${(error as Error).message}`);
@@ -84,7 +91,7 @@ export class PushNotifier implements OnModuleInit, OnModuleDestroy {
 
   private async notifyPlayer(
     playerId: string,
-    pet: { id: string; name: string },
+    pet: { id: string; name: string; tag?: string },
     active: PushKind[],
   ): Promise<void> {
     const about = and(eq(pushAlerts.playerId, playerId), eq(pushAlerts.petId, pet.id))!;
@@ -104,7 +111,7 @@ export class PushNotifier implements OnModuleInit, OnModuleDestroy {
         .onConflictDoNothing()
         .returning({ kind: pushAlerts.kind });
       if (claimed.length === 0) continue;
-      const delivered = await this.push.notify(playerId, kind, pet.name);
+      const delivered = await this.push.notify(playerId, kind, pet.name, undefined, pet.tag);
       // Nobody got it (push service down, browser gone): try again at the next check.
       if (delivered === 0) {
         await this.db.delete(pushAlerts).where(and(about, eq(pushAlerts.kind, kind)));

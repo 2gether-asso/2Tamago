@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import {
   giftBody,
+  petQuery,
   uuidParam,
   walkBody,
   type FavoriteResponse,
@@ -23,14 +24,21 @@ export class SocialController {
 
   @Post('pet/walk')
   @HttpCode(200)
-  startWalk(@CurrentSession() session: Session, @Body({ schema: walkBody }) body: WalkBody) {
-    return this.walks.start(session.playerId, body.zone);
+  startWalk(
+    @CurrentSession() session: Session,
+    @Body({ schema: walkBody }) body: WalkBody,
+    @Query('pet', { schema: petQuery }) petId?: string,
+  ) {
+    return this.walks.start(session.playerId, body.zone, petId);
   }
 
   @Post('pet/walk/return')
   @HttpCode(200)
-  returnFromWalk(@CurrentSession() session: Session) {
-    return this.walks.return(session.playerId);
+  returnFromWalk(
+    @CurrentSession() session: Session,
+    @Query('pet', { schema: petQuery }) petId?: string,
+  ) {
+    return this.walks.return(session.playerId, petId);
   }
 
   @Get('village')

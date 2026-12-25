@@ -204,6 +204,7 @@ export const rulesOverridesBody = z
     playRefillSeconds: nonNegative,
     praiseCooldownSeconds: nonNegative,
     departureEnabled: z.boolean(),
+    secondPetEnabled: z.boolean(),
     contestMannersStep: z.number().int().min(1).max(200),
     night: z
       .object({
@@ -714,12 +715,20 @@ export type PushKind = (typeof PUSH_KINDS)[number];
 export interface PushPayload {
   kind: PushKind;
   petName: string;
+  /** Which companion it is about, sent only to a player who has several. */
+  petId?: string;
   /** The other player, for what another player did (the owner who entrusts their companion). */
   playerName?: string;
   locale: PushLocale;
 }
 
 export const uuidParam = z.uuid();
+
+/**
+ * `?pet=<id>` on the owner's routes: which of their companions it is about. Without it, the one in
+ * the first place.
+ */
+export const petQuery = z.uuid().optional();
 
 // --------------------------------------------------------------- responses
 
@@ -938,7 +947,17 @@ export interface ClientConfig {
 
 export interface MeResponse {
   player: PlayerDto;
+  /** The companion in the first place (the first of `pets`). */
   pet: PetDto | null;
+  /**
+   * The latest companion of each place, first place first: alive, or gone or retired until the
+   * next egg takes its place.
+   */
+  pets: PetDto[];
+  /** How many living companions the player may have. */
+  places: number;
+  /** The player raised an adult: the second place can be bought (see `secondPetEnabled`). */
+  secondPlaceUnlocked: boolean;
   inventory: Inventory;
   /** The player's room, as it shows now. */
   room: Room;
@@ -1056,8 +1075,10 @@ export interface PlayerProfile {
     favorite: boolean;
   };
   stats: PlayerStats;
-  /** Their living companion, brought up to date. */
+  /** Their living companion (the one in the first place), brought up to date. */
   pet: PetDto | null;
+  /** All their living companions, first place first. */
+  pets: PetDto[];
   room: Room;
 }
 
@@ -1253,6 +1274,8 @@ export interface DaycareOverview {
   maxDays: number;
   /** The viewer's own companion, entrusted to someone (or an invitation waiting for an answer). */
   entrusted: DaycareDto | null;
+  /** The same for every companion of the viewer: one open stay or invitation each at most. */
+  entrustedAll: DaycareDto[];
   /** Companions the viewer looks after. */
   caring: DaycareDto[];
   /** Invitations the viewer can accept or decline. */
