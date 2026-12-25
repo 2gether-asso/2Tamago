@@ -19,6 +19,7 @@ export const social = {
   'retired.no_match': 'Aucun résident ne correspond à cette recherche.',
   'retired.owner_link': 'Voir le profil de {ownerName}',
   'retired.chat': '💬 Discuter',
+  'retired.sheet': '📋 Voir sa fiche',
   'retired.chatted': 'Déjà discuté aujourd’hui',
   'retired.tale_title': '{name} raconte…',
   'retired.tale_trick':

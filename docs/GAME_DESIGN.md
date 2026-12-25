@@ -112,6 +112,10 @@ Quand un ancien prend sa retraite (volontairement : un compagnon qui part, lui, 
 - Un seul compagnon vivant à la fois : l'héritage en attente est donc toujours celui du dernier retraité.
 - **Choisir l'héritage** (ticket #198) : le formulaire d'adoption liste tous les retraités du joueur dont l'héritage n'a pas encore servi (`GET /me` renvoie `heirlooms`, le plus récent d'abord), plus « Aucun héritage ». Le plus récent est choisi par défaut. `POST /pet` accepte `heirloomFrom` (l'id d'un retraité du joueur, ou `null` pour aucun ; absent = l'héritage en attente) ; un autre retraité est refusé (`invalid_heirloom`). Un héritage ne sert qu'une fois : son utilisation est notée dans `interactions` (type `heirloom`), et refuser un héritage le garde pour une adoption suivante.
 
+## Fiche des résidents
+
+Ticket #232. À la Résidence Senior, chaque carte peut déplier la **fiche** du résident : son niveau, ses cinq statistiques et ses tours, tels qu'ils étaient à la retraite. Tous les membres la voient, en lecture seule. Elle ne montre ni les besoins du moment ni les souvenirs de promenade : `GET /village/retired` renvoie seulement `sheet` (`level` et `stats`, calculés par `characterSheet()`) et `tricks`.
+
 ## Discuter avec les retraités des autres
 
 Ticket #196. À la Résidence Senior, un membre peut **discuter** avec le retraité de quelqu'un d'autre (`POST /village/:petId/chat`) : le résident raconte un souvenir de sa vie et le visiteur gagne `retiredChatCoins` pièces (3 par défaut, réglable par l'admin). Une discussion par jour et par résident (`already_chatted`), pas avec ses propres retraités (`own_pet`).

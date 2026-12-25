@@ -20,6 +20,7 @@ export const social: Record<keyof typeof fr, string> = {
   'retired.no_match': 'No resident matches this search.',
   'retired.owner_link': 'View {ownerName}’s profile',
   'retired.chat': '💬 Chat',
+  'retired.sheet': '📋 Character sheet',
   'retired.chatted': 'Already chatted today',
   'retired.tale_title': '{name} tells…',
   'retired.tale_trick':
