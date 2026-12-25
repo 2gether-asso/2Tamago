@@ -30,5 +30,7 @@ export const shop = {
   'shop.accessories': 'Accessoires',
   'shop.clothes': 'Vêtements',
   'shop.decor': 'Décoration de la chambre',
+  'shop.upgrades': 'Équipement',
+  'shop.upgrades_hint': 'Achetés une fois, ils servent à tous tes compagnons.',
   'shop.owned': 'Déjà à toi ✔',
 } as const;

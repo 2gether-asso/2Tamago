@@ -34,6 +34,8 @@ export const catalog: Record<keyof typeof fr, string> = {
   'item.overalls': 'Overalls',
   'item.cape': 'Cape',
   'item.kimono': 'Kimono',
+  'item.bigger_bowl': 'Bigger bowl',
+  'item.bigger_bowl_hint': 'The bowl holds {count} rations.',
   'item.wall_stars': 'Starry wallpaper',
   'item.wall_meadow': 'Meadow wallpaper',
   'item.wall_sea': 'Ocean wallpaper',

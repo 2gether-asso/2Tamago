@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { characterSheet, isCritical, isMedicine, isSnack, type ItemId } from '@2tamago/core';
+  import {
+    bowlCapacityOf,
+    characterSheet,
+    isCritical,
+    isMedicine,
+    isSnack,
+    type ItemId,
+  } from '@2tamago/core';
   import type { CareActionBody, VisitResponse } from '@2tamago/core/contracts';
   import AdminInspect from '#lib/components/AdminInspect.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
@@ -99,7 +106,10 @@
         <div class="actions">
           <button disabled={busy} onclick={() => care({ type: 'feed' })}>{t('action.feed')}</button>
           <button disabled={busy} onclick={() => care({ type: 'fillBowl' })}>
-            {t('action.fill_bowl', { count: pet.bowl ?? 0, max: game.rules?.bowlCapacity ?? 2 })}
+            {t('action.fill_bowl', {
+              count: pet.bowl ?? 0,
+              max: game.rules ? bowlCapacityOf(pet, game.rules) : 2,
+            })}
           </button>
           <button disabled={busy} onclick={() => care({ type: 'clean' })}>
             {t('action.clean')}
