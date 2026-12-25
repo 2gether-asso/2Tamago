@@ -14,6 +14,11 @@ export const CONTEST_PRIZES = [50, 30, 15] as const;
 /** How many entries a leaderboard shows. */
 export const CONTEST_BOARD_SIZE = 20;
 
+/** The best a pet can score in the tricks contest: every trick fully learned. */
+export const TRICK_SCORE_MAX = TRICKS.length * 100;
+/** The best `manners`: full discipline and full bond. */
+export const MANNERS_MAX = 200;
+
 /** What the pet has learned: its progress in every trick added up (0 to 100 for each). */
 export function trickScore(state: PetState): number {
   return Math.round(TRICKS.reduce((total, trick) => total + (state.tricks[trick] ?? 0), 0));

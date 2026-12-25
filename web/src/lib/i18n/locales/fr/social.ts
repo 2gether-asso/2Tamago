@@ -113,7 +113,7 @@ export const social = {
   'contest.ends': 'Les concours reprennent à zéro le {date}.',
   'contest.tricks.title': '🎓 Concours de tours',
   'contest.tricks.hint':
-    'Le score est ce que ton compagnon a appris (de 0 à 400) quand tu l’inscris. Entraîne-le d’abord, puis remets ton score à jour quand tu veux, jusqu’à dimanche. À score égal, le comportement départage par paliers ; sur un même palier, la première inscription reste devant.',
+    'Le score est ce que ton compagnon a appris (100 % : les 4 tours au maximum) quand tu l’inscris. Entraîne-le d’abord, puis remets ton score à jour quand tu veux, jusqu’à dimanche. À score égal, le comportement départage par paliers ; sur un même palier, la première inscription reste devant.',
   'contest.beauty.title': '✨ Concours de beauté',
   'contest.beauty.hint':
     'La communauté vote : un vote par semaine, pour le compagnon de quelqu’un d’autre, et tu peux changer d’avis. Un bel accessoire peut aider !',
@@ -122,9 +122,8 @@ export const social = {
   'contest.enter_beauty': 'Inscrire {name}',
   'contest.entered': '✔ Inscrit',
   'contest.empty': 'Personne n’est encore inscrit.',
-  'contest.points_one': '{count} point',
-  'contest.points_other': '{count} points',
-  'contest.manners': 'Comportement : {count}',
+  'contest.tricks_score': 'Tours : {percent}',
+  'contest.manners': 'Comportement : {percent}',
   'contest.votes_one': '{count} vote',
   'contest.votes_other': '{count} votes',
   'contest.vote': '🤍 Voter',
