@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     ageInDays,
+    companionOut,
     dietOf,
     gameHours,
     bedtimeOf,
@@ -185,6 +186,15 @@
       ? pet.vacationSince + gameHours(game.rules, pauseMaxHours(pet, game.rules))
       : null,
   );
+  /** The other companion, while it is out: only one walks at a time. */
+  let walker = $derived(
+    companionOut(
+      game.companions
+        .filter((c) => c.id !== game.snapshot?.id && c.state.status === 'alive')
+        .map((c) => c.state),
+      now,
+    ),
+  );
   let walkLeft = $derived(pet?.outing ? Math.max(0, pet.outing.endsAt - now) : 0);
 
   function activePauseKey(paused: PetState): MessageKey {
@@ -242,7 +252,7 @@
   }
 </script>
 
-{#if !pet}
+{#if !pet || (game.adopting && game.canAdopt)}
   <AdoptForm />
 {:else if !alive}
   <div class="card farewell">
@@ -265,7 +275,7 @@
     {/if}
     <p class="muted">{t('home.farewell.album')}</p>
   </div>
-  <AdoptForm />
+  {#if game.canAdopt}<AdoptForm />{/if}
 {:else}
   {#if hatched && theme}
     <p class="card theme" title={t(`theme.${theme}.hint`)}>
@@ -649,7 +659,7 @@
           {/if}
         </section>
 
-        <DaycareOwner petName={pet.name} />
+        <DaycareOwner petId={game.snapshot?.id} petName={pet.name} />
       {:else if activeTab === 'walk'}
         {#if walkToCollect}
           <section class="card">
@@ -663,6 +673,9 @@
           {@const rules = game.rules}
           <section class="card">
             <h3>{t('home.zones')}</h3>
+            {#if walker}
+              <p class="muted">{t('home.walk_taken', { name: walker.name })}</p>
+            {/if}
             <div class="zones">
               {#each WALK_ZONE_IDS as id (id)}
                 {@const zone = WALK_ZONES[id]}
@@ -696,7 +709,7 @@
                     </small>
                   </div>
                   <button
-                    disabled={!awake || !open || tired || game.busy}
+                    disabled={!awake || !open || tired || !!walker || game.busy}
                     onclick={() => game.startWalk(id)}
                   >
                     {t('home.zone_go')}

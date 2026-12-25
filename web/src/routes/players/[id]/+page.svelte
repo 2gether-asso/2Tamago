@@ -34,9 +34,12 @@
       .catch((e: Error) => (error = e.message));
   });
 
+  // An API not yet updated only sends the one pet.
+  let companions = $derived(profile?.pets ?? (profile?.pet ? [profile.pet] : []));
+
   let daycare = $state.raw<DaycareOverview | null>(null);
   let entrusting = $state(false);
-  // Only someone else's profile can receive the companion, and only if it is not entrusted yet.
+  // Only someone else's profile can receive a companion, and only one not entrusted yet.
   $effect(() => {
     daycare = null;
     api
@@ -44,21 +47,21 @@
       .then((overview) => (daycare = overview))
       .catch(() => {});
   });
-  let canEntrust = $derived(
-    !!profile &&
-      !profile.player.isYou &&
-      game.pet?.status === 'alive' &&
-      daycare !== null &&
-      daycare.entrusted === null,
+  let living = $derived(game.companions.filter((c) => c.state.status === 'alive'));
+  let stays = $derived(daycare?.entrustedAll ?? (daycare?.entrusted ? [daycare.entrusted] : []));
+  let entrustable = $derived(
+    profile && !profile.player.isYou && daycare
+      ? living.filter((c) => !stays.some((stay) => stay.petId === c.id))
+      : [],
   );
 
-  async function entrust() {
-    if (!profile || !daycare || !game.pet || entrusting) return;
+  async function entrust(petId: string, petName: string) {
+    if (!profile || !daycare || entrusting) return;
     const caretaker = profile.player.displayName;
     if (
       !confirm(
         t('daycare.entrust_confirm', {
-          pet: game.pet.name,
+          pet: petName,
           caretaker,
           days: daycare.maxDays,
         }),
@@ -68,8 +71,12 @@
     }
     entrusting = true;
     try {
-      const sent = await api.daycareInvite(profile.player.id);
-      daycare = { ...daycare, entrusted: sent };
+      const sent = await api.daycareInvite(profile.player.id, petId);
+      daycare = {
+        ...daycare,
+        entrusted: daycare.entrusted ?? sent,
+        entrustedAll: [...stays, sent],
+      };
       toasts.push(t('daycare.invited_toast', { caretaker }));
     } catch (e) {
       toasts.push((e as Error).message, 'error');
@@ -127,7 +134,6 @@
   <p class="card">{error}</p>
 {:else if profile}
   {@const player = profile.player}
-  {@const pet = profile.pet?.state ?? null}
   <section class="card player" aria-labelledby="player-title">
     <h2 class="sr-only">{t('profile.player_card')}</h2>
     <div class="identity">
@@ -162,18 +168,26 @@
       >
         {player.favorite ? t('profile.unfollow') : t('profile.follow')}
       </button>
-      {#if canEntrust}
-        <button class="link-button" type="button" disabled={entrusting} onclick={entrust}>
-          {t('daycare.entrust')}
+      {#each entrustable as { id, state } (id)}
+        <button
+          class="link-button"
+          type="button"
+          disabled={entrusting}
+          onclick={() => entrust(id, state.name)}
+        >
+          {living.length > 1
+            ? t('daycare.entrust_named', { name: state.name })
+            : t('daycare.entrust')}
         </button>
-      {/if}
+      {/each}
       <TradeComposer targetId={player.id} targetName={player.displayName} />
     {/if}
   </section>
 
-  <section class="card pet" aria-labelledby="pet-title">
-    <h2 class="sr-only">{t('profile.pet_card')}</h2>
-    {#if pet && profile.pet}
+  {#each companions as companion (companion.id)}
+    {@const pet = companion.state}
+    <section class="card pet" aria-labelledby="pet-{companion.id}">
+      <h2 class="sr-only">{t('profile.pet_card')}</h2>
       <div class="scene">
         <RoomScene room={profile.room} night={pet.asleep}>
           <PetSprite
@@ -182,20 +196,20 @@
             form={pet.form}
             color={pet.color}
             traits={pet.traits}
-            mood={profile.pet.mood}
+            mood={companion.mood}
             equipped={pet.equipped}
             outfit={pet.outfit}
             size={240}
           />
         </RoomScene>
       </div>
-      <h2 id="pet-title" class="name">{pet.name}</h2>
+      <h2 id="pet-{companion.id}" class="name">{pet.name}</h2>
       <p class="muted">
         {SPECIES_LABELS[pet.species]} · {stageLabel(pet.stage)}
         {#if pet.form}· {formLabel(pet.form)}{/if}
         {#if game.rules}· {t('duration.days', { count: ageInDays(pet, now, game.rules) })}{/if}
       </p>
-      <p class="mood">{moodLabel(profile.pet.mood)}</p>
+      <p class="mood">{moodLabel(companion.mood)}</p>
       {#if pet.traits}
         <p class="temperament" title={temperamentHint(pet.traits.temperament)}>
           {temperamentLabel(pet.traits.temperament)}
@@ -227,14 +241,16 @@
         {/if}
       {/if}
       {#if !player.isYou}
-        <a class="link-button primary-link" href="/village/{profile.pet.id}">
+        <a class="link-button primary-link" href="/village/{companion.id}">
           {t('profile.visit')}
         </a>
       {/if}
-    {:else}
+    </section>
+  {:else}
+    <section class="card pet">
       <p class="muted center">{t('profile.no_pet')}</p>
-    {/if}
-  </section>
+    </section>
+  {/each}
   {#if player.isYou}<PushSettings />{/if}
 {:else}
   <p class="muted">{t('common.loading')}</p>

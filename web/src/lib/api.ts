@@ -128,6 +128,9 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   return data as T;
 }
 
+/** Which companion a request is about (the API takes the first place's without it). */
+const about = (petId?: string) => (petId ? `?pet=${petId}` : '');
+
 export const api = {
   authConfig: () =>
     call<{ discord: boolean; devLogin: boolean; inviteUrl: string | null }>('GET', '/auth/config'),
@@ -147,9 +150,11 @@ export const api = {
   rules: () => call<GameRules>('GET', '/game/rules'),
   me: () => call<MeResponse>('GET', '/me'),
   adopt: (body: AdoptBody) => call<PetDto>('POST', '/pet', body),
-  act: (body: OwnerActionBody) => call<ActionResponse>('POST', '/pet/actions', body),
-  startWalk: (zone: WalkZoneId) => call<ActionResponse>('POST', '/pet/walk', { zone }),
-  returnFromWalk: () => call<WalkResponse>('POST', '/pet/walk/return'),
+  act: (body: OwnerActionBody, petId?: string) =>
+    call<ActionResponse>('POST', `/pet/actions${about(petId)}`, body),
+  startWalk: (zone: WalkZoneId, petId?: string) =>
+    call<ActionResponse>('POST', `/pet/walk${about(petId)}`, { zone }),
+  returnFromWalk: (petId?: string) => call<WalkResponse>('POST', `/pet/walk/return${about(petId)}`),
   departures: (query = '') =>
     call<DepartureTicket[]>('GET', `/airport${query ? `?q=${encodeURIComponent(query)}` : ''}`),
   album: () => call<AlbumEntry[]>('GET', '/album'),
@@ -177,7 +182,8 @@ export const api = {
   claimCommunityGoal: () => call<ClaimResponse>('POST', '/community/goal/claim'),
 
   daycare: () => call<DaycareOverview>('GET', '/daycare'),
-  daycareInvite: (caretakerId: string) => call<DaycareDto>('POST', '/daycare', { caretakerId }),
+  daycareInvite: (caretakerId: string, petId?: string) =>
+    call<DaycareDto>('POST', `/daycare${about(petId)}`, { caretakerId }),
   daycareAccept: (id: string) => call<DaycareDto>('POST', `/daycare/${id}/accept`),
   daycareDecline: (id: string) => call<void>('POST', `/daycare/${id}/decline`),
   daycareEnd: (id: string) => call<void>('DELETE', `/daycare/${id}`),
@@ -220,16 +226,18 @@ export const api = {
   adminEvents: () => call<GameEventDto[]>('GET', '/admin/events'),
   adminCreateEvent: (body: EventBody) => call<GameEventDto>('POST', '/admin/events', body),
   adminCancelEvent: (id: string) => call<void>('DELETE', `/admin/events/${id}`),
-  contests: () => call<ContestsOverview>('GET', '/contests'),
-  contestEnter: (kind: ContestKind) => call<ContestBoard>('POST', '/contests/enter', { kind }),
-  contestVote: (playerId: string) => call<ContestBoard>('POST', '/contests/vote', { playerId }),
+  contests: (petId?: string) => call<ContestsOverview>('GET', `/contests${about(petId)}`),
+  contestEnter: (kind: ContestKind, petId?: string) =>
+    call<ContestBoard>('POST', `/contests/enter${about(petId)}`, { kind }),
+  contestVote: (playerId: string, petId?: string) =>
+    call<ContestBoard>('POST', `/contests/vote${about(petId)}`, { playerId }),
   contestClaim: (kind: ContestKind) =>
     call<ContestClaimResponse>('POST', `/contests/${kind}/claim`),
   missions: () => call<DailyMissionsDto>('GET', '/missions'),
   claimMissions: () => call<MissionsClaimResponse>('POST', '/missions/claim'),
-  work: () => call<WorkStatus>('GET', '/work'),
+  work: (petId?: string) => call<WorkStatus>('GET', `/work${about(petId)}`),
   workPlayer: (score: number) => call<WorkResponse>('POST', '/work/player', { score }),
-  workPet: () => call<PetWorkResponse>('POST', '/work/pet'),
+  workPet: (petId?: string) => call<PetWorkResponse>('POST', `/work/pet${about(petId)}`),
   adminStats: () => call<AdminStats>('GET', '/admin/stats'),
   adminBalance: () => call<AdminBalance>('GET', '/admin/balance'),
   adminRefreshTricks: (playerId: string) =>

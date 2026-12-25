@@ -5,9 +5,10 @@
   import { toasts } from '#lib/toasts.svelte.ts';
 
   interface Props {
+    petId: string | undefined;
     petName: string;
   }
-  let { petName }: Props = $props();
+  let { petId, petName }: Props = $props();
 
   let entrusted = $state.raw<DaycareDto | null>(null);
   let loaded = $state(false);
@@ -16,7 +17,11 @@
   $effect(() => {
     api
       .daycare()
-      .then((overview) => (entrusted = overview.entrusted))
+      .then((overview) => {
+        // An API not yet updated only sends the one stay.
+        const stays = overview.entrustedAll ?? (overview.entrusted ? [overview.entrusted] : []);
+        entrusted = stays.find((stay) => stay.petId === petId) ?? null;
+      })
       .catch(() => {})
       .finally(() => (loaded = true));
   });

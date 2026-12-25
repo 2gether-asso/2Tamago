@@ -19,10 +19,21 @@ import type {
   PlayerDto,
 } from '@2tamago/core/contracts';
 import { api, ApiError } from './api.ts';
+import { canAdopt, selectCompanion, shownCompanions } from './companions.ts';
 import { eventText, noticeText } from './texts.ts';
 import { toasts } from './toasts.svelte.ts';
 
 const REFRESH_MS = 60_000;
+const CHOICE_KEY = '2tamago.pet';
+
+/** The companion chosen last time, on this device. */
+function storedChoice(): string | null {
+  try {
+    return localStorage.getItem(CHOICE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Client-side game state. The API is the authority; between two calls the web
@@ -38,20 +49,45 @@ class Game {
   /** The retired companions the next egg can descend from, latest first. */
   heirlooms = $state<(Heirloom & { petId: string })[]>([]);
   rules = $state<GameRules | null>(null);
-  /** Last pet received from the API. */
-  snapshot = $state.raw<PetDto | null>(null);
+  /** The latest pet of each place, as last received from the API, first place first. */
+  snapshots = $state.raw<PetDto[]>([]);
+  /** How many living companions the player may have. */
+  places = $state(1);
+  /** The second place can be bought. */
+  secondPlaceUnlocked = $state(false);
+  selectedId = $state<string | null>(storedChoice());
+  /** The home screen shows a new egg for a free place, beside the other companion. */
+  adopting = $state(false);
   /** Server time minus local time. */
   clockOffset = $state(0);
   now = $state(Date.now());
   busy = $state(false);
   loaded = $state(false);
 
-  /** The pet as it is now, predicted locally from the last snapshot. */
-  pet: PetState | null = $derived.by(() => {
-    if (!this.snapshot) return null;
-    if (!this.rules) return this.snapshot.state;
-    return simulate(this.snapshot.state, this.now + this.clockOffset, this.rules).state;
-  });
+  /** Every companion as it is now, predicted locally from the last snapshots. */
+  companions: { id: string; state: PetState }[] = $derived.by(() =>
+    this.snapshots.map(({ id, state }) => ({
+      id,
+      state: this.rules ? simulate(state, this.now + this.clockOffset, this.rules).state : state,
+    })),
+  );
+  /** The ones the switcher shows. */
+  shown = $derived(shownCompanions(this.companions, this.places));
+  #selected = $derived(selectCompanion(this.shown, this.selectedId));
+  /** Last received data of the selected companion. */
+  snapshot: PetDto | null = $derived(
+    this.snapshots.find((dto) => dto.id === this.#selected?.id) ?? null,
+  );
+  /** The selected companion as it is now. */
+  pet: PetState | null = $derived(this.#selected?.state ?? null);
+  canAdopt = $derived(canAdopt(this.companions, this.places));
+  /** What the companions need, all together. */
+  alertCount = $derived(
+    this.companions.reduce(
+      (total, { state }) => total + (state.status === 'alive' ? alertsOf(state).length : 0),
+      0,
+    ),
+  );
   mood = $derived(this.pet ? moodOf(this.pet) : null);
   alerts = $derived(this.pet ? alertsOf(this.pet) : []);
 
@@ -68,7 +104,10 @@ class Game {
       this.room = me.room;
       this.heirloom = me.heirloom;
       this.heirlooms = me.heirlooms;
-      this.snapshot = me.pet;
+      // An API not yet updated only sends the one pet.
+      this.snapshots = me.pets ?? (me.pet ? [me.pet] : []);
+      this.places = me.places ?? 1;
+      this.secondPlaceUnlocked = me.secondPlaceUnlocked ?? false;
       this.clockOffset = me.serverTime - Date.now();
       this.loaded = true;
       this.#startTimers();
@@ -88,8 +127,24 @@ class Game {
     if (this.player) await this.load();
   }
 
+  /** Chooses the companion the pages are about. */
+  select(id: string): void {
+    this.selectedId = id;
+    this.adopting = false;
+    try {
+      localStorage.setItem(CHOICE_KEY, id);
+    } catch {
+      // Private browsing: the choice lasts as long as the page.
+    }
+  }
+
+  /** Puts a newer version of one of the player's pets in place. */
+  store(pet: PetDto): void {
+    this.snapshots = this.snapshots.map((known) => (known.id === pet.id ? pet : known));
+  }
+
   async act(action: OwnerActionBody): Promise<ActionResponse | null> {
-    const result = await this.#run(() => api.act(action));
+    const result = await this.#run(() => api.act(action, this.snapshot?.id));
     if (result) {
       // What the action used up: a treat, a meal or a medicine (the free care has no item).
       if (action.type === 'treat') this.#addItem(action.item, -1);
@@ -113,18 +168,19 @@ class Game {
     heirloomFrom?: string | null,
   ): Promise<void> {
     await this.#run(async () => {
-      this.snapshot = await api.adopt({ name, species, color, heirloomFrom });
+      const egg = await api.adopt({ name, species, color, heirloomFrom });
       this.heirloom = null; // it went to this egg, or it was declined
-      this.heirlooms = (await api.me()).heirlooms;
+      this.select(egg.id);
+      await this.load();
     });
   }
 
   async startWalk(zone: WalkZoneId) {
-    return this.#run(() => api.startWalk(zone));
+    return this.#run(() => api.startWalk(zone, this.snapshot?.id));
   }
 
   async returnFromWalk() {
-    const result = await this.#run(() => api.returnFromWalk());
+    const result = await this.#run(() => api.returnFromWalk(this.snapshot?.id));
     for (const item of result?.found.items ?? []) this.#addItem(item, 1);
     return result;
   }
@@ -156,7 +212,7 @@ class Game {
   applyResponse(response: ActionResponse): void {
     if (this.player) this.player.coins = response.coins;
     if (response.pet.ownerId === this.player?.id) {
-      this.snapshot = response.pet;
+      this.store(response.pet);
       this.#announce(response.events, response.pet.state.name);
       // What it brought back from the boarding house (the server already gave it).
       for (const event of response.events) {
@@ -170,7 +226,8 @@ class Game {
     for (const timer of this.#timers) clearInterval(timer);
     this.#timers = [];
     this.player = null;
-    this.snapshot = null;
+    this.snapshots = [];
+    this.adopting = false;
     this.loaded = false;
   }
 
@@ -203,7 +260,10 @@ class Game {
    * ask the server for the real state (at most once every 5 s while they disagree).
    */
   #syncHatching(): void {
-    if (this.snapshot?.state.stage !== 'egg' || !this.pet || this.pet.stage === 'egg') return;
+    const hatched = this.snapshots.some(
+      (dto, index) => dto.state.stage === 'egg' && this.companions[index]!.state.stage !== 'egg',
+    );
+    if (!hatched) return;
     if (this.now - this.#lastHatchSync < 5000) return;
     this.#lastHatchSync = this.now;
     void this.refresh().catch(() => {});
