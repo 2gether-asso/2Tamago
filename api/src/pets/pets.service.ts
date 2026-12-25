@@ -29,7 +29,9 @@ import type {
 import { and, desc, eq, type SQL } from 'drizzle-orm';
 import { AnnouncementService } from '../announcements/announcement.service.js';
 import { ActivityService } from '../activity/activity.service.js';
-import { Clock } from '../common/clock.js';
+import { Clock, weekOf } from '../common/clock.js';
+import { AppConfig } from '../config/app-config.js';
+import { saveTricksScore } from '../contests/tricks-entry.js';
 import { GameRulesService } from '../game/game-rules.service.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
@@ -75,6 +77,7 @@ export class PetsService {
     private readonly announcements: AnnouncementService,
     private readonly nameFilter: NameFilterService,
     private readonly missions: MissionsService,
+    private readonly config: AppConfig,
   ) {}
 
   private get rules(): GameRules {
@@ -388,6 +391,7 @@ export class PetsService {
         .set({ state, status: state.status, updatedAt: new Date(now) })
         .where(eq(pets.id, found.row.id))
         .returning();
+      await saveTricksScore(tx, weekOf(now, this.config.game.timezone).id, found.row.id, state);
       for (const event of notableEvents(events)) {
         await this.activity.record(tx, found.row.ownerId, 'pet_event', {
           ...event.data,

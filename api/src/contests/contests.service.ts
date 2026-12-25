@@ -24,7 +24,6 @@ import type {
   ContestClaimResponse,
   ContestEntryDto,
   ContestResults,
-  ContestWeek,
   ContestsOverview,
 } from '@2tamago/core/contracts';
 import { and, count, eq, isNull } from 'drizzle-orm';
@@ -112,18 +111,17 @@ export class ContestsService {
   }
 
   /**
-   * Admin: brings the tricks entry of a member up to what their companion has learned, for the
-   * current week or the last one (the contest is over but its prizes may not be claimed yet).
+   * Admin: brings this week's tricks entry of a member up to what their companion has learned.
+   * Past weeks are final: nothing writes to them.
    */
-  async refreshTricks(playerId: string, week: ContestWeek): Promise<void> {
-    const current = this.week();
-    const target = week === 'current' ? current : this.lastWeek(current);
+  async refreshTricks(playerId: string): Promise<void> {
+    const week = this.week();
     const [entry] = await this.db
       .select({ petId: contestEntries.petId })
       .from(contestEntries)
       .where(
         and(
-          eq(contestEntries.week, target.id),
+          eq(contestEntries.week, week.id),
           eq(contestEntries.kind, 'tricks'),
           eq(contestEntries.playerId, playerId),
         ),
@@ -136,7 +134,7 @@ export class ContestsService {
       .set(trickEntry(found.row.state))
       .where(
         and(
-          eq(contestEntries.week, target.id),
+          eq(contestEntries.week, week.id),
           eq(contestEntries.kind, 'tricks'),
           eq(contestEntries.playerId, playerId),
         ),

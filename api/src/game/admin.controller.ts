@@ -51,6 +51,6 @@ export class AdminController {
   @Post('contests/tricks/refresh')
   @HttpCode(204)
   async refreshTricks(@Body({ schema: refreshTricksBody }) body: RefreshTricksBody): Promise<void> {
-    await this.contests.refreshTricks(body.playerId, body.week);
+    await this.contests.refreshTricks(body.playerId);
   }
 }
