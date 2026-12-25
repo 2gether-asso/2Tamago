@@ -117,6 +117,7 @@ export const rulesOverridesBody = z
     hygieneLossPerPoopPerHour: nonNegative,
     aloneBedtimeHours: nonNegative,
     poopIntervalHours: positive,
+    vacuumRobotDirtFactor: z.number().min(0).max(1),
     maxPoops: z.number().int().min(0).max(100),
     maxRoomProps: z.number().int().min(0).max(100),
     sicknessThresholdHours: positive,

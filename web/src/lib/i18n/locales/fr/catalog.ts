@@ -34,6 +34,8 @@ export const catalog = {
   'item.kimono': 'Kimono',
   'item.bigger_bowl': 'Grande gamelle',
   'item.bigger_bowl_hint': 'La gamelle contient {count} rations.',
+  'item.vacuum_robot': 'Robot aspirateur',
+  'item.vacuum_robot_hint': 'Les cacas salissent {percent} % de moins en attendant le nettoyage.',
   'item.wall_stars': 'Papier peint étoilé',
   'item.wall_meadow': 'Papier peint prairie',
   'item.wall_sea': 'Papier peint océan',

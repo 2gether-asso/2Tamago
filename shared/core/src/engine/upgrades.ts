@@ -32,3 +32,11 @@ export function bowlCapacityOf(
     ? Math.max(rules.bowlCapacity, rules.biggerBowlCapacity)
     : rules.bowlCapacity;
 }
+
+/** Multiplier on the hygiene the poops cost: the vacuum robot takes some of it away. */
+export function poopDirtFactor(
+  state: Pick<PetState, 'upgrades'>,
+  rules: Pick<GameRules, 'vacuumRobotDirtFactor'>,
+): number {
+  return hasUpgrade(state, 'vacuum_robot') ? rules.vacuumRobotDirtFactor : 1;
+}

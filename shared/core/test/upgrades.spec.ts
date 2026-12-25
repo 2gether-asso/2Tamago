@@ -64,3 +64,27 @@ describe('the bigger bowl', () => {
     expect(bowlCapacityOf(pet, withRules({ bowlCapacity: 6 }))).toBe(6);
   });
 });
+
+describe('the vacuum robot', () => {
+  /** Hygiene lost in two hours with two poops on the floor. */
+  const lost = (pet: PetState, poops: number) => {
+    const before: PetState = { ...pet, poops, nextPoopAt: Number.MAX_SAFE_INTEGER };
+    const after = simulate(before, before.simulatedAt + gameHours(rules, 2), rules).state;
+    return before.stats.hygiene - after.stats.hygiene;
+  };
+
+  it('halves the dirt from poops, and only that', () => {
+    const plain = hatched();
+    const equipped = hatched();
+    installUpgrades(equipped, { vacuum_robot: 1 });
+    const base = lost(plain, 0);
+    expect(lost(equipped, 0)).toBeCloseTo(base, 6);
+    expect(lost(equipped, 2) - base).toBeCloseTo((lost(plain, 2) - base) / 2, 6);
+    expect(lost(plain, 2)).toBeGreaterThan(base);
+  });
+
+  it('costs 300 coins', () => {
+    expect(ITEMS.vacuum_robot.price).toBe(300);
+    expect(isUnique('vacuum_robot')).toBe(true);
+  });
+});
