@@ -172,6 +172,8 @@ export interface GameRules {
   trainGain: readonly [number, number, number];
   /** Caresses of a game day that strengthen the bond; the ones after only cheer the pet up. */
   caressBondPerDay: number;
+  /** Charm experience from each of those caresses. */
+  caressCharmXp: number;
 
   outingHours: number;
 
@@ -330,6 +332,7 @@ export const DEFAULT_RULES: GameRules = {
   trainEnergy: [5, 8, 12],
   trainGain: [0.7, 1, 1.3],
   caressBondPerDay: 10,
+  caressCharmXp: 2,
 
   outingHours: 0.5,
 

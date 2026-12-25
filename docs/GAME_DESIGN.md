@@ -259,13 +259,13 @@ Tickets #57 (fiche de personnage) et #58 (événement tiré au sort à chaque pr
 
 Cinq statistiques RPG, distinctes des besoins (satiété, bonheur…) : **vigueur, agilité, astuce, charme, chance** (`RPG_STATS`). Chacune vaut 1 à la naissance (2 pour celle que favorise le tempérament, `TEMPERAMENT_BONUS`) et gagne 1 point par 10 points d'expérience (`XP_PER_POINT`), jusqu'à 20 (`MAX_STAT`). Le **niveau** est 1 plus le total des points gagnés.
 
-| Statistique | Elle grandit avec                                   | Elle sert à                                                             |
-| ----------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| Vigueur     | Promenade terminée (+2 prairie, +3 forêt, +4 plage) | (réservée : endurance, à exploiter par d'autres règles)                 |
-| Agilité     | Jouer (+2) ; mésaventures de promenade              | Atténue les pertes d'une mésaventure (1 point de moins par 2 d'agilité) |
-| Astuce      | S'entraîner (+3) ; énigmes et conseils              | Condition de l'énigme de la quête de l'ermite (astuce 2 ou plus)        |
-| Charme      | Caresse prête (+1) ; rencontres de promenade        | (réservée)                                                              |
-| Chance      | Trouvailles de promenade                            | +10 % de poids par point sur les trouvailles du tirage                  |
+| Statistique | Elle grandit avec                                                      | Elle sert à                                                             |
+| ----------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Vigueur     | Promenade terminée (+2 prairie, +3 forêt, +4 plage)                    | (réservée : endurance, à exploiter par d'autres règles)                 |
+| Agilité     | Jouer (+2) ; mésaventures de promenade                                 | Atténue les pertes d'une mésaventure (1 point de moins par 2 d'agilité) |
+| Astuce      | S'entraîner (+3) ; énigmes et conseils                                 | Condition de l'énigme de la quête de l'ermite (astuce 2 ou plus)        |
+| Charme      | Caresse prête (+2, les 10 premières du jour) ; rencontres de promenade | (réservée)                                                              |
+| Chance      | Trouvailles de promenade                                               | +10 % de poids par point sur les trouvailles du tirage                  |
 
 - **Lecture propre** : `characterSheet(state)` (valeurs, progression, niveau, quêtes, souvenirs) et `statOf(state, stat)` sont les points d'entrée pour toute autre règle (économie, concours…). Les données brutes sont dans `PetState.rpg` (`xp`, `quests`, `history`), facultatif : absent tant que rien n'a été gagné, donc aucun compagnon existant n'a besoin de migration (ni de migration SQL : c'est dans le JSONB de l'état).
 - **Gains** : `gainXp()` ajoute l'expérience (plafonnée) et émet un `stat_up` à chaque point gagné. Seules les actions limitées naturellement (énergie, délai de caresse, promenade) donnent de l'expérience : pas de gain sur les félicitations, qui se répètent sans limite.
@@ -387,7 +387,7 @@ Les valeurs sont la règle `temperaments` de `GameRules` : un admin peut les mod
 | Soigner                | Soins de base ou remède du sac, voir « Maladies et soins »                                                                                                                                     |
 | Coucher / Réveiller    | Coucher seulement si énergie < 90. Réveiller coûte −10 bonheur                                                                                                                                 |
 | Lumière                | Éteindre : seulement la nuit. Rallumer : à tout moment (voir « Jour et nuit »)                                                                                                                 |
-| Caresser               | Bonheur +3, au plus une fois toutes les 15 s ; lien +1 pour les 10 premières caresses du jour de jeu (`caressBondPerDay`)                                                                      |
+| Caresser               | Bonheur +3, au plus une fois toutes les 15 s ; lien +1 et 2 XP de Charme (`caressCharmXp`) pour les 10 premières caresses du jour de jeu (`caressBondPerDay`)                                  |
 | Dresser                | Énergie −5 / −8 / −12 (douce / normale / intense), satiété −3, discipline +4, progrès de 8 × (1 + discipline/100), divisé par deux si bonheur < 50 Progrès ×0,7 / ×1 / ×1,3 selon l'intensité. |
 | Vacances / Retour      | Pause complète du compagnon, voir « Vacances ». Refusé pour un œuf ou pendant une promenade                                                                                                    |
 | Promenade              | Selon la zone (voir « Promenades »). Au départ : énergie selon la zone et la météo. Au retour : bonheur +15, satiété et lien selon la zone, pièces et objets trouvés                           |

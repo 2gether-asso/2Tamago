@@ -171,6 +171,16 @@ describe('caresses', () => {
     const today = applyAction(yesterday, { type: 'caress' }, at, rules).state;
     expect(today.bond).toBe(rules.caressBondPerDay + 1);
   });
+
+  it('train the charm, from the same first caresses of the day', () => {
+    let pet = hatched();
+    let at = pet.simulatedAt;
+    for (let i = 0; i < rules.caressBondPerDay + 5; i++) {
+      at += rules.caressCooldownSeconds * 1000;
+      pet = applyAction(pet, { type: 'caress' }, at, rules).state;
+    }
+    expect(pet.rpg?.xp.charm).toBe(rules.caressBondPerDay * rules.caressCharmXp);
+  });
 });
 
 describe('the bowl', () => {

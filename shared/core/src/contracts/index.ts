@@ -152,6 +152,7 @@ export const rulesOverridesBody = z
     trainEnergy: z.tuple([nonNegative, nonNegative, nonNegative]),
     trainGain: z.tuple([nonNegative, nonNegative, nonNegative]),
     caressBondPerDay: z.number().int().min(0).max(1000),
+    caressCharmXp: z.number().int().min(0).max(100),
     outingHours: nonNegative,
     caffeineHours: positive,
     caffeineMaxLevel: z.number().int().min(1).max(10),
