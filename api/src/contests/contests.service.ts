@@ -292,6 +292,7 @@ export class ContestsService {
         enteredAt: entry.createdAt.getTime(),
         claimed: entry.claimedAt !== null,
       })),
+      this.rules,
     );
   }
 

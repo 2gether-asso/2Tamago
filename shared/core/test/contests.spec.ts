@@ -63,12 +63,15 @@ describe('contestProblem', () => {
 
 describe('rankEntries', () => {
   it('ranks by score, then by who entered first', () => {
-    const ranked = rankEntries([
-      { id: 'a', score: 10, enteredAt: 3 },
-      { id: 'b', score: 30, enteredAt: 9 },
-      { id: 'c', score: 10, enteredAt: 1 },
-      { id: 'd', score: 20, enteredAt: 5 },
-    ]);
+    const ranked = rankEntries(
+      [
+        { id: 'a', score: 10, enteredAt: 3 },
+        { id: 'b', score: 30, enteredAt: 9 },
+        { id: 'c', score: 10, enteredAt: 1 },
+        { id: 'd', score: 20, enteredAt: 5 },
+      ],
+      rules,
+    );
     expect(ranked.map((e) => [e.id, e.rank])).toEqual([
       ['b', 1],
       ['d', 2],
@@ -78,13 +81,44 @@ describe('rankEntries', () => {
   });
 
   it('breaks a tie of scores with the tiebreak, then with who entered first', () => {
-    const ranked = rankEntries([
-      { id: 'early', score: 400, tiebreak: 100, enteredAt: 1 },
-      { id: 'polite', score: 400, tiebreak: 190, enteredAt: 9 },
-      { id: 'tied', score: 400, tiebreak: 100, enteredAt: 5 },
-      { id: 'top', score: 401, enteredAt: 20 },
-    ]);
+    const ranked = rankEntries(
+      [
+        { id: 'early', score: 400, tiebreak: 100, enteredAt: 1 },
+        { id: 'polite', score: 400, tiebreak: 190, enteredAt: 9 },
+        { id: 'tied', score: 400, tiebreak: 100, enteredAt: 5 },
+        { id: 'top', score: 401, enteredAt: 20 },
+      ],
+      rules,
+    );
     expect(ranked.map((e) => e.id)).toEqual(['top', 'polite', 'early', 'tied']);
+  });
+
+  const order = (first: number, second: number, mannersStep = rules.contestMannersStep) =>
+    rankEntries(
+      [
+        { id: 'first', score: 400, tiebreak: first, enteredAt: 1 },
+        { id: 'second', score: 400, tiebreak: second, enteredAt: 2 },
+      ],
+      { contestMannersStep: mannersStep },
+    ).map((e) => e.id);
+
+  it('keeps the first to enter ahead of a full tie', () => {
+    expect(order(200, 200)).toEqual(['first', 'second']);
+  });
+
+  it('does not take a place for a point of behaviour lost', () => {
+    expect(order(199, 200)).toEqual(['first', 'second']);
+    expect(order(191, 200)).toEqual(['first', 'second']);
+  });
+
+  it('takes it for a large drop', () => {
+    expect(order(170, 200)).toEqual(['second', 'first']);
+    expect(order(190, 200)).toEqual(['second', 'first']);
+  });
+
+  it('follows the step of the rules', () => {
+    expect(order(199, 200, 1)).toEqual(['second', 'first']);
+    expect(order(170, 200, 50)).toEqual(['first', 'second']);
   });
 
   it('does not touch what it is given, and copes with nothing', () => {
@@ -92,9 +126,9 @@ describe('rankEntries', () => {
       { score: 1, enteredAt: 1 },
       { score: 2, enteredAt: 2 },
     ];
-    rankEntries(input);
+    rankEntries(input, rules);
     expect(input[0]!.score).toBe(1);
-    expect(rankEntries([])).toEqual([]);
+    expect(rankEntries([], rules)).toEqual([]);
   });
 });
 

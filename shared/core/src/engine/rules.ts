@@ -251,6 +251,12 @@ export interface GameRules {
     awakeHappinessFactor: number;
   };
 
+  /**
+   * Tricks contest: entries with the same score are told apart by their behaviour (`manners`, 0 to
+   * 200) only across steps of this size; within one, the first to enter stays ahead.
+   */
+  contestMannersStep: number;
+
   /** Safety cap on the number of steps simulated in one call. */
   maxStepsPerSimulation: number;
 }
@@ -373,6 +379,7 @@ export const DEFAULT_RULES: GameRules = {
     awakeHappinessFactor: 1.5,
   },
 
+  contestMannersStep: 10,
   maxStepsPerSimulation: 200_000,
 };
 

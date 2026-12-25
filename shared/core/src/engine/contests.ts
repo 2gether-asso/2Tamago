@@ -1,3 +1,4 @@
+import type { GameRules } from './rules.js';
 import { TRICKS, type PetState } from './types.js';
 
 /**
@@ -53,14 +54,27 @@ export interface Ranked {
 }
 
 /**
- * Entries from first to last, with their rank (1 for the best): no two share a rank. Of equal
- * scores the best `tiebreak` ranks first, then the first to enter.
+ * The step of `manners` an entry stands on, counted so that the maximum tops its step: with steps
+ * of 10, 191 to 200 are equals. Behaviour frays all the time, a lost point must not cost a place.
  */
-export function rankEntries<T extends Ranked>(entries: readonly T[]): (T & { rank: number })[] {
+function mannersLevel(entry: Ranked, rules: Pick<GameRules, 'contestMannersStep'>): number {
+  return Math.ceil((entry.tiebreak ?? 0) / rules.contestMannersStep);
+}
+
+/**
+ * Entries from first to last, with their rank (1 for the best): no two share a rank. Of equal
+ * scores the best step of `tiebreak` ranks first (see `mannersLevel`), then the first to enter.
+ */
+export function rankEntries<T extends Ranked>(
+  entries: readonly T[],
+  rules: Pick<GameRules, 'contestMannersStep'>,
+): (T & { rank: number })[] {
   return [...entries]
     .sort(
       (a, b) =>
-        b.score - a.score || (b.tiebreak ?? 0) - (a.tiebreak ?? 0) || a.enteredAt - b.enteredAt,
+        b.score - a.score ||
+        mannersLevel(b, rules) - mannersLevel(a, rules) ||
+        a.enteredAt - b.enteredAt,
     )
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }

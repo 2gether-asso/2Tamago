@@ -172,6 +172,7 @@ export const rulesOverridesBody = z
     playRefillSeconds: nonNegative,
     praiseCooldownSeconds: nonNegative,
     departureEnabled: z.boolean(),
+    contestMannersStep: z.number().int().min(1).max(200),
     night: z
       .object({
         startHour: hour,
