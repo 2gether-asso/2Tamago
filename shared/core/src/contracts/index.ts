@@ -715,6 +715,8 @@ export type PushKind = (typeof PUSH_KINDS)[number];
 export interface PushPayload {
   kind: PushKind;
   petName: string;
+  /** Which companion it is about, sent only to a player who has several. */
+  petId?: string;
   /** The other player, for what another player did (the owner who entrusts their companion). */
   playerName?: string;
   locale: PushLocale;
