@@ -12,6 +12,8 @@
     nextPlayChargeAt,
     PLAY_MIN_ENERGY,
     playChargesLeft,
+    type PetState,
+    pauseMaxHours,
     praiseReady,
     reconcileReady,
     isSnack,
@@ -44,6 +46,7 @@
   import RoomScene from '#lib/components/RoomScene.svelte';
   import { INTENSITIES, type Intensity } from '#lib/skillcheck.ts';
   import SkillCheck from '#lib/components/SkillCheck.svelte';
+  import BoardingStay from '#lib/components/BoardingStay.svelte';
   import RetiredStay from '#lib/components/RetiredStay.svelte';
   import PlayGame from '#lib/components/PlayGame.svelte';
   import StatBar from '#lib/components/StatBar.svelte';
@@ -178,14 +181,15 @@
   });
   let vacationEnds = $derived(
     game.rules && pet?.vacationSince != null
-      ? pet.vacationSince +
-          gameHours(
-            game.rules,
-            pet.vacationHost ? game.rules.stayMaxHours : game.rules.vacationMaxHours,
-          )
+      ? pet.vacationSince + gameHours(game.rules, pauseMaxHours(pet, game.rules))
       : null,
   );
   let walkLeft = $derived(pet?.outing ? Math.max(0, pet.outing.endsAt - now) : 0);
+
+  function activePauseKey(paused: PetState): MessageKey {
+    if (paused.vacationBoarding) return 'home.boarding.active';
+    return paused.vacationHost ? 'home.vacation.active_stay' : 'home.vacation.active';
+  }
 
   function caress() {
     const cooldown = (game.rules?.caressCooldownSeconds ?? 15) * 1000;
@@ -596,7 +600,7 @@
           <h3>{t('home.vacation.title')}</h3>
           {#if vacation && pet.vacationSince != null && vacationEnds !== null}
             <p>
-              {t(pet.vacationHost ? 'home.vacation.active_stay' : 'home.vacation.active', {
+              {t(activePauseKey(pet), {
                 name: pet.name,
                 since: dateFormat.format(pet.vacationSince),
                 until: dateFormat.format(vacationEnds),
@@ -605,9 +609,12 @@
             <button
               class="primary"
               disabled={game.busy}
-              onclick={() => game.act({ type: 'endVacation' })}
+              onclick={() =>
+                (!pet.vacationBoarding ||
+                  confirm(t('home.boarding.end_confirm', { name: pet.name }))) &&
+                game.act({ type: 'endVacation' })}
             >
-              {t('home.vacation.end')}
+              {t(pet.vacationBoarding ? 'home.boarding.end' : 'home.vacation.end')}
             </button>
           {:else}
             <p class="muted">
@@ -635,6 +642,7 @@
               minHours={game.rules?.stayBonusMinHours ?? 6}
               available={free && vacationAvailableOn === null}
             />
+            <BoardingStay petName={pet.name} available={free} />
           {/if}
         </section>
 

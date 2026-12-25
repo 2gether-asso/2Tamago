@@ -158,6 +158,10 @@ class Game {
     if (response.pet.ownerId === this.player?.id) {
       this.snapshot = response.pet;
       this.#announce(response.events, response.pet.state.name);
+      // What it brought back from the boarding house (the server already gave it).
+      for (const event of response.events) {
+        if (event.type === 'boarding_find') this.#addItem(event.data?.item as keyof Inventory, 1);
+      }
     }
     for (const notice of response.notices) toasts.push(noticeText(notice));
   }

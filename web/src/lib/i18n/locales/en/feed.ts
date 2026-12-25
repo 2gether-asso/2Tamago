@@ -43,6 +43,9 @@ export const feed: Record<keyof typeof fr, string> = {
   'event.vacation_started': '{name} is off on vacation.',
   'event.stay_ended':
     '{name} is back from the old one’s place, calmer: happiness, discipline and bond are up.',
+  'event.boarding_started': '{name} is off to the boarding house for the week-end.',
+  'event.boarding_ended': '{name} is back from the boarding house, in great shape.',
+  'event.boarding_find': '{name} brought something back from a walk at the boarding house: {item}.',
   'event.vacation_ended': '{name} is back from vacation.',
   'event.vacation_ended_auto': '{name} came back from vacation: the longest stay was reached.',
   'event.stat_up': '{name} improves: {stat} {value}!',
