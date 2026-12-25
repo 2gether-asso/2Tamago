@@ -34,6 +34,9 @@ export function moodOf(state: PetState): Mood {
   return 'ok';
 }
 
+/** Below this energy the pet is tired: it says so, and it cannot be trained. */
+export const TIRED_ENERGY = 20;
+
 /** What the owner should take care of now. */
 export function alertsOf(state: PetState): Alert[] {
   if (state.status !== 'alive' || state.stage === 'egg' || isAway(state, state.simulatedAt)) {
@@ -45,7 +48,7 @@ export function alertsOf(state: PetState): Alert[] {
   if (state.sickSince !== null) alerts.push('sick');
   if (s.satiety < 30) alerts.push('hungry');
   if (s.happiness < 30) alerts.push('bored');
-  if (!state.asleep && s.energy < 20) alerts.push('tired');
+  if (!state.asleep && s.energy < TIRED_ENERGY) alerts.push('tired');
   if (state.poops > 0) alerts.push('poop');
   if (s.hygiene < 30) alerts.push('dirty');
   if (state.tantrumSince !== null) alerts.push('calling');

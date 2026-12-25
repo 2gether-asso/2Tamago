@@ -6,6 +6,7 @@ import {
   gameHours,
   GameError,
   moodOf,
+  TIRED_ENERGY,
   nextPlayChargeAt,
   playChargesLeft,
   praiseReady,
@@ -237,6 +238,19 @@ describe('applyAction', () => {
         if (e.type === 'trick_level_up') levels.push(Number(e.data?.level));
     }
     expect(levels).toEqual([1, 2]);
+  });
+
+  it('does not train a pet it calls tired', () => {
+    const base: PetState = { ...hatched(), stage: 'child' };
+    const at = (energy: number) => ({ ...base, stats: { ...base.stats, energy, satiety: 100 } });
+    const train = (pet: PetState) =>
+      applyAction(pet, { type: 'train', trick: 'sit' }, pet.simulatedAt, rules);
+    expect(alertsOf(at(TIRED_ENERGY - 1))).toContain('tired');
+    expect(() => train(at(TIRED_ENERGY - 1))).toThrow(
+      expect.objectContaining({ code: 'too_tired' }),
+    );
+    expect(alertsOf(at(TIRED_ENERGY))).not.toContain('tired');
+    expect(() => train(at(TIRED_ENERGY))).not.toThrow();
   });
 
   it('trains faster after a good skill check, and learns nothing after a botched one', () => {

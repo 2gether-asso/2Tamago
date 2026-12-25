@@ -20,7 +20,7 @@ import {
   dayThemeAt,
   presentReady,
 } from './surprises.js';
-import { ageInDays } from './view.js';
+import { ageInDays, TIRED_ENERGY } from './view.js';
 import { hashSeed, modOf, rollTraits, traitsOf } from './traits.js';
 import { DEFAULT_ZONE, WALK_ZONES, zoneOpenTo, type WalkZoneId } from './zones.js';
 import {
@@ -428,7 +428,7 @@ export function applyAction(
     case 'train': {
       requireAwake();
       if (state.stage === 'baby') throw new GameError('too_young');
-      if (s.energy < 15) throw new GameError('too_tired');
+      if (s.energy < TIRED_ENERGY) throw new GameError('too_tired');
       if (s.satiety < 20) throw new GameError('too_hungry');
       const effort = Math.max(0, TRAIN_INTENSITIES.indexOf(action.intensity ?? 'normal'));
       add('energy', -rules.trainEnergy[effort]!);
