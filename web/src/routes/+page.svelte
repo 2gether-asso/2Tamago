@@ -35,6 +35,7 @@
   import DaycareOwner from '#lib/components/DaycareOwner.svelte';
   import MissionsCard from '#lib/components/MissionsCard.svelte';
   import CarePicker from '#lib/components/CarePicker.svelte';
+  import DoctorVisit from '#lib/components/DoctorVisit.svelte';
   import AdoptForm from '#lib/components/AdoptForm.svelte';
   import Pet3D from '#lib/components/Pet3D.svelte';
   import PetSprite from '#lib/components/PetSprite.svelte';
@@ -76,6 +77,7 @@
   let playing = $state(false);
   /** The picker of what to feed or heal with, while open. */
   let picking = $state<'feed' | 'medicine' | null>(null);
+  let atDoctor = $state(false);
 
   /** The panels under the pet: one at a time, so the home screen needs little scrolling. */
   const TABS = ['care', 'missions', 'walk', 'training', 'away'] as const;
@@ -196,6 +198,11 @@
     picking = null;
     if (type === 'feed') await game.act({ type, item });
     else if (type === 'medicine') await game.act({ type, item });
+  }
+
+  async function consult() {
+    atDoctor = false;
+    await game.act({ type: 'consultation' });
   }
 
   // The pet may doze off (drowsy, exhausted, bedtime) while the game is open: the game
@@ -489,6 +496,9 @@
               <button disabled={!free || game.busy} onclick={() => (picking = 'medicine')}>
                 {t('action.medicine')}
               </button>
+              <button disabled={!free || game.busy} onclick={() => (atDoctor = true)}>
+                {t('action.doctor')}
+              </button>
             {/if}
             {#if pet.asleep}
               <button disabled={!free || game.busy} onclick={() => game.act({ type: 'wake' })}>
@@ -734,6 +744,10 @@
 
 {#if picking}
   <CarePicker kind={picking} onpick={useCare} onclose={() => (picking = null)} />
+{/if}
+
+{#if atDoctor && pet?.sickSince != null}
+  <DoctorVisit onconfirm={consult} onclose={() => (atDoctor = false)} />
 {/if}
 
 {#if playing && pet}

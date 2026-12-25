@@ -100,6 +100,8 @@ export type OwnerAction =
   | { type: 'clean' }
   /** Without an item: the free, weak care. With a medicine: its effect. */
   | { type: 'medicine'; item?: ItemId }
+  /** The doctor cures any illness at once; the server bills it (see `consultationBill`). */
+  | { type: 'consultation' }
   | { type: 'sleep' }
   | { type: 'wake' }
   | { type: 'lights'; on: boolean }
@@ -140,6 +142,7 @@ export type OwnerAction =
 /**
  * Coins the owner pays for an action: a simple ration (alone or to fill the bowl, one per ration
  * added) costs `rationPrice`. Everything else is free here (items are taken from the bag).
+ * The doctor's consultation is split with the common pot instead, see `consultationBill`.
  * `state` is the pet as it is when the action starts.
  */
 export function actionCoinCost(
@@ -160,6 +163,18 @@ export function wealthTax(
   rules: Pick<GameRules, 'wealthTaxThreshold' | 'wealthTaxRate'>,
 ): number {
   return Math.floor(Math.max(0, coins - rules.wealthTaxThreshold) * rules.wealthTaxRate);
+}
+
+/**
+ * Who pays a consultation when the common pot holds `pot` coins: the pot refunds all it can of
+ * the price, the player pays what is missing.
+ */
+export function consultationBill(
+  pot: number,
+  rules: Pick<GameRules, 'consultationPrice'>,
+): { refund: number; due: number } {
+  const refund = Math.min(rules.consultationPrice, Math.max(0, pot));
+  return { refund, due: rules.consultationPrice - refund };
 }
 
 export const CARETAKER_ACTION_TYPES = [
@@ -331,6 +346,16 @@ export function applyAction(
         state.medicineDoses = 0;
         events.push({ type: 'cured', at, data: { illness } });
       }
+      break;
+    }
+    case 'consultation': {
+      requireHome();
+      if (state.sickSince === null) throw new GameError('not_sick');
+      const illness = state.illness ?? null;
+      state.sickSince = null;
+      state.illness = null;
+      state.medicineDoses = 0;
+      events.push({ type: 'cured', at, data: { illness } });
       break;
     }
     case 'sleep': {

@@ -165,6 +165,7 @@ Chaque maladie a une cause (celle qui pèse le plus au moment de tomber malade, 
 - Le **sirop** (15 pièces) soigne toutes les maladies mais compte pour 1 dose : il en faut 2 (`medicineDoses`).
 - Les **soins de base** (« Soigner » sans objet, gratuits) comptent pour 0,5 dose (`freeMedicineDose`), soit 4 soins, bonheur −5 chacun, contre −2 avec un remède. C'est le chemin des joueurs sans pièces, et celui des gardiens.
 - Un animal tombé malade avant cette mise à jour n'a pas de maladie connue : seuls le sirop et les soins de base le soignent.
+- Le **docteur** (ticket #243, bouton « Docteur » sur l'accueil quand le compagnon est malade) guérit toute maladie d'un coup, sans coûter de bonheur, même à un compagnon endormi. La consultation coûte 30 pièces (`consultationPrice`, réglable par l'admin), **remboursées par le pot commun** tant qu'il peut : le joueur ne paie que ce qui manque (`consultationBill()`), sans avance de frais. S'il ne peut pas payer ce reste, la consultation est refusée (`not_enough_coins`) et rien ne change. Le pot ne sert qu'à cela. Comme les autres choix du propriétaire, le gardien de garderie et les visiteurs n'y ont pas accès.
 
 ## Coiffures et vêtements sur le compagnon
 
