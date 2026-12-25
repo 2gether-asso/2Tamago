@@ -162,6 +162,10 @@ Chaque maladie a une cause (celle qui pèse le plus au moment de tomber malade, 
 - Les **soins de base** (« Soigner » sans objet, gratuits) comptent pour 0,5 dose (`freeMedicineDose`), soit 4 soins, bonheur −5 chacun, contre −2 avec un remède. C'est le chemin des joueurs sans pièces, et celui des gardiens.
 - Un animal tombé malade avant cette mise à jour n'a pas de maladie connue : seuls le sirop et les soins de base le soignent.
 
+## Coiffures et vêtements sur le compagnon
+
+Ticket #234. Les corps n’ont ni la même hauteur ni la même largeur : la coiffure et les accessoires de tête suivent le sommet du crâne de chaque espèce (`web/src/lib/pet-fit.ts`), la frange s’arrête au-dessus des yeux, les cheveux longs passent derrière le corps, et les vêtements sont découpés selon la silhouette, sous les pattes (la cape dépasse derrière). L’âge met le tout à l’échelle avec le corps. La tenue apparaît aussi sur l’accueil. La vue 3D n’affiche ni coiffure, ni vêtements, ni accessoires.
+
 ## Retraite d'un compagnon négligé
 
 La retraite se demande sur la **fiche** du compagnon (`/sheet`, carte « Retraite », réservée aux anciens), avec confirmation ; elle n’est plus dans le panneau Dressage de l’accueil, qui ne sert qu’au dressage (ticket #242). Le bouton pour récupérer une promenade reste sous le nom du compagnon et dans le panneau Promenade.
