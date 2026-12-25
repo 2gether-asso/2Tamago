@@ -50,6 +50,7 @@ const NOTABLE: ReadonlySet<PetEventType> = new Set([
   'departed',
   'retired',
   'vacation_ended',
+  'boarding_find',
   'stat_up',
   'wish_granted',
   'crashed',

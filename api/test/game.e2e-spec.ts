@@ -579,6 +579,37 @@ describe('2Tamago API (e2e)', () => {
     expect(feed.some((entry) => entry.data.event === 'vacation_ended')).toBe(true);
   });
 
+  it('sells a week-end at the boarding house, and hands over what the pet found', async () => {
+    const alice = await signIn('Alice');
+    const root = await signIn('Root');
+    await adopt(alice, 'Pompon');
+    clock.advance(hours(0.5)); // hatched
+    const board = () => alice.post('/api/pet/actions').send({ type: 'startBoarding' });
+    const me = async (): Promise<MeResponse> => (await alice.get('/api/me').expect(200)).body;
+    expect((await board().expect(409)).body.code).toBe('not_enough_coins');
+
+    // A cheap stay with a walk every hour, so that something is sure to be found.
+    await root
+      .put('/api/admin/rules')
+      .send({ boardingPrice: 20, boardingWalkHours: 1 })
+      .expect(200);
+    const before = await me();
+    const started = (await board().expect(201)).body as ActionResponse;
+    expect(started.coins).toBe(before.player.coins - 20);
+    expect(started.pet.mood).toBe('vacation');
+
+    clock.advance(hours(rules.boardingHours + 1));
+    const back = await me();
+    expect(back.pet?.state.vacationSince).toBeNull();
+    const feed: ActivityDto[] = (await alice.get('/api/activity').expect(200)).body;
+    const found = feed.filter((entry) => entry.data.event === 'boarding_find');
+    expect(found.length).toBeGreaterThan(0);
+    const total = (inventory: MeResponse['inventory']) =>
+      Object.values(inventory).reduce((sum, quantity) => sum + quantity, 0);
+    expect(total(back.inventory) - total(before.inventory)).toBe(found.length);
+    expect((await board().expect(409)).body.code).toBe('boarding_cooldown');
+  });
+
   describe('walk zones', () => {
     afterEach(() => vi.restoreAllMocks());
 
