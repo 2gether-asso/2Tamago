@@ -2,6 +2,8 @@
   import type { RetiredTale } from '@2tamago/core';
   import type { RetiredPet } from '@2tamago/core/contracts';
   import PetSprite from '#lib/components/PetSprite.svelte';
+  import SheetStats from '#lib/components/SheetStats.svelte';
+  import TrickList from '#lib/components/TrickList.svelte';
   import { api } from '#lib/api.ts';
   import { game } from '#lib/game.svelte.ts';
   import { formLabel, stageLabel, taleText } from '#lib/texts.ts';
@@ -95,6 +97,13 @@
         {pet.chattedToday ? t('retired.chatted') : t('retired.chat')}
       </button>
     {/if}
+    <details>
+      <summary>{t('retired.sheet')}</summary>
+      <h3>{t('rpg.stats')} · {t('rpg.level', { level: pet.sheet.level })}</h3>
+      <SheetStats sheet={pet.sheet} showProgress={false} />
+      <h3>{t('profile.tricks')}</h3>
+      <TrickList tricks={pet.tricks} />
+    </details>
     {#if tales[pet.petId]}
       <blockquote class="tale">
         <strong>{t('retired.tale_title', { name: pet.name })}</strong>
@@ -144,6 +153,20 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+  /* The statistics do not fit in a grid column: an open sheet takes the whole row. */
+  .entry:has(details[open]) {
+    grid-column: 1 / -1;
+  }
+  details {
+    margin-top: 0.6rem;
+  }
+  details[open] {
+    width: 100%;
+    max-width: 22rem;
+  }
+  summary {
+    cursor: pointer;
   }
   .tale {
     margin: 0.6rem 0 0;

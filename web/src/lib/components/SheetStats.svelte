@@ -9,7 +9,8 @@
   import { t } from '#lib/i18n/index.svelte.ts';
 
   interface Props {
-    sheet: CharacterSheet;
+    /** Without `progress` (a retired resident), only the values are shown. */
+    sheet: Pick<CharacterSheet, 'stats'> & Partial<Pick<CharacterSheet, 'progress'>>;
     /** Show the progress towards the next point (own companion only). */
     showProgress?: boolean;
   }
@@ -40,7 +41,7 @@
       >
         <div class="fill" style:width="{(sheet.stats[stat] / MAX_STAT) * 100}%"></div>
       </div>
-      {#if showProgress}
+      {#if showProgress && sheet.progress}
         <small class="muted hint">
           {sheet.stats[stat] >= MAX_STAT
             ? t('rpg.maxed')
