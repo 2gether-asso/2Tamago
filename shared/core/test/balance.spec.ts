@@ -99,7 +99,7 @@ describe('balance for short, regular visits', () => {
  * it wakes the pet if needed, cares for it, fills the bowl and tucks it in when it may. Returns
  * what went wrong while it was alone.
  */
-function onceADay(hour: number, seed: number, days: number) {
+function onceADay(hour: number, seed: number, days: number, grownUp?: 'adult' | 'elder') {
   const day0 = Math.floor(T0 / h(24)) * h(24);
   const start = day0 + h(hour);
   const egg = createPet({ name: 'Pompon', species: 'mochi', color: 120, now: start, seed }, rules);
@@ -117,13 +117,16 @@ function onceADay(hour: number, seed: number, days: number) {
     if (isBedtime(rules, t, pet.stage)) pet = tryAct(pet, { type: 'lights', on: false }, t);
     return pet;
   };
-  let pet = care(simulate(egg, start + h(0.2), rules).state, start + h(0.2));
-  const found = { starving: 0, collapsed: 0, infected: 0 };
+  let born = simulate(egg, start + h(0.2), rules).state;
+  if (grownUp) born = { ...born, stage: grownUp, stageStartedAt: born.simulatedAt, bond: 60 };
+  let pet = care(born, start + h(0.2));
+  const found = { starving: 0, collapsed: 0, infected: 0, ill: 0 };
   for (let d = 1; d <= days && pet.status === 'alive'; d++) {
     const t = start + h(24 * d);
     const alone = simulate(pet, t, rules);
     for (const event of alone.events) {
       if (event.type === 'fell_asleep' && event.data?.exhausted) found.collapsed++;
+      if (event.type === 'fell_ill') found.ill++;
       if (event.type === 'fell_ill' && event.data?.illness === 'infection') found.infected++;
     }
     if (alone.state.stats.satiety <= 0) found.starving++;
@@ -144,11 +147,27 @@ describe('one visit a day', () => {
           starving: 0,
           collapsed: 0,
           infected: 0,
+          ill: expect.any(Number),
           status: 'alive',
         });
       }
     },
   );
+
+  // Grown-ups have their habits when nobody is around (see `habits.ts`): they must stay mild.
+  // With a bond above `defiantBond`: a defiant pet's mischief fouls the place on its own.
+  it.each(['adult', 'elder'] as const)('stays harmless for an %s on its own', (stage) => {
+    for (const hour of [8, 13, 19]) {
+      for (const seed of seeds) {
+        expect({ hour, seed, ...onceADay(hour, seed, 10, stage) }).toMatchObject({
+          starving: 0,
+          collapsed: 0,
+          ill: 0,
+          status: 'alive',
+        });
+      }
+    }
+  });
 
   it('keeps the pet alive for a late visitor too, who finds it asleep', () => {
     for (const seed of seeds) {

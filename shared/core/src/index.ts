@@ -27,6 +27,7 @@ export * from './engine/maturity.js';
 export * from './engine/room.js';
 export * from './engine/upgrades.js';
 export * from './engine/helper.js';
+export * from './engine/habits.js';
 export * from './engine/heirloom.js';
 export * from './engine/retirement.js';
 export * from './engine/tales.js';

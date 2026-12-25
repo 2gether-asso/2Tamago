@@ -4,6 +4,7 @@ import { isBedtime, isNight } from './night.js';
 import { isAway } from './outing.js';
 import { applyBoarding } from './boarding.js';
 import { helperDecayFactor } from './helper.js';
+import { selfWash, snackOnRation, staysUpLate, upLate } from './habits.js';
 import { poopDirtFactor } from './upgrades.js';
 import { consolidate, frayFactor, mischiefTick, tantrumDelay } from './maturity.js';
 import { energyBurnFactor, shiftEffects, tickEffects } from './effects.js';
@@ -149,6 +150,7 @@ function tick(state: PetState, t: number, rules: GameRules, events: PetEvent[]):
   tickEffects(state, t, rules, events);
   decay(state, t, dtH, rules, night);
   eatFromBowl(state, t, rules, events);
+  selfWash(state, t, rules, events);
   sleepCycle(state, t, isBedtime(rules, t, state.stage), rules, events);
   poop(state, t, rules, events);
   sickness(state, t, dtH, rules, events);
@@ -225,6 +227,8 @@ function decay(state: PetState, t: number, dtH: number, rules: GameRules, night:
 function eatFromBowl(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
   if (!state.bowl || state.asleep || isAway(state, t)) return;
   if (state.stats.satiety >= rules.bowlHungerSatiety) return;
+  // Left to itself, a grown-up sometimes snacks instead of eating properly.
+  if (snackOnRation(state, t, rules, events)) return;
   state.bowl -= 1;
   state.stats.satiety = clamp(state.stats.satiety + rules.freeMealSatiety);
   state.weight += 1;
@@ -233,13 +237,14 @@ function eatFromBowl(state: PetState, t: number, rules: GameRules, events: PetEv
 
 /**
  * Night, nobody has come for `aloneBedtimeHours`, and it is tired (or napping already): it does not
- * wait to be tucked in.
+ * wait to be tucked in. A grown-up still awake may first stay up late (see `staysUpLate`).
  */
-function goesToBedAlone(state: PetState, t: number, rules: GameRules): boolean {
+function goesToBedAlone(state: PetState, t: number, rules: GameRules, events: PetEvent[]): boolean {
   if (rules.aloneBedtimeHours <= 0 || !isNight(rules, t, state.stage)) return false;
   const seen = state.lastInteractionAt;
   if (!state.asleep && state.stats.energy >= ALONE_BEDTIME_ENERGY) return false;
-  return seen === undefined || t - seen >= gameHours(rules, rules.aloneBedtimeHours);
+  if (seen !== undefined && t - seen < gameHours(rules, rules.aloneBedtimeHours)) return false;
+  return state.asleep || !staysUpLate(state, t, rules, events);
 }
 
 function sleepCycle(
@@ -252,7 +257,7 @@ function sleepCycle(
 ): void {
   // Sunrise: the lights come back on by themselves.
   if (state.lightsOff && !sleepHours) state.lightsOff = false;
-  if (!state.lightsOff && !isAway(state, t) && goesToBedAlone(state, t, rules))
+  if (!state.lightsOff && !isAway(state, t) && goesToBedAlone(state, t, rules, events))
     state.lightsOff = true;
   const bedtime = sleepHours && state.lightsOff === true;
   if (state.asleep) {
@@ -290,8 +295,8 @@ function busyWithOwner(state: PetState, t: number, rules: GameRules): boolean {
 
 function poop(state: PetState, t: number, rules: GameRules, events: PetEvent[]): void {
   if (t < state.nextPoopAt) return;
-  // Pets only poop when awake and at home; the timer waits otherwise.
-  if (state.asleep || isAway(state, t)) return;
+  // Pets only poop when awake and at home; the timer waits otherwise (and on a late night).
+  if (state.asleep || isAway(state, t) || upLate(state, t, rules)) return;
   state.nextPoopAt = t + gameHours(rules, rules.poopIntervalHours);
   if (state.poops < rules.maxPoops) {
     state.poops++;
