@@ -30,6 +30,13 @@ export const home: Record<keyof typeof fr, string> = {
   'home.boarding.end': '🏠 Pick it up',
   'home.boarding.end_confirm':
     'Pick {name} up now? It will only have had part of the stay, and the coins are not refunded.',
+  'home.helper.title': 'An old one at home',
+  'home.helper.intro':
+    'Invite one of your retired companions to look after {name} with you: at this age, the needs of {name} will fall {percent}% more slowly. It stays until you see it home.',
+  'home.helper.invite': '🧓 Invite {helper}',
+  'home.helper.active':
+    '{helper} is looking after {name} with you: its needs fall {percent}% more slowly.',
+  'home.helper.dismiss': '👋 See {helper} home',
   'home.stay.host': 'Retired companion',
   'home.stay.intro':
     'Or leave {name} with one of your retired companions, it spends time with the old one (time is paused, {hours} h at most). After at least {minHours} h there, it comes back calmer: happiness, discipline and bond are up.',

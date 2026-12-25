@@ -28,6 +28,13 @@ export const home = {
   'home.boarding.end': '🏠 Le récupérer',
   'home.boarding.end_confirm':
     'Récupérer {name} maintenant ? Il n’aura profité que d’une partie du séjour, et les pièces ne sont pas remboursées.',
+  'home.helper.title': 'Un ancien à la maison',
+  'home.helper.intro':
+    'Invite l’un de tes compagnons retraités à veiller sur {name} avec toi : les besoins de {name} baisseront {percent} % moins vite à son âge. Il reste jusqu’à ce que tu le raccompagnes.',
+  'home.helper.invite': '🧓 Inviter {helper}',
+  'home.helper.active':
+    '{helper} veille sur {name} avec toi : ses besoins baissent {percent} % moins vite.',
+  'home.helper.dismiss': '👋 Raccompagner {helper}',
   'home.stay.host': 'Compagnon retraité',
   'home.stay.intro':
     'Ou confie {name} à l’un de tes compagnons retraités, il passe du temps avec lui (le temps est en pause, {hours} h au plus). S’il y reste au moins {minHours} h, il revient apaisé : bonheur, discipline et lien en hausse.',
